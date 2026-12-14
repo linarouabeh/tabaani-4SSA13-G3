@@ -2,7 +2,7 @@
   <nav id="header-nav" class="navbar navbar-expand-lg px-3 mb-3">
     <div class="container-fluid">
       <a class="navbar-brand" routerLink="/">
-        <span class="display-6 text-uppercase text-dark" style="font-family: 'Cinzel', serif;">Tabaani</span>
+        <img src="assets/images/logo-tabaani.png" alt="Tabaani" class="logo" style="height: 55px;">
       </a>
       <button class="navbar-toggler d-flex d-lg-none order-3 p-2" type="button" data-bs-toggle="offcanvas"
               data-bs-target="#bdNavbar" aria-controls="bdNavbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -11,7 +11,7 @@
       <div class="offcanvas offcanvas-end" tabindex="-1" id="bdNavbar" aria-labelledby="bdNavbarOffcanvasLabel">
         <div class="offcanvas-header px-4 pb-0">
           <a class="navbar-brand" routerLink="/">
-            <span class="display-6 text-uppercase text-dark" style="font-family: 'Cinzel', serif;">Tabaani</span>
+            <img src="assets/images/logo-tabaani.png" alt="Tabaani" class="logo" style="height: 55px;">
           </a>
           <button type="button" class="btn-close btn-close-black" data-bs-dismiss="offcanvas" aria-label="Close"
                   data-bs-target="#bdNavbar"></button>
@@ -22,10 +22,32 @@
               <a class="nav-link me-4" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Accueil</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link me-4" routerLink="/voyages" routerLinkActive="active">Voyages</a>
+              <a class="nav-link me-4" routerLink="/" fragment="Lieux">Lieux</a>
+            </li>
+
+            <!-- ===== Voyages + sous-menu ===== -->
+            <li class="nav-item tb-has-dropdown me-4" [class.open]="voyagesOuvert()">
+              <div class="d-flex align-items-center">
+                <a class="nav-link" routerLink="/voyages" routerLinkActive="active">Voyages</a>
+                <button type="button" class="tb-caret" (click)="toggleVoyages()"
+                        [attr.aria-expanded]="voyagesOuvert()" aria-label="Ouvrir le menu Voyages">
+                  <svg width="12" height="12" viewBox="0 0 16 16">
+                    <path fill="currentColor" d="M1.6 4.6a.75.75 0 0 1 1.06 0L8 9.94l5.34-5.34a.75.75 0 1 1 1.06 1.06l-5.87 5.87a.75.75 0 0 1-1.06 0L1.6 5.66a.75.75 0 0 1 0-1.06z"/>
+                  </svg>
+                </button>
+              </div>
+              <ul class="tb-dropdown list-unstyled">
+                <li><a routerLink="/voyages" (click)="fermer($event)">Tous les voyages</a></li>
+                <li><a routerLink="/voyages" [queryParams]="{ type: 'ROADTRIP' }" (click)="fermer($event)">Roadtrips</a></li>
+                <li><a routerLink="/voyages" [queryParams]="{ type: 'SORTIE_PEDAGOGIQUE' }" (click)="fermer($event)">Sorties pedagogiques</a></li>
+              </ul>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link me-4" routerLink="/" fragment="marketplace">Marketplace</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link me-4" routerLink="/voyages" [queryParams]="{ type: 'SORTIE_PEDAGOGIQUE' }">Sorties pedagogiques</a>
+              <a class="nav-link me-4" routerLink="/" fragment="covoiturage">Covoiturage</a>
             </li>
             <li class="nav-item">
               <a class="nav-link me-4" routerLink="/" fragment="about-us">A propos</a>

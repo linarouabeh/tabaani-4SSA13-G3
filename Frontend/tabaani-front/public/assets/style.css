@@ -1093,3 +1093,92 @@ h5 {
   background-color: var(--bs-primary);
   color: var(--bs-light);
 }
+
+/* ===== Menu déroulant Voyages ===== */
+.tb-has-dropdown { position: relative; }
+
+.tb-caret {
+  background: none;
+  border: 0;
+  padding: 0 0 0 6px;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  transition: transform 0.25s ease;
+}
+
+.tb-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 240px;
+  margin: 0;
+  padding: 0.6rem 0;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+  will-change: opacity, transform;
+  z-index: 1000;
+}
+
+.tb-dropdown a {
+  display: block;
+  padding: 0.55rem 1.2rem;
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  color: var(--accent-color);
+  transition: background-color 0.15s ease, color 0.15s ease, padding-left 0.15s ease;
+}
+
+.tb-dropdown a:hover {
+  background: var(--bs-secondary);
+  color: var(--bs-primary);
+  padding-left: 1.5rem;
+}
+
+/* Ordinateur : ouverture au survol */
+@media (min-width: 992px) {
+  .tb-has-dropdown:hover .tb-dropdown,
+  .tb-has-dropdown.open .tb-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  .tb-has-dropdown:hover .tb-caret,
+  .tb-has-dropdown.open .tb-caret {
+    transform: rotate(180deg);
+  }
+  /* "pont" invisible pour ne pas perdre le survol entre le lien et le menu */
+  .tb-dropdown::before {
+    content: '';
+    position: absolute;
+    top: -12px;
+    left: 0;
+    right: 0;
+    height: 12px;
+  }
+}
+
+/* Mobile (menu latéral) : ouverture en glissant au clic sur la flèche */
+@media (max-width: 991.98px) {
+  .tb-dropdown {
+    position: static;
+    min-width: 0;
+    padding: 0 0 0 1rem;
+    background: transparent;
+    box-shadow: none;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+  .tb-has-dropdown.open .tb-dropdown { max-height: 300px; }
+  .tb-has-dropdown.open .tb-caret { transform: rotate(180deg); }
+  .offcanvas.show .tb-dropdown a { font-size: 1.2em; }
+}
