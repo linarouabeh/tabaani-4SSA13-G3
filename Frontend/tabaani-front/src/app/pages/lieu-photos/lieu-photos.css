@@ -1,24 +1,27 @@
 /* Photos d'un lieu : styles limites a ce composant. */
-.photo-carte {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
+
+/* ---------- Grande photo ---------- */
+.photo-grande {
+  max-width: 900px;
   overflow: hidden;
   background: var(--bs-secondary);
   border: 1px solid var(--bs-gray-200);
   border-radius: 12px;
 }
 
-.photo-carte img {
+.photo-grande img {
+  display: block;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
 }
 
 .photo-corps {
   display: flex;
-  flex-direction: column;
-  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
   padding: 1rem;
 }
 
@@ -26,10 +29,45 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
-  margin-top: auto;
+}
+
+/* ---------- Miniatures ---------- */
+.miniatures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  max-width: 900px;
   padding-top: 0.75rem;
 }
 
+.miniature {
+  width: 120px;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  border: 3px solid transparent;
+  border-radius: 10px;
+  opacity: 0.65;
+  transition: all 200ms ease-out;
+}
+
+.miniature img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.miniature:hover:not(:disabled),
+.miniature.active {
+  opacity: 1;
+}
+
+.miniature.active {
+  border-color: var(--bs-primary);
+}
+
+/* ---------- Boutons ---------- */
 .btn-carte {
   display: inline-block;
   padding: 0.5rem 1.1rem;

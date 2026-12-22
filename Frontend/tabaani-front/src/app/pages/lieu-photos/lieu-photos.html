@@ -4,24 +4,34 @@
   @if (erreur(); as e) {
     <p class="text-danger">{{ e }}</p>
   } @else {
-    <div class="row g-4">
-      @for (p of photos(); track p.id) {
-        <div class="col-lg-4 col-md-6">
-          <figure class="photo-carte mb-0">
-            <img [src]="p.url" [alt]="p.legende || 'Photo du lieu'">
-            <figcaption class="photo-corps">
-              @if (p.legende) { <span>{{ p.legende }}</span> }
-              <div class="carte-actions">
-                <button class="btn-carte btn-voir" (click)="editer(p, url, legende)">Modifier</button>
-                <button class="btn-carte btn-supprimer" [disabled]="enEdition() !== null" (click)="supprimer(p)">Supprimer</button>
-              </div>
-            </figcaption>
-          </figure>
+    @if (affichee(); as p) {
+      <!-- Grande photo -->
+      <figure class="photo-grande mb-0">
+        <img [src]="p.url" [alt]="p.legende || 'Photo du lieu'">
+        <figcaption class="photo-corps">
+          <span>{{ p.legende }}</span>
+          <div class="carte-actions">
+            <button class="btn-carte btn-voir" (click)="editer(p, url, legende)">Modifier</button>
+            <button class="btn-carte btn-supprimer" [disabled]="enEdition() !== null" (click)="supprimer(p)">Supprimer</button>
+          </div>
+        </figcaption>
+      </figure>
+
+      <!-- Miniatures : un clic affiche la photo en grand -->
+      @if (photos().length > 1) {
+        <div class="miniatures">
+          @for (m of photos(); track m.id) {
+            <button type="button" class="miniature" [class.active]="m.id === p.id"
+                    [disabled]="enEdition() !== null" [attr.aria-pressed]="m.id === p.id"
+                    [attr.aria-label]="'Afficher la photo ' + ($index + 1)" (click)="choisieId.set(m.id)">
+              <img [src]="m.url" alt="">
+            </button>
+          }
         </div>
-      } @empty {
-        <p class="mb-0">Aucune photo pour ce lieu pour le moment.</p>
       }
-    </div>
+    } @else {
+      <p class="mb-0">Aucune photo pour ce lieu pour le moment.</p>
+    }
   }
 
   <!-- Ajout / modification -->
