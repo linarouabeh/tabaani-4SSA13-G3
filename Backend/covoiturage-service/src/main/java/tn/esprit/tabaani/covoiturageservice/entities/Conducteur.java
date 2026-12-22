@@ -1,5 +1,6 @@
 package tn.esprit.tabaani.covoiturageservice.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -38,7 +39,9 @@ public class Conducteur {
     @Column(nullable = false)
     private Boolean verifie = false;
 
-    /** Côté inverse (lecture seule) de la relation Conducteur (1) -- (0..*) Trajet. */
+    /** Côté inverse (lecture seule) de la relation Conducteur (1) -- (0..*) Trajet.
+     *  Ignoré en JSON pour éviter la référence circulaire Conducteur -> Trajets -> Conducteur. */
+    @JsonIgnore
     @OneToMany(mappedBy = "conducteur", fetch = FetchType.LAZY)
     private List<Trajet> trajets = new ArrayList<>();
 

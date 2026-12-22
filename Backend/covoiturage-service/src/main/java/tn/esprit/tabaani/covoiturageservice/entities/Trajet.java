@@ -1,5 +1,6 @@
 package tn.esprit.tabaani.covoiturageservice.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -62,11 +63,15 @@ public class Trajet {
     @Column(nullable = false)
     private StatutTrajet statut;
 
-    /** Côté inverse (lecture seule) de la relation Trajet (1) -- (0..*) ReservationTrajet. */
+    /** Côté inverse (lecture seule) de la relation Trajet (1) -- (0..*) ReservationTrajet.
+     *  Ignoré en JSON pour éviter la référence circulaire Trajet -> Reservations -> Trajet. */
+    @JsonIgnore
     @OneToMany(mappedBy = "trajet", fetch = FetchType.LAZY)
     private List<ReservationTrajet> reservations = new ArrayList<>();
 
-    /** Côté inverse (lecture seule) de la relation Trajet (1) -- (0..*) EvaluationTrajet. */
+    /** Côté inverse (lecture seule) de la relation Trajet (1) -- (0..*) EvaluationTrajet.
+     *  Ignoré en JSON pour éviter la référence circulaire Trajet -> Evaluations -> Trajet. */
+    @JsonIgnore
     @OneToMany(mappedBy = "trajet", fetch = FetchType.LAZY)
     private List<EvaluationTrajet> evaluations = new ArrayList<>();
 

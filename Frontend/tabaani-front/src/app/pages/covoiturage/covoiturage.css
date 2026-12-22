@@ -1,0 +1,89 @@
+/* Page d'accueil Covoiturage : styles limites a ce composant.
+   Palette Tabaani : beige (--bs-secondary), vert olive (--bs-primary). */
+
+/* ===== Heros deux colonnes : texte a gauche, image a droite ===== */
+#billboard-covoiturage {
+  padding-top: 2.5rem;
+  padding-bottom: 1rem;
+  background: var(--bs-secondary);
+}
+
+#billboard-covoiturage .hero-contenu {
+  max-width: 560px;
+}
+
+#billboard-covoiturage .hero-texte {
+  max-width: 34rem;
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: var(--accent-color);
+}
+
+/* Image covoiturage a droite : coins doux, jamais sous le texte. */
+#billboard-covoiturage .hero-image img {
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(19, 24, 20, 0.12);
+}
+
+/* Boutons empiles, entierement visibles, bien espaces. */
+#billboard-covoiturage .hero-boutons {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+  margin-top: 1.75rem;
+}
+
+/* Fleche recentree DANS le bouton (le template la place a top:32px). */
+#billboard-covoiturage .hero-boutons .btn-arrow svg {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* ===== Espacements reduits des sections (le template met 5em) ===== */
+#recherche-covoiturage,
+#services-covoiturage,
+#trajets-recents,
+#mes-reservations-lien {
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+}
+
+/* Contraste des titres de sections sur fond beige. */
+#recherche-covoiturage .display-2,
+#trajets-recents .display-2 {
+  color: var(--navbar-color-color);
+}
+
+/* Cartes trajets : hauteur homogene et hover leger. */
+#trajets-recents .product-card {
+  background: var(--bs-secondary);
+  border-radius: 12px;
+  padding: 0.75rem;
+  height: 100%;
+  transition: transform 200ms ease-out;
+}
+
+#trajets-recents .product-card:hover {
+  transform: translateY(-4px);
+}
+
+/* Bloc "Tes reservations". */
+#mes-reservations-lien .detail {
+  background: var(--bs-secondary);
+  border-radius: 14px;
+}
+
+/* Responsive : le heros se replie proprement sur mobile. */
+@media (max-width: 768px) {
+  #billboard-covoiturage {
+    padding-top: 1.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  #billboard-covoiturage .hero-boutons {
+    width: 100%;
+    align-items: stretch;
+    gap: 1rem;
+  }
+}

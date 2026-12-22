@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import tn.esprit.tabaani.covoiturageservice.entities.Conducteur;
 import tn.esprit.tabaani.covoiturageservice.repositories.ConducteurRepository;
+import tn.esprit.tabaani.covoiturageservice.repositories.TrajetRepository;
 import tn.esprit.tabaani.covoiturageservice.services.ConducteurService;
 
 import java.util.List;
@@ -13,9 +14,12 @@ import java.util.List;
 public class ConducteurServiceImpl implements ConducteurService {
 
     private final ConducteurRepository conducteurRepository;
+    private final TrajetRepository trajetRepository;
 
-    public ConducteurServiceImpl(ConducteurRepository conducteurRepository) {
+    public ConducteurServiceImpl(ConducteurRepository conducteurRepository,
+                                  TrajetRepository trajetRepository) {
         this.conducteurRepository = conducteurRepository;
+        this.trajetRepository = trajetRepository;
     }
 
     @Override
@@ -49,6 +53,13 @@ public class ConducteurServiceImpl implements ConducteurService {
     @Override
     public void supprimer(Long id) {
         Conducteur existant = trouverParId(id);
+
+        // Conflit métier : un conducteur avec des trajets ne peut pas être supprimé
+        if (trajetRepository.existsByConducteur_Id(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Impossible de supprimer : ce conducteur possede des trajets");
+        }
+
         conducteurRepository.delete(existant);
     }
 }

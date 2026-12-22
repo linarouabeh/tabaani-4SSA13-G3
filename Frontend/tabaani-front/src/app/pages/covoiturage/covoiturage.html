@@ -1,0 +1,153 @@
+<!-- ===== Heros Covoiturage : texte a gauche, image a droite ===== -->
+<section id="billboard-covoiturage" class="position-relative">
+  <div class="container-fluid">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="hero-contenu">
+          <h1 class="display-1 text-uppercase text-dark pb-2">Voyagez ensemble</h1>
+          <p class="hero-texte">Partagez vos trajets, réduisez vos dépenses et
+            découvrez de nouvelles destinations ensemble.</p>
+          <div class="hero-boutons">
+            <a routerLink="/covoiturage/trajets" class="btn btn-medium btn-arrow position-relative">
+              <span class="text-uppercase">Rechercher un trajet</span>
+              <svg class="arrow-right position-absolute" width="18" height="20"><use xlink:href="#arrow-right"></use></svg>
+            </a>
+            <a routerLink="/covoiturage/proposer" class="btn btn-medium btn-arrow outline-dark position-relative">
+              <span class="text-uppercase">Proposer un trajet</span>
+              <svg class="arrow-right position-absolute" width="18" height="20"><use xlink:href="#arrow-right"></use></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="image-holder hero-image">
+          <img src="assets/images/sorties.jpg" alt="Covoiturage entre etudiants" class="img-fluid">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Recherche rapide ===== -->
+<section id="recherche-covoiturage" class="padding-large">
+  <div class="container-fluid">
+    <div class="display-header pb-3">
+      <h2 class="display-2 text-dark text-uppercase">Rechercher un trajet</h2>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <input #depart type="text" class="form-control p-3" placeholder="Depart (ex. Tunis)">
+      </div>
+      <div class="col-md-4">
+        <input #destination type="text" class="form-control p-3" placeholder="Destination (ex. Sousse)">
+      </div>
+      <div class="col-md-2">
+        <input #date type="date" class="form-control p-3">
+      </div>
+      <div class="col-md-2">
+        <button class="btn btn-medium btn-black text-uppercase w-100 p-3"
+                (click)="rechercher(depart.value, destination.value, date.value)">Rechercher</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Services ===== -->
+<section id="services-covoiturage" class="padding-large">
+  <div class="container-fluid">
+    <div class="row g-4">
+      <div class="col-lg-3 col-md-6">
+        <div class="icon-box d-flex align-items-center">
+          <div class="icon-box-icon pt-3 pe-3 pb-3 ps-3"><svg class="shipping-fast"><use xlink:href="#shipping-fast" /></svg></div>
+          <div class="icon-box-content ps-3"><h3 class="card-title text-uppercase text-dark">Trajets partages</h3></div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <div class="icon-box d-flex align-items-center">
+          <div class="icon-box-icon pt-3 pe-3 pb-3 ps-3"><svg class="user" width="24" height="24"><use xlink:href="#user" /></svg></div>
+          <div class="icon-box-content ps-3"><h3 class="card-title text-uppercase text-dark">Places pour passagers</h3></div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <div class="icon-box d-flex align-items-center">
+          <div class="icon-box-icon pt-3 pe-3 pb-3 ps-3"><svg class="return"><use xlink:href="#return" /></svg></div>
+          <div class="icon-box-content ps-3"><h3 class="card-title text-uppercase text-dark">Annulation simple</h3></div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <div class="icon-box d-flex align-items-center">
+          <div class="icon-box-icon pt-3 pe-3 pb-3 ps-3"><svg class="quote" width="24" height="24"><use xlink:href="#quote" /></svg></div>
+          <div class="icon-box-content ps-3"><h3 class="card-title text-uppercase text-dark">Avis des passagers</h3></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Prochains trajets (donnees reelles du Backend) ===== -->
+<section id="trajets-recents" class="product-store position-relative padding-large">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="display-header pb-3 d-flex justify-content-between flex-wrap col-md-12">
+        <h2 class="display-2 text-dark text-uppercase">Prochains trajets</h2>
+        <a routerLink="/covoiturage/trajets" class="btn btn-medium btn-arrow btn-normal position-relative">
+          <span class="text-uppercase">Tous les trajets</span>
+          <svg class="arrow-right position-absolute" width="18" height="20"><use xlink:href="#arrow-right"></use></svg>
+        </a>
+      </div>
+    </div>
+
+    @if (chargement()) {
+      <p class="text-center py-5">Chargement des trajets...</p>
+    } @else if (erreur(); as e) {
+      <p class="text-center py-5 text-danger">{{ e }}</p>
+    } @else if (trajets().length === 0) {
+      <p class="text-center py-5">Aucun trajet propose pour le moment.
+        <a routerLink="/covoiturage/proposer" class="text-primary">Propose le premier !</a>
+      </p>
+    } @else {
+      <div class="row g-5">
+        @for (t of trajets(); track t.id) {
+          <div class="col-lg-3 col-md-4 col-sm-6">
+            <div class="product-card image-zoom-effect link-effect d-flex flex-wrap">
+              <div class="image-holder">
+                <a [routerLink]="['/covoiturage/trajets', t.id]">
+                  <img [src]="imageForTrajet(t)" [alt]="t.depart + ' - ' + t.destination" class="product-image img-fluid">
+                </a>
+              </div>
+              <div class="cart-concern w-100">
+                <h3 class="card-title text-uppercase pt-3 text-primary">
+                  <a [routerLink]="['/covoiturage/trajets', t.id]" class="text-primary">{{ t.depart }} &rarr; {{ t.destination }}</a>
+                </h3>
+                <p class="mb-1 small">{{ t.dateDepart | date:'dd/MM/yyyy HH:mm' }}</p>
+                <p class="mb-2 small text-uppercase">{{ statutTrajetLabel(t.statut) }} &middot; {{ t.placesDisponibles }} place(s)</p>
+                <div class="cart-info">
+                  <a class="pseudo-text-effect" [routerLink]="['/covoiturage/trajets', t.id]" data-after="RESERVER">
+                    <span>{{ t.prixParPlace | number:'1.0-2' }} TND / place</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<!-- ===== Mes reservations ===== -->
+<section id="mes-reservations-lien" class="padding-large">
+  <div class="container-fluid">
+    <div class="detail p-5">
+      <div class="display-header">
+        <h2 class="display-2 text-uppercase text-dark pb-2">Tes reservations</h2>
+        <p class="pb-3">Consulte tes reservations, confirme celles en attente ou annule une place reservee :
+          la place est restituee automatiquement au trajet.</p>
+        <a routerLink="/covoiturage/reservations" class="btn btn-medium btn-arrow outline-dark position-relative mt-3">
+          <span class="text-uppercase">Voir mes reservations</span>
+          <svg class="arrow-right position-absolute" width="18" height="20"><use xlink:href="#arrow-right"></use></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
