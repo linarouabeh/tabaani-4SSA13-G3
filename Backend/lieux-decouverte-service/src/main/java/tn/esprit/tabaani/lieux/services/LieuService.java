@@ -35,9 +35,7 @@ public class LieuService implements ILieuService {
     public Lieu ajouterLieu(Lieu lieu) {
         // Un ajout doit créer un nouvel identifiant.
         lieu.setId(null);
-
         associerCategorieEtTags(lieu);
-
         return lieuRepository.save(lieu);
     }
 
