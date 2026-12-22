@@ -1,0 +1,72 @@
+<section class="padding-large liste-lieux-section">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="display-header pb-3 col-md-12">
+        <h2 class="display-2 text-dark text-uppercase">Lieux a decouvrir</h2>
+      </div>
+    </div>
+
+    <!-- Filtres de recherche -->
+    <div class="row g-3 pb-4">
+      <div class="col-xl-4 col-md-6">
+        <input type="text" class="form-control p-3" placeholder="Rechercher un nom ou une adresse..."
+               [value]="recherche()" (input)="onRecherche($event)">
+      </div>
+      <div class="col-xl-3 col-md-6">
+        <select class="form-select p-3" aria-label="Filtrer par categorie" (change)="onCategorie($event)">
+          <option value="" [selected]="categorieId() === null">Toutes les categories</option>
+          @for (c of categories(); track c.id) {
+            <option [value]="c.id" [selected]="c.id === categorieId()">{{ c.nom }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-xl-2 col-md-6">
+        <select class="form-select p-3" aria-label="Filtrer par tag" (change)="onTag($event)">
+          <option value="" [selected]="tagId() === null">Tous les tags</option>
+          @for (t of tags(); track t.id) {
+            <option [value]="t.id" [selected]="t.id === tagId()">{{ t.nom }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-xl-3 col-md-6 d-flex align-items-center justify-content-xl-end">
+        <a routerLink="/lieux/ajouter" class="btn btn-medium btn-black text-uppercase w-100 p-3">Ajouter un lieu</a>
+      </div>
+    </div>
+
+    @if (chargement()) {
+      <p class="text-center py-5">Chargement des lieux...</p>
+    } @else if (erreur(); as e) {
+      <p class="text-center py-5 text-danger">{{ e }}</p>
+    } @else {
+      <div class="row g-4">
+        @for (l of filtres(); track l.id) {
+          <div class="col-xl-3 col-lg-4 col-md-6">
+            <article class="lieu-carte">
+              <!-- Image uniforme + badge de categorie -->
+              <div class="carte-image">
+                <img [src]="imageCarte(l)" [alt]="l.nom" (error)="photoIllisible(l)">                <span class="badge-categorie">{{ l.categorie.nom }}</span>
+              </div>
+
+              <div class="carte-corps">
+                <h3 class="card-title text-uppercase">{{ l.nom }}</h3>
+                @if (l.adresse) { <p class="carte-adresse">{{ l.adresse }}</p> }
+                @if (l.tags.length) {
+                  <ul class="carte-tags list-unstyled">
+                    @for (t of l.tags; track t.id) { <li>{{ t.nom }}</li> }
+                  </ul>
+                }
+                <div class="carte-pied">
+                  <a class="btn-carte btn-voir" [routerLink]="['/lieux', l.id]">Voir le lieu</a>
+                </div>
+              </div>
+            </article>
+          </div>
+        } @empty {
+          <div class="col-md-12">
+            <p class="text-center py-5">{{ lieux().length ? 'Aucun lieu ne correspond a ta recherche.' : 'Aucun lieu pour le moment.' }}</p>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>

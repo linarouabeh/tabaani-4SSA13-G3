@@ -1,0 +1,95 @@
+<section class="padding-large">
+  <div class="container-fluid">
+    <div class="row g-5">
+      <!-- Colonne image -->
+      <div class="col-lg-5">
+        <img src="assets/images/sortie_peda.jpg" alt="Proposer un trajet" class="img-fluid">
+        <div class="detail p-4 mt-4">
+          <h3 class="card-title text-uppercase text-dark pb-2">Bon a savoir</h3>
+          <ul class="mb-0">
+            <li>Un trajet est publie avec le statut PROGRAMME.</li>
+            <li>Chaque reservation confirmee diminue les places disponibles.</li>
+            <li>Quand toutes les places sont prises, le trajet passe COMPLET.</li>
+            <li>Les passagers ne peuvent evaluer qu'un trajet TERMINE.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Formulaire -->
+      <div class="col-lg-7">
+        <div class="display-header pb-3">
+          <h2 class="display-2 text-dark text-uppercase">Proposer un trajet</h2>
+        </div>
+
+        @if (chargement()) {
+          <p class="py-5">Chargement des conducteurs...</p>
+        } @else {
+
+          <!-- Creation de conducteur si necessaire -->
+          @if (conducteurs().length === 0) {
+            <div class="border p-4 mb-4">
+              <h3 class="card-title text-uppercase text-dark pb-2">Devenir conducteur</h3>
+              <p class="small">Aucun conducteur n'existe encore : cree le premier pour pouvoir proposer un trajet.</p>
+              <div class="row g-3">
+                <div class="col-md-5">
+                  <input #uidCond type="number" min="1" class="form-control p-3" placeholder="Ton identifiant utilisateur">
+                </div>
+                <div class="col-md-5">
+                  <input #permis type="text" class="form-control p-3" placeholder="Numero de permis">
+                </div>
+                <div class="col-md-2">
+                  <button class="btn btn-medium btn-black text-uppercase w-100 p-3"
+                          (click)="creerConducteur(uidCond.value, permis.value)">Creer</button>
+                </div>
+              </div>
+            </div>
+          }
+
+          <div class="row g-3">
+            <div class="col-md-12">
+              <label class="form-label text-uppercase small">Conducteur</label>
+              <select #conducteur class="form-select p-3">
+                @for (c of conducteurs(); track c.id) {
+                  <option [value]="c.id">{{ labelConducteur(c) }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label text-uppercase small">Depart</label>
+              <input #depart type="text" class="form-control p-3" placeholder="Ex. Tunis">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label text-uppercase small">Destination</label>
+              <input #destination type="text" class="form-control p-3" placeholder="Ex. Sousse">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label text-uppercase small">Date et heure de depart</label>
+              <input #dateDepart type="datetime-local" class="form-control p-3">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label text-uppercase small">Places disponibles</label>
+              <input #places type="number" min="1" class="form-control p-3" placeholder="Ex. 3">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label text-uppercase small">Prix par place (TND)</label>
+              <input #prix type="number" min="0" step="0.5" class="form-control p-3" placeholder="Ex. 15">
+            </div>
+            <div class="col-md-12 pt-3">
+              <button class="btn btn-medium btn-arrow btn-black text-uppercase position-relative"
+                      [disabled]="envoi()" (click)="creerTrajet(conducteur.value, depart.value, destination.value, dateDepart.value, places.value, prix.value)">
+                <span class="text-uppercase">{{ envoi() ? 'Creation...' : 'Publier le trajet' }}</span>
+                <svg class="arrow-right position-absolute" width="18" height="20"><use xlink:href="#arrow-right"></use></svg>
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (message(); as m) {
+          <p class="mt-3" [class.text-success]="m.ok" [class.text-danger]="!m.ok">{{ m.texte }}</p>
+        }
+      </div>
+    </div>
+
+    <p class="pt-5"><a routerLink="/covoiturage/trajets" class="btn btn-normal text-uppercase">&larr; Retour aux trajets</a></p>
+  </div>
+</section>

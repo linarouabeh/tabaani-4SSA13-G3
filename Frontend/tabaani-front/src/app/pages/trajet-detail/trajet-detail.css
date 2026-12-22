@@ -1,0 +1,88 @@
+/* Detail d'un trajet : styles limites a ce composant.
+   Image compacte, informations aerees, avis en cartes beige. */
+
+/* Espacements reduits (le template met 5em via .padding-large). */
+.detail-section {
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+}
+
+/* Image de taille maitrisee : jamais pleine hauteur, recadree proprement. */
+.detail-image img {
+  width: 100%;
+  max-height: 380px;
+  object-fit: cover;
+  border-radius: 14px;
+  box-shadow: 0 14px 32px rgba(19, 24, 20, 0.12);
+}
+
+/* Titre et resume */
+.detail-titre {
+  font-family: var(--heading-font);
+}
+
+/* Liste d'informations : icone + libelle, alignee et lisible. */
+.detail-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.95rem;
+  color: var(--accent-color);
+}
+
+.detail-liste li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0;
+}
+
+.detail-liste svg {
+  flex: 0 0 auto;
+  color: var(--bs-primary);
+}
+
+.detail-prix {
+  font-family: var(--heading-font);
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--navbar-color-color);
+}
+
+.detail-prix .par-place {
+  font-family: var(--body-font);
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--bs-primary);
+}
+
+/* Blocs reservation / evaluation */
+.detail-bloc {
+  background: var(--bs-secondary);
+  border: 1px solid var(--bs-gray-200);
+  border-radius: 12px;
+  padding: 1.1rem;
+  margin-top: 1.25rem;
+}
+
+/* Cartes d'avis */
+.avis-carte {
+  background: var(--bs-secondary);
+  border: 1px solid var(--bs-gray-200);
+  border-radius: 12px;
+  padding: 1rem;
+  height: 100%;
+}
+
+.avis-note {
+  color: var(--bs-primary);
+  font-size: 1.1rem;
+  letter-spacing: 0.1em;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .detail-image img {
+    max-height: 240px;
+  }
+}

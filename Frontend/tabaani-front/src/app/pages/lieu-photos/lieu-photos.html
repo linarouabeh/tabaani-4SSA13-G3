@@ -1,0 +1,49 @@
+<div class="pt-5">
+  <h2 class="display-6 text-uppercase text-dark pb-3">Photos</h2>
+
+  @if (erreur(); as e) {
+    <p class="text-danger">{{ e }}</p>
+  } @else {
+    <div class="row g-4">
+      @for (p of photos(); track p.id) {
+        <div class="col-lg-4 col-md-6">
+          <figure class="photo-carte mb-0">
+            <img [src]="p.url" [alt]="p.legende || 'Photo du lieu'">
+            <figcaption class="photo-corps">
+              @if (p.legende) { <span>{{ p.legende }}</span> }
+              <div class="carte-actions">
+                <button class="btn-carte btn-voir" (click)="editer(p, url, legende)">Modifier</button>
+                <button class="btn-carte btn-supprimer" [disabled]="enEdition() !== null" (click)="supprimer(p)">Supprimer</button>
+              </div>
+            </figcaption>
+          </figure>
+        </div>
+      } @empty {
+        <p class="mb-0">Aucune photo pour ce lieu pour le moment.</p>
+      }
+    </div>
+  }
+
+  <!-- Ajout / modification -->
+  <div class="row g-3 pt-4">
+    <div class="col-md-5">
+      <input #url type="url" maxlength="255" class="form-control p-3" placeholder="Adresse de la photo (https://...)" aria-label="Adresse de la photo">
+    </div>
+    <div class="col-md-4">
+      <input #legende type="text" maxlength="255" class="form-control p-3" placeholder="Legende (optionnelle)" aria-label="Legende">
+    </div>
+    <div class="col-md-3">
+      <button class="btn btn-medium btn-black text-uppercase w-100 p-3"
+              [disabled]="envoi()" (click)="enregistrer(url, legende)">{{ enEdition() ? 'Enregistrer' : 'Ajouter la photo' }}</button>
+    </div>
+    @if (enEdition()) {
+      <div class="col-md-12">
+        <button class="btn-carte btn-voir" (click)="editer(null, url, legende)">Annuler la modification</button>
+      </div>
+    }
+  </div>
+
+  @if (message(); as m) {
+    <p class="mt-3 mb-0" [class.text-success]="m.ok" [class.text-danger]="!m.ok">{{ m.texte }}</p>
+  }
+</div>

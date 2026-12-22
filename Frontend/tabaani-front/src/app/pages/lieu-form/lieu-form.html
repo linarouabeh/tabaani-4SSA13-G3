@@ -1,0 +1,100 @@
+<section class="padding-large">
+  <div class="container-fluid">
+    <div class="row g-4">
+      <!-- Colonne image -->
+      <div class="col-lg-5">
+        <img src="assets/images/roadtrips.jpg" alt="Lieux a decouvrir" class="img-fluid">
+        <div class="detail p-4 mt-4">
+          <h3 class="card-title text-uppercase text-dark pb-2">Bon a savoir</h3>
+          <ul class="mb-0">
+            <li>Chaque lieu appartient a une seule categorie.</li>
+            <li>La latitude est comprise entre -90 et 90, la longitude entre -180 et 180.</li>
+            <li>Les tags, l'adresse et la description sont facultatifs.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Formulaire -->
+      <div class="col-lg-7">
+        <div class="display-header pb-3">
+          <h2 class="display-2 text-dark text-uppercase">{{ lieu() ? 'Modifier le lieu' : 'Ajouter un lieu' }}</h2>
+        </div>
+
+        @if (chargement()) {
+          <p class="py-5">Chargement du formulaire...</p>
+        } @else if (erreur(); as e) {
+          <p class="py-5 text-danger">{{ e }}</p>
+        } @else if (categories().length === 0) {
+          <div class="border p-4 mb-4">
+            <h3 class="card-title text-uppercase text-dark pb-2">Aucune categorie</h3>
+            <p class="small">Un lieu doit appartenir a une categorie : cree la premiere pour pouvoir ajouter un lieu.</p>
+            <a routerLink="/lieux/categories" class="btn btn-medium btn-black text-uppercase">Creer une categorie</a>
+          </div>
+        } @else {
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="nom" class="form-label text-uppercase small">Nom</label>
+              <input #nom id="nom" type="text" class="form-control p-3" placeholder="Ex. Amphitheatre d'El Jem"
+                     [value]="lieu()?.nom ?? ''">
+            </div>
+            <div class="col-md-6">
+              <label for="categorie" class="form-label text-uppercase small">Categorie</label>
+              <select #categorie id="categorie" class="form-select p-3">
+                @for (c of categories(); track c.id) {
+                  <option [value]="c.id" [selected]="c.id === lieu()?.categorie?.id">{{ c.nom }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-md-12">
+              <label for="adresse" class="form-label text-uppercase small">Adresse</label>
+              <input #adresse id="adresse" type="text" class="form-control p-3" placeholder="Ex. El Jem, Mahdia"
+                     [value]="lieu()?.adresse ?? ''">
+            </div>
+            <div class="col-md-6">
+              <label for="latitude" class="form-label text-uppercase small">Latitude</label>
+              <input #latitude id="latitude" type="number" min="-90" max="90" step="any" class="form-control p-3"
+                     placeholder="Ex. 35.2964" [value]="lieu()?.latitude ?? ''">
+            </div>
+            <div class="col-md-6">
+              <label for="longitude" class="form-label text-uppercase small">Longitude</label>
+              <input #longitude id="longitude" type="number" min="-180" max="180" step="any" class="form-control p-3"
+                     placeholder="Ex. 10.7069" [value]="lieu()?.longitude ?? ''">
+            </div>
+            <div class="col-md-12">
+              <label for="description" class="form-label text-uppercase small">Description</label>
+              <textarea #description id="description" rows="4" maxlength="255" class="form-control p-3"
+                        [value]="lieu()?.description ?? ''"></textarea>
+            </div>
+            @if (tags().length) {
+              <div class="col-md-12">
+                <p class="form-label text-uppercase small">Tags</p>
+                <div class="d-flex flex-wrap gap-3">
+                  @for (t of tags(); track t.id) {
+                    <label class="form-check-label">
+                      <input type="checkbox" class="form-check-input me-1"
+                             [checked]="tagsChoisis().includes(t.id)" (change)="basculerTag(t.id)">
+                      {{ t.nom }}
+                    </label>
+                  }
+                </div>
+              </div>
+            }
+            <div class="col-md-12 pt-3">
+              <button class="btn btn-medium btn-arrow btn-black text-uppercase position-relative"
+                      [disabled]="envoi()" (click)="enregistrer(nom.value, categorie.value, adresse.value, latitude.value, longitude.value, description.value)">
+                <span class="text-uppercase">{{ envoi() ? 'Enregistrement...' : 'Enregistrer le lieu' }}</span>
+                <svg class="arrow-right position-absolute" width="18" height="20"><use xlink:href="#arrow-right"></use></svg>
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (message(); as m) {
+          <p class="mt-3" [class.text-success]="m.ok" [class.text-danger]="!m.ok">{{ m.texte }}</p>
+        }
+      </div>
+    </div>
+
+    <p class="pt-5"><a routerLink="/lieux" class="btn btn-normal text-uppercase">&larr; Retour aux lieux</a></p>
+  </div>
+</section>

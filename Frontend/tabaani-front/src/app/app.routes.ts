@@ -1,0 +1,34 @@
+import { Routes } from '@angular/router';
+import { Home } from './pages/home/home';
+import { VoyageList } from './pages/voyage-list/voyage-list';
+import { VoyageDetail } from './pages/voyage-detail/voyage-detail';
+import { Covoiturage } from './pages/covoiturage/covoiturage';
+import { TrajetList } from './pages/trajet-list/trajet-list';
+import { TrajetDetail } from './pages/trajet-detail/trajet-detail';
+import { TrajetForm } from './pages/trajet-form/trajet-form';
+import { MesReservations } from './pages/reservations/reservations';
+import { LieuList } from './pages/lieu-list/lieu-list';
+import { LieuDetail } from './pages/lieu-detail/lieu-detail';
+import { LieuForm } from './pages/lieu-form/lieu-form';
+import { CategorieList } from './pages/categorie-list/categorie-list';
+import { TagList } from './pages/tag-list/tag-list';
+import { TransportOptimisation } from './pages/transport-optimisation/transport-optimisation';
+
+export const routes: Routes = [
+  { path: '', component: Home },
+  { path: 'voyages', component: VoyageList },
+  { path: 'voyages/:id', component: VoyageDetail },
+  { path: 'covoiturage', component: Covoiturage },
+  { path: 'covoiturage/trajets', component: TrajetList },
+  { path: 'covoiturage/trajets/:id', component: TrajetDetail },
+  { path: 'covoiturage/proposer', component: TrajetForm },
+  { path: 'covoiturage/reservations', component: MesReservations },
+  { path: 'lieux', component: LieuList },
+  { path: 'lieux/ajouter', component: LieuForm },
+  { path: 'lieux/categories', component: CategorieList },
+  { path: 'lieux/tags', component: TagList },
+  { path: 'lieux/:id', component: LieuDetail },
+  { path: 'lieux/:id/modifier', component: LieuForm },
+  { path: 'lieux/:id/transport', component: TransportOptimisation },
+  { path: '**', redirectTo: '' }
+];
