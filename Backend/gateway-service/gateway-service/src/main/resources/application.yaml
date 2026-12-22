@@ -1,0 +1,94 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: gateway-service
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            # Lieux et Decouverte
+            - id: lieux-route
+              uri: lb://lieux-decouverte-service
+              predicates:
+                - Path=/lieux/**
+              filters:
+                - StripPrefix=1
+
+            # Covoiturage
+            - id: covoiturage-route
+              uri: lb://covoiturage-service
+              predicates:
+                - Path=/covoiturage/**
+              filters:
+                - StripPrefix=1
+
+            # Location de voitures
+            - id: vehicle-rental-route
+              uri: lb://VEHICLE-RENTAL-SERVICE
+              predicates:
+                - Path=/location/**
+              filters:
+                - StripPrefix=1
+
+            # Voyages
+            - id: voyages-route
+              uri: lb://voyages
+              predicates:
+                - Path=/voyages/**
+              filters:
+                - StripPrefix=1
+
+            # Reclamations
+            - id: reclamations-route
+              uri: lb://RECLAMATION-SERVICE
+              predicates:
+                - Path=/reclamations/**
+              filters:
+                - StripPrefix=1
+
+eureka:
+  client:
+    service-url:
+      defaultZone: "http://localhost:8761/eureka/,http://localhost:8762/eureka/"
+    register-with-eureka: true
+    fetch-registry: true
+
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${server.port}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.cloud.loadbalancer: DEBUG
+    reactor.netty.http.client: DEBUG
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    disable-swagger-default-url: true
+    urls:
+      - name: Lieux et Decouverte
+        url: /lieux/v3/api-docs
+
+      - name: Covoiturage
+        url: /covoiturage/v3/api-docs
+
+      - name: Location de voitures
+        url: /location/v3/api-docs
+
+      - name: Voyages
+        url: /voyages/v3/api-docs
+
+      - name: Reclamations
+        url: /reclamations/v3/api-docs
