@@ -19,6 +19,7 @@ export interface Voyage {
   id: number;
   titre: string;
   description?: string;
+  imageUrl?: string;
   destination: string;
   dateDepart: string;
   dateRetour: string;
@@ -32,9 +33,8 @@ export interface Voyage {
   participations?: Participation[];
 }
 
-/** Image du template choisie selon l'id (le backend ne stocke pas encore d'images). */
 export function imageFor(v: Voyage): string {
-  return `assets/images/product-item${(v.id % 8) + 1}.jpg`;
+  return v.imageUrl || 'assets/images/voyages/default.jpg';
 }
 
 export function typeLabel(type: string): string {

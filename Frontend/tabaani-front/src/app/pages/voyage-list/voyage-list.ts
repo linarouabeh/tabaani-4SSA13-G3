@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, HostListener, computed, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { VoyageService } from '../../services/voyage.service';
@@ -7,7 +7,8 @@ import { Voyage, imageFor, placesRestantes, typeLabel } from '../../models/voyag
 @Component({
   selector: 'app-voyage-list',
   imports: [RouterLink, DatePipe, DecimalPipe],
-  templateUrl: './voyage-list.html'
+  templateUrl: './voyage-list.html',
+  styleUrls: ['./voyage-list.css']
 })
 export class VoyageList implements OnInit {
 
@@ -48,7 +49,39 @@ export class VoyageList implements OnInit {
     this.recherche.set((event.target as HTMLInputElement).value);
   }
 
+  effacerRecherche(){
+    this.recherche.set('');
+  }
+
   onType(event: Event): void {
     this.type.set((event.target as HTMLSelectElement).value);
+  }
+
+  typesOptions = [
+    { value: '', label: 'Tous les types' },
+    { value: 'ROADTRIP', label: 'Roadtrips' },
+    { value: 'SORTIE_PEDAGOGIQUE', label: 'Sorties pédagogiques' }
+  ];
+
+  selectOuvert = signal(false);
+
+  labelType = computed(() =>
+    this.typesOptions.find(o => o.value === this.type())?.label ?? 'Tous les types'
+  );
+
+  toggleSelect(event: Event) {
+    event.stopPropagation();
+    this.selectOuvert.update(v => !v);
+  }
+
+  choisirType(value: string, event: Event) {
+    event.stopPropagation();
+    this.type.set(value);
+    this.selectOuvert.set(false);
+  }
+
+  @HostListener('document:click')
+  fermerSelect() {
+    this.selectOuvert.set(false);
   }
 }

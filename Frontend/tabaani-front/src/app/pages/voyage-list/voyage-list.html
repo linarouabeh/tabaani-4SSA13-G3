@@ -8,10 +8,36 @@
 
     <!-- Filtres -->
     <div class="row g-3 pb-5">
+      <!--
       <div class="col-md-6">
         <input type="text" class="form-control p-3" placeholder="Rechercher une destination ou un titre..."
                [value]="recherche()" (input)="onRecherche($event)">
       </div>
+    -->
+
+      <div class="col-md-6">
+        <form class="search-form" (submit)="$event.preventDefault()">
+          <label for="search">
+            <input required autocomplete="off" id="search" type="text"
+                  placeholder="Rechercher une destination ou un titre..."
+                  [value]="recherche()" (input)="onRecherche($event)">
+            <div class="icon">
+              <svg stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="swap-on">
+                <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linejoin="round" stroke-linecap="round"></path>
+              </svg>
+              <svg stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="swap-off">
+                <path d="M10 19l-7-7m0 0l7-7m-7 7h18" stroke-linejoin="round" stroke-linecap="round"></path>
+              </svg>
+            </div>
+            <button type="reset" class="close-btn" (click)="effacerRecherche()">
+              <svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                <path clip-rule="evenodd" fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"></path>
+              </svg>
+            </button>
+          </label>
+        </form>
+      </div>
+      <!--
       <div class="col-md-4">
         <select class="form-select p-3" [value]="type()" (change)="onType($event)">
           <option value="">Tous les types</option>
@@ -19,7 +45,30 @@
           <option value="SORTIE_PEDAGOGIQUE">Sorties pedagogiques</option>
         </select>
       </div>
+      -->
+      <div class="col-md-4">
+        <div class="tb-sel" [class.active]="selectOuvert()" (click)="toggleSelect($event)">
+          <span class="tb-sel__placeholder">{{ labelType() }}</span>
+
+          <svg class="tb-sel__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+
+          <div class="tb-sel__box">
+            @for (opt of typesOptions; track opt.value) {
+              <span class="tb-sel__option" [class.selected]="type() === opt.value"
+                    (click)="choisirType(opt.value, $event)">
+                {{ opt.label }}
+                <svg class="tb-sel__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            }
+          </div>
+        </div>
+</div>
     </div>
+    
 
     @if (chargement()) {
       <p class="text-center py-5">Chargement des voyages...</p>

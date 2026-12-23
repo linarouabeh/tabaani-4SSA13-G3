@@ -27,6 +27,9 @@ public class Voyage {
     @Column(length = 2000)
     private String description;
 
+    @Column(length = 500)
+    private String imageUrl;
+
     @Column(nullable = false)
     private String destination;
 

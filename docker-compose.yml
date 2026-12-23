@@ -1,0 +1,128 @@
+services:
+
+  # ==================== EUREKA ====================
+
+  peer1:
+    image: linarbh/tabaani-eureka:1.0
+    container_name: tabaani-eureka-peer1
+    environment:
+      SPRING_PROFILES_ACTIVE: peer1
+    ports:
+      - "8761:8761"
+    networks:
+      - tabaani-net
+
+  peer2:
+    image: linarbh/tabaani-eureka:1.0
+    container_name: tabaani-eureka-peer2
+    environment:
+      SPRING_PROFILES_ACTIVE: peer2
+    ports:
+      - "8762:8762"
+    networks:
+      - tabaani-net
+
+  # ==================== KEYCLOAK ====================
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.3
+    container_name: tabaani-keycloak
+    command: start-dev --http-port=8080
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports:
+      - "8089:8080"
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+    networks:
+      - tabaani-net
+
+  # ==================== VOYAGES DATABASE ====================
+
+  voyages-db:
+    image: postgres:16
+    container_name: voyages-db
+    environment:
+      POSTGRES_DB: voyages_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: lina
+    ports:
+      - "5433:5432"
+    volumes:
+      - voyages-db-data:/var/lib/postgresql/data
+    networks:
+      - tabaani-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d voyages_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ==================== VOYAGES INSTANCES ====================
+
+  voyages-1:
+    image: linarbh/tabaani-voyages:1.0
+    container_name: tabaani-voyages-1
+    environment:
+      SERVER_PORT: 8081
+      DB_HOST: voyages-db
+      DB_PORT: 5432
+      DB_NAME: voyages_db
+      DB_USER: postgres
+      DB_PASSWORD: lina
+      EUREKA_ENABLED: "true"
+      EUREKA_URL: "http://peer1:8761/eureka/,http://peer2:8762/eureka/"
+    ports:
+      - "8081:8081"
+    volumes:
+      - voyages-logs-1:/app/logs
+    networks:
+      - tabaani-net
+    depends_on:
+      voyages-db:
+        condition: service_healthy
+      peer1:
+        condition: service_started
+      peer2:
+        condition: service_started
+
+  voyages-2:
+    image: linarbh/tabaani-voyages:1.0
+    container_name: tabaani-voyages-2
+    environment:
+      SERVER_PORT: 8081
+      DB_HOST: voyages-db
+      DB_PORT: 5432
+      DB_NAME: voyages_db
+      DB_USER: postgres
+      DB_PASSWORD: lina
+      EUREKA_ENABLED: "true"
+      EUREKA_URL: "http://peer1:8761/eureka/,http://peer2:8762/eureka/"
+    ports:
+      - "8091:8081"
+    volumes:
+      - voyages-logs-2:/app/logs
+    networks:
+      - tabaani-net
+    depends_on:
+      voyages-db:
+        condition: service_healthy
+      peer1:
+        condition: service_started
+      peer2:
+        condition: service_started
+
+# ==================== VOLUMES ====================
+
+volumes:
+  voyages-db-data:
+  voyages-logs-1:
+  voyages-logs-2:
+  keycloak-data:
+
+# ==================== NETWORK ====================
+
+networks:
+  tabaani-net:
+    driver: bridge

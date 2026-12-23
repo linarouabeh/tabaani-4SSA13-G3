@@ -1,0 +1,209 @@
+.search-form {
+  --input-bg: #fff;
+  --padding: 1.2em;
+  --rotate: 80deg;
+  --gap: 2em;
+  --icon-change-color: #787d62;   /* vert olive du template */
+  --height: 58px;                 /* meme hauteur que le select p-3 */
+  width: 100%;
+  padding-inline-end: 1em;
+  background: var(--input-bg);
+  position: relative;
+  border: 1px solid #dee2e6;
+  border-radius: 12px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.search-form:focus-within {
+  border-color: var(--icon-change-color);
+  box-shadow: 0 0 0 3px rgba(120, 125, 98, 0.15);
+}
+
+.search-form label {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--height);
+  margin: 0;
+}
+
+.search-form input {
+  width: 100%;
+  height: 100%;
+  padding-inline-start: calc(var(--padding) + var(--gap));
+  outline: none;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: #111;
+}
+
+.search-form svg {
+  color: #111;
+  transition: 0.3s cubic-bezier(.4, 0, .2, 1);
+  position: absolute;
+  height: 16px;
+}
+
+.search-form .icon {
+  position: absolute;
+  left: var(--padding);
+  transition: 0.3s cubic-bezier(.4, 0, .2, 1);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.search-form .swap-off {
+  transform: rotate(-80deg);
+  opacity: 0;
+  visibility: hidden;
+}
+
+.search-form .close-btn {
+  background: none;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #111;
+  padding: 0.1em;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  transition: 0.3s;
+  opacity: 0;
+  transform: scale(0);
+  visibility: hidden;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.search-form .close-btn svg {
+  position: static;
+  fill: currentColor;
+}
+
+/* Focus : la loupe tourne et devient une fleche */
+.search-form input:focus ~ .icon,
+.search-form input:valid ~ .icon {
+  transform: rotate(var(--rotate)) scale(1.3);
+}
+
+.search-form input:focus ~ .icon .swap-off,
+.search-form input:valid ~ .icon .swap-off {
+  opacity: 1;
+  visibility: visible;
+  color: var(--icon-change-color);
+}
+
+.search-form input:focus ~ .icon .swap-on,
+.search-form input:valid ~ .icon .swap-on {
+  opacity: 0;
+  visibility: visible;
+}
+
+/* Le X apparait quand il y a du texte */
+.search-form input:valid ~ .close-btn {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+  transition: 0s;
+}
+
+
+/* ===== Select personnalise (types de voyage) ===== */
+.tb-sel {
+  position: relative;
+  width: 100%;
+  height: 58px;                  /* meme hauteur que la recherche */
+  background: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 12px;
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  z-index: 5;
+}
+
+.tb-sel:hover,
+.tb-sel.active {
+  border-color: #787d62;
+  box-shadow: 0 0 0 3px rgba(120, 125, 98, 0.15);
+}
+
+.tb-sel__placeholder {
+  padding: 0 1.2em;
+  color: #111;
+  font: inherit;
+}
+
+.tb-sel__arrow {
+  position: absolute;
+  right: 18px;
+  top: calc(50% - 10px);
+  width: 20px;
+  height: 20px;
+  color: #787d62;
+  transition: transform 0.3s cubic-bezier(.4, 0, .2, 1);
+}
+
+.tb-sel.active .tb-sel__arrow {
+  transform: rotateX(180deg);
+}
+
+.tb-sel__box {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 100%;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+  display: none;
+}
+
+.tb-sel.active .tb-sel__box {
+  display: block;
+  animation: tbFadeInUp 0.35s ease;
+}
+
+.tb-sel__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8em 1.2em;
+  color: #555;
+  transition: background 0.2s, color 0.2s;
+}
+
+.tb-sel__option:hover {
+  background: rgba(120, 125, 98, 0.1);
+  color: #111;
+}
+
+.tb-sel__option.selected {
+  color: #787d62;
+  font-weight: 600;
+}
+
+.tb-sel__check {
+  width: 16px;
+  height: 16px;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: 0.2s;
+}
+
+.tb-sel__option.selected .tb-sel__check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@keyframes tbFadeInUp {
+  from { opacity: 0; transform: translate3d(0, 15px, 0); }
+  to   { opacity: 1; transform: none; }
+}

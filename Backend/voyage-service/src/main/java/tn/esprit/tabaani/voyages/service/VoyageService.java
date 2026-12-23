@@ -47,6 +47,7 @@ public class VoyageService {
         Voyage voyage = findById(id);
         voyage.setTitre(data.getTitre());
         voyage.setDescription(data.getDescription());
+        voyage.setImageUrl(data.getImageUrl());
         voyage.setDestination(data.getDestination());
         voyage.setDateDepart(data.getDateDepart());
         voyage.setDateRetour(data.getDateRetour());
