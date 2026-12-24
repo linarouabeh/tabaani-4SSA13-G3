@@ -1,13 +1,31 @@
 package tn.esprit.tabaani.covoiturageservice.repositories;
 
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import tn.esprit.tabaani.covoiturageservice.entities.ReservationTrajet;
 import tn.esprit.tabaani.covoiturageservice.entities.StatutReservation;
 
 import java.util.Collection;
+import java.util.Optional;
 
 public interface ReservationTrajetRepository
         extends JpaRepository<ReservationTrajet, Long> {
+
+    interface Etat {
+        StatutReservation getStatut();
+        Long getPaiementId();
+    }
+
+    Optional<Etat> findEtatById(Long id);
+
+    boolean existsByPaiementId(Long paiementId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select r from ReservationTrajet r where r.id = :id")
+    Optional<ReservationTrajet> verrouiller(@Param("id") Long id);
 
     /**
      * Un étudiant ne peut pas avoir deux réservations actives sur le même trajet.

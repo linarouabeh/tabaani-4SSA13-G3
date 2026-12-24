@@ -13,5 +13,7 @@ public interface ReservationTrajetService {
 
     ReservationTrajet modifier(Long id, ReservationTrajet reservation);
 
+    ReservationTrajet confirmerPaiement(Long id, Long paiementId);
+
     void supprimer(Long id);
 }

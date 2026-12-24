@@ -1,0 +1,54 @@
+<section class="pt-4" aria-labelledby="titre-rdv">
+  <h2 id="titre-rdv" class="display-6 text-uppercase text-dark pb-2">Points de rendez-vous recommandés</h2>
+  <p>Autorisez la localisation, puis choisissez un rayon. Votre position est transmise à Tabaani au lancement de la recherche.</p>
+  <div class="d-flex flex-wrap align-items-center gap-3">
+    <button type="button" class="btn btn-medium btn-outline-dark text-uppercase"
+            [disabled]="localisation() || recherche()" (click)="localiser()">
+      {{ localisation() ? 'Localisation…' : position() ? 'Actualiser ma position' : 'Utiliser ma position' }}
+    </button>
+    <label class="d-flex align-items-center gap-2 text-dark">
+      Rayon
+      <select #rayon class="form-select w-auto" [disabled]="recherche()" (change)="reinitialiser()">
+        @for (km of [0.5, 1, 2, 5, 10, 20]; track km) {
+          <option [value]="km" [selected]="km === 2">{{ km === 0.5 ? '500 m' : km + ' km' }}</option>
+        }
+      </select>
+    </label>
+    <button type="button" class="btn btn-medium btn-black text-uppercase"
+            [disabled]="!position() || recherche()" (click)="chercher(rayon.value)">
+      {{ recherche() ? 'Recherche…' : 'Rechercher' }}
+    </button>
+  </div>
+  <div role="status" class="mt-3">
+    @if (erreur()) {
+      <p class="text-danger">{{ erreur() }}</p>
+    } @else if (recherche()) {
+      <p>Recherche des lieux à proximité…</p>
+    } @else if (resultats(); as points) {
+      @if (!points.length) {
+        <p>Aucun lieu dans ce rayon. Essayez un rayon plus grand ou actualisez votre position.</p>
+      } @else {
+        <p>{{ points.length }} {{ points.length === 1 ? 'lieu trouvé' : 'lieux trouvés' }}</p>
+      }
+    } @else if (position()) {
+      <p class="text-success">Position obtenue. Vous pouvez lancer la recherche.</p>
+    }
+  </div>
+  <div class="row g-3">
+    @for (point of resultats(); track point.lieuId) {
+      <div class="col-md-6 col-xl-4">
+        <article class="h-100 p-3" [class.recommande]="point.recommande">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <span class="small text-uppercase">{{ point.categorie || 'Catégorie non renseignée' }}</span>
+            @if (point.recommande) {
+              <span class="badge rounded-pill bg-dark text-white">Recommandé</span>
+            }
+          </div>
+          <h3 class="h5 text-dark">{{ point.nom }}</h3>
+          <p class="mb-2">{{ point.adresse || 'Adresse non renseignée' }}</p>
+          <strong class="text-dark">{{ point.distanceMetres }} m de votre position</strong>
+        </article>
+      </div>
+    }
+  </div>
+</section>

@@ -40,7 +40,25 @@ public class ReservationTrajetController {
         return reservationService.trouverParId(id);
     }
 
-    // UPDATE - Modifier une réservation (ex. confirmer / annuler via le statut)
+    public record DemandePaiement(Long paiementId) {}
+
+    public record Confirmation(Long id, Long trajetId, Long passagerId,
+                               tn.esprit.tabaani.covoiturageservice.entities.StatutReservation statut,
+                               Long paiementId, java.math.BigDecimal montantAttendu) {}
+
+    @PostMapping("/{id}/confirmer-paiement")
+    public Confirmation confirmerPaiement(@PathVariable Long id, @RequestBody DemandePaiement demande) {
+        var r = reservationService.confirmerPaiement(id, demande.paiementId());
+        return new Confirmation(r.getId(), r.getTrajetId(), r.getPassagerId(), r.getStatut(),
+                r.getPaiementId(), r.getMontantAttendu());
+    }
+
+    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+    public ResponseEntity<org.springframework.http.ProblemDetail> erreur(
+            org.springframework.web.server.ResponseStatusException erreur) {
+        return ResponseEntity.status(erreur.getStatusCode()).body(erreur.getBody());
+    }
+
     @PutMapping("/{id}")
     public ReservationTrajet modifier(
             @PathVariable Long id,

@@ -53,6 +53,14 @@ public class Trajet {
     @Column(name = "date_depart", nullable = false)
     private LocalDateTime dateDepart;
 
+    /**
+     * Arrivee estimee du trajet. Colonne nullable : les trajets existants n'en
+     * disposent pas, la colonne est ajoutee sans migration par ddl-auto=update
+     * et reste compatible avec les donnees deja presentes.
+     */
+    @Column(name = "date_arrivee_estimee")
+    private LocalDateTime dateArriveeEstimee;
+
     @Column(name = "places_disponibles", nullable = false)
     private Integer placesDisponibles;
 
@@ -79,11 +87,13 @@ public class Trajet {
     }
 
     public Trajet(Conducteur conducteur, String depart, String destination, LocalDateTime dateDepart,
-                  Integer placesDisponibles, BigDecimal prixParPlace, StatutTrajet statut) {
+                  LocalDateTime dateArriveeEstimee, Integer placesDisponibles, BigDecimal prixParPlace,
+                  StatutTrajet statut) {
         this.conducteur = conducteur;
         this.depart = depart;
         this.destination = destination;
         this.dateDepart = dateDepart;
+        this.dateArriveeEstimee = dateArriveeEstimee;
         this.placesDisponibles = placesDisponibles;
         this.prixParPlace = prixParPlace;
         this.statut = statut;
@@ -133,6 +143,14 @@ public class Trajet {
 
     public void setDateDepart(LocalDateTime dateDepart) {
         this.dateDepart = dateDepart;
+    }
+
+    public LocalDateTime getDateArriveeEstimee() {
+        return dateArriveeEstimee;
+    }
+
+    public void setDateArriveeEstimee(LocalDateTime dateArriveeEstimee) {
+        this.dateArriveeEstimee = dateArriveeEstimee;
     }
 
     public Integer getPlacesDisponibles() {

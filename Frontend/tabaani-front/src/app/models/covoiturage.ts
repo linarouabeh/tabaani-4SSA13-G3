@@ -28,6 +28,17 @@ export interface Trajet {
   statut: StatutTrajet;
 }
 
+export interface PointRendezVous {
+  lieuId: number;
+  nom: string;
+  adresse: string | null;
+  latitude: number;
+  longitude: number;
+  categorie: string | null;
+  distanceMetres: number;
+  recommande: boolean;
+}
+
 export interface ReservationTrajet {
   id: number;
   trajetId?: number;

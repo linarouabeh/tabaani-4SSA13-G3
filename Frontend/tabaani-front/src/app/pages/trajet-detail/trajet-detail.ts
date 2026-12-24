@@ -1,3 +1,4 @@
+import { PointsRendezVous } from './points-rendez-vous';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -12,7 +13,7 @@ import {
 
 @Component({
   selector: 'app-trajet-detail',
-  imports: [RouterLink, DatePipe, DecimalPipe],
+  imports: [RouterLink, DatePipe, DecimalPipe, PointsRendezVous],
   templateUrl: './trajet-detail.html',
   styleUrl: './trajet-detail.css'
 })

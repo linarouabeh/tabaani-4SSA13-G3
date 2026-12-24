@@ -13,6 +13,8 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -49,6 +51,19 @@ public class ReservationTrajet {
 
     @Column(name = "date_reservation", nullable = false)
     private LocalDateTime dateReservation;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Column(name = "paiement_id", unique = true)
+    private Long paiementId;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Column(name = "montant_attendu", precision = 10, scale = 2, updatable = false)
+    private BigDecimal montantAttendu;
+
+    public Long getPaiementId() { return paiementId; }
+    public void setPaiementId(Long paiementId) { this.paiementId = paiementId; }
+    public BigDecimal getMontantAttendu() { return montantAttendu; }
+    public void setMontantAttendu(BigDecimal montantAttendu) { this.montantAttendu = montantAttendu; }
 
     public ReservationTrajet() {
     }
