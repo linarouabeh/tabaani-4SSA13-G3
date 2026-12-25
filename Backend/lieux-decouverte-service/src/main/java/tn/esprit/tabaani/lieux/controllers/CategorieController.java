@@ -1,13 +1,12 @@
 package tn.esprit.tabaani.lieux.controllers;
 
 import jakarta.validation.Valid;
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.HttpStatus;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
+
 import tn.esprit.tabaani.lieux.entities.Categorie;
-import tn.esprit.tabaani.lieux.repositories.CategorieRepository;
+import tn.esprit.tabaani.lieux.services.ICategorieService;
 
 import java.net.URI;
 import java.util.List;
@@ -16,68 +15,64 @@ import java.util.List;
 @RequestMapping("/api/categories")
 public class CategorieController {
 
-    private final CategorieRepository categorieRepository;
+    private final ICategorieService categorieService;
 
-    public CategorieController(CategorieRepository categorieRepository) {
-        this.categorieRepository = categorieRepository;
+    public CategorieController(
+            ICategorieService categorieService
+    ) {
+        this.categorieService = categorieService;
     }
 
+    // CREATE
     @PostMapping
     public ResponseEntity<Categorie> ajouterCategorie(
-            @Valid @RequestBody Categorie categorie) {
+            @Valid @RequestBody Categorie categorie
+    ) {
 
-        categorie.setId(null);
-        Categorie nouvelleCategorie = categorieRepository.save(categorie);
+        Categorie nouvelleCategorie =
+                categorieService.ajouterCategorie(categorie);
 
         return ResponseEntity
-                .created(URI.create("/api/categories/" + nouvelleCategorie.getId()))
+                .created(URI.create(
+                        "/api/categories/" + nouvelleCategorie.getId()
+                ))
                 .body(nouvelleCategorie);
     }
 
+    // READ ALL
     @GetMapping
     public List<Categorie> afficherCategories() {
-        return categorieRepository.findAll();
+
+        return categorieService.afficherCategories();
     }
 
+    // READ BY ID
     @GetMapping("/{id}")
-    public Categorie afficherCategorie(@PathVariable("id") Long id) {
-        return trouverCategorie(id);
+    public Categorie afficherCategorie(
+            @PathVariable("id") Long id
+    ) {
+
+        return categorieService.afficherCategorie(id);
     }
 
+    // UPDATE
     @PutMapping("/{id}")
     public Categorie modifierCategorie(
             @PathVariable("id") Long id,
-            @Valid @RequestBody Categorie demande) {
+            @Valid @RequestBody Categorie demande
+    ) {
 
-        Categorie categorie = trouverCategorie(id);
-        categorie.setNom(demande.getNom());
-        categorie.setDescription(demande.getDescription());
-
-        return categorieRepository.save(categorie);
+        return categorieService.modifierCategorie(id, demande);
     }
 
+    // DELETE
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> supprimerCategorie(@PathVariable("id") Long id) {
-        Categorie categorie = trouverCategorie(id);
+    public ResponseEntity<Void> supprimerCategorie(
+            @PathVariable("id") Long id
+    ) {
 
-        try {
-            categorieRepository.delete(categorie);
-        } catch (DataIntegrityViolationException e) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Cette catégorie est encore utilisée par un lieu.",
-                    e
-            );
-        }
+        categorieService.supprimerCategorie(id);
 
         return ResponseEntity.noContent().build();
-    }
-
-    private Categorie trouverCategorie(Long id) {
-        return categorieRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Catégorie introuvable."
-                ));
     }
 }

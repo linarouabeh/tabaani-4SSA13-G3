@@ -14,6 +14,7 @@ public record OptimisationTransportRequest(
 
         @NotNull
         @Positive(message = "Le nombre de personnes doit être positif")
+        @Max(value = 50, message = "Le groupe ne peut pas dépasser 50 personnes")
         Integer nombrePersonnes,
 
         @NotNull
@@ -35,13 +36,13 @@ public record OptimisationTransportRequest(
         BigDecimal budget,
 
         @NotNull
-        @PositiveOrZero
+        @PositiveOrZero(message = "Le nombre de conducteurs ne peut pas être négatif")
         Integer nombreConducteursDisponibles,
 
         @NotNull(message = "La préférence est obligatoire")
         PreferenceTransport preference,
 
-        @NotNull
+        @NotNull(message = "L'autorisation de séparation est obligatoire")
         Boolean autoriserSeparationGroupe
 
 ) {
@@ -49,7 +50,8 @@ public record OptimisationTransportRequest(
     @AssertTrue(message = "Les horaires sont incohérents")
     public boolean isHorairesValides() {
 
-        if (departMin == null || arriveeMax == null
+        if (departMin == null
+                || arriveeMax == null
                 || retourLocation == null) {
             return true;
         }

@@ -18,4 +18,17 @@ public interface LieuRepository extends JpaRepository<Lieu, Long> {
     @Override
     @EntityGraph(attributePaths = {"categorie", "tags"})
     Optional<Lieu> findById(Long id);
+
+    // Protection de la suppression d'une catégorie
+    boolean existsByCategorie_Id(Long categorieId);
+
+    // Protection de la suppression d'un tag
+    boolean existsByTags_Id(Long tagId);
+
+    // F4 - Remplacement intelligent d'un lieu
+    @EntityGraph(attributePaths = {"categorie", "tags"})
+    List<Lieu> findByCategorie_IdAndIdNot(
+            Long categorieId,
+            Long lieuId
+    );
 }

@@ -6,5 +6,6 @@ public record EtapeDistanteDto(
         Long id,
         Integer ordre,
         LocalDateTime dateArrivee,
-        LocalDateTime dateDepart
+        LocalDateTime dateDepart,
+        Long lieuId
 ) {}

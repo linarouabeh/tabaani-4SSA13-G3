@@ -11,6 +11,7 @@ import tn.esprit.tabaani.lieux.entities.Lieu;
 import tn.esprit.tabaani.lieux.repositories.LieuRepository;
 import tn.esprit.tabaani.lieux.exceptions.CovoiturageIndisponibleException;
 import tn.esprit.tabaani.lieux.exceptions.LocationIndisponibleException;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -39,12 +40,19 @@ public class OptimisationTransportService {
         this.optimiseurTransport = optimiseurTransport;
     }
 
-    // Méthode principale d'optimisation
+    // Méthode principale
 
     public OptimisationTransportResponse optimiserTransport(
             Long lieuId,
             OptimisationTransportRequest demande
     ) {
+
+        if (lieuId == null || lieuId <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Identifiant du lieu invalide."
+            );
+        }
 
         Lieu lieu = lieuRepository.findById(lieuId)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -53,10 +61,7 @@ public class OptimisationTransportService {
                 ));
 
         List<OptionTransportDto> offres = new ArrayList<>();
-
         List<String> avertissements = new ArrayList<>();
-
-        // Communication avec Covoiturage
 
         boolean covoiturageDisponible =
                 chargerCovoiturages(
@@ -65,23 +70,18 @@ public class OptimisationTransportService {
                         avertissements
                 );
 
-        // Communication avec Location
-
         boolean locationDemandee =
                 demande.nombreConducteursDisponibles() > 0;
 
         boolean locationDisponible = false;
 
         if (locationDemandee) {
-
             locationDisponible = chargerLocations(
                     demande,
                     offres,
                     avertissements
             );
         }
-
-        // Vérification de la disponibilité des services
 
         if (!covoiturageDisponible && !locationDisponible) {
 
@@ -97,7 +97,7 @@ public class OptimisationTransportService {
                         || (locationDemandee && !locationDisponible)
                         || !avertissements.isEmpty();
 
-        // Informations supplémentaires
+        // Informations métier complémentaires
 
         avertissements.add(
                 "La ville de destination est fournie par "
@@ -112,12 +112,8 @@ public class OptimisationTransportService {
             );
         }
 
-        // Exécution de l'algorithme d'optimisation
-
         List<SolutionTransportDto> solutions =
                 optimiseurTransport.optimiser(demande, offres);
-
-        // Aucune solution compatible
 
         if (solutions.isEmpty()) {
 
@@ -130,20 +126,14 @@ public class OptimisationTransportService {
             );
         }
 
-        // Meilleure solution selon la préférence
-
         SolutionTransportDto meilleureSolution =
                 solutions.get(0);
-
-        // Récupération des trois meilleures alternatives
 
         List<SolutionTransportDto> alternatives =
                 solutions.stream()
                         .skip(1)
                         .limit(3)
                         .toList();
-
-        // Recherche d'une solution de référence
 
         SolutionTransportDto reference =
                 solutions.stream()
@@ -228,9 +218,29 @@ public class OptimisationTransportService {
                 return false;
             }
 
+            Set<Long> trajetsTraites = new HashSet<>();
+
+            int trajetsInvalides = 0;
+
             for (TrajetDisponibleDto trajet : trajets) {
 
-                if (!trajetValide(trajet, demande)) {
+                // Vérification de l'intégrité des données
+
+                if (!donneesTrajetValides(trajet)) {
+
+                    trajetsInvalides++;
+                    continue;
+                }
+
+                // Vérification des contraintes métier
+
+                if (!trajetCompatible(trajet, demande)) {
+                    continue;
+                }
+
+                // Élimination des doublons
+
+                if (!trajetsTraites.add(trajet.id())) {
                     continue;
                 }
 
@@ -253,7 +263,20 @@ public class OptimisationTransportService {
                 offres.add(option);
             }
 
-            return true;
+            if (trajetsInvalides > 0) {
+
+                avertissements.add(
+                        trajetsInvalides
+                                + " trajet(s) contenant des données "
+                                + "invalides ont été ignorés."
+                );
+            }
+
+            // Une liste vide est une réponse valide.
+            // Une liste entièrement malformée ne l'est pas.
+
+            return trajets.isEmpty()
+                    || trajetsInvalides < trajets.size();
 
         } catch (CovoiturageIndisponibleException e) {
 
@@ -274,17 +297,18 @@ public class OptimisationTransportService {
         }
     }
 
-    // Vérification des trajets reçus
+    // Validation des données distantes de Covoiturage
 
-    private boolean trajetValide(
-            TrajetDisponibleDto trajet,
-            OptimisationTransportRequest demande
+    private boolean donneesTrajetValides(
+            TrajetDisponibleDto trajet
     ) {
 
         if (trajet == null
                 || trajet.id() == null
-                || trajet.depart() == null
-                || trajet.destination() == null
+                || trajet.id() <= 0
+                || texteInvalide(trajet.depart())
+                || texteInvalide(trajet.destination())
+                || texteInvalide(trajet.statut())
                 || trajet.dateDepart() == null
                 || trajet.dateArriveeEstimee() == null
                 || trajet.placesDisponibles() == null
@@ -293,11 +317,27 @@ public class OptimisationTransportService {
             return false;
         }
 
-        return "PROGRAMME".equalsIgnoreCase(trajet.statut())
-
-                && trajet.placesDisponibles() > 0
+        return trajet.placesDisponibles() >= 0
 
                 && trajet.prixParPlace().signum() >= 0
+
+                && trajet.dateArriveeEstimee().isAfter(
+                trajet.dateDepart()
+        );
+    }
+
+    // Vérification des contraintes métier de Covoiturage
+
+    private boolean trajetCompatible(
+            TrajetDisponibleDto trajet,
+            OptimisationTransportRequest demande
+    ) {
+
+        return "PROGRAMME".equalsIgnoreCase(
+                trajet.statut().trim()
+        )
+
+                && trajet.placesDisponibles() > 0
 
                 && trajet.depart().trim().equalsIgnoreCase(
                 demande.villeDepart().trim()
@@ -313,10 +353,6 @@ public class OptimisationTransportService {
 
                 && !trajet.dateArriveeEstimee().isAfter(
                 demande.arriveeMax()
-        )
-
-                && trajet.dateArriveeEstimee().isAfter(
-                trajet.dateDepart()
         );
     }
 
@@ -333,7 +369,7 @@ public class OptimisationTransportService {
                         demande.dureeTrajetVoitureMinutes()
                 );
 
-        // Une voiture ne permettrait pas d'arriver à temps
+        // Une location ne permettrait pas d'arriver à temps
 
         if (heureArrivee.isAfter(demande.arriveeMax())) {
             return true;
@@ -360,12 +396,23 @@ public class OptimisationTransportService {
 
             Set<Long> vehiculesTraites = new HashSet<>();
 
+            int vehiculesInvalides = 0;
             int devisDemandes = 0;
             int devisEchoues = 0;
 
             for (VehiculeDisponibleDto vehicule : vehicules) {
 
-                if (!vehiculeValide(vehicule, demande)) {
+                // Validation des données distantes
+
+                if (!donneesVehiculeValides(vehicule)) {
+
+                    vehiculesInvalides++;
+                    continue;
+                }
+
+                // Vérification des contraintes métier
+
+                if (!vehiculeCompatible(vehicule, demande)) {
                     continue;
                 }
 
@@ -412,7 +459,8 @@ public class OptimisationTransportService {
                         devisEchoues++;
 
                         avertissements.add(
-                                "Tarification incomplète pour le véhicule "
+                                "Tarification invalide ou incomplète "
+                                        + "pour le véhicule "
                                         + vehicule.id()
                         );
 
@@ -423,9 +471,9 @@ public class OptimisationTransportService {
                             new OptionTransportDto(
                                     vehicule.id(),
                                     "LOCATION",
-                                    vehicule.make()
+                                    vehicule.make().trim()
                                             + " "
-                                            + vehicule.model(),
+                                            + vehicule.model().trim(),
                                     vehicule.seatingCapacity(),
                                     0,
                                     devis.totalAmount(),
@@ -458,7 +506,20 @@ public class OptimisationTransportService {
                 }
             }
 
-            // Une liste vide reste une réponse valide
+            if (vehiculesInvalides > 0) {
+
+                avertissements.add(
+                        vehiculesInvalides
+                                + " véhicule(s) contenant des données "
+                                + "invalides ont été ignorés."
+                );
+            }
+
+            if (!vehicules.isEmpty()
+                    && vehiculesInvalides == vehicules.size()) {
+
+                return false;
+            }
 
             return devisDemandes == 0
                     || devisEchoues < devisDemandes;
@@ -482,32 +543,48 @@ public class OptimisationTransportService {
         }
     }
 
-    // Vérification des véhicules reçus
+    // Validation des données distantes de Location
 
-    private boolean vehiculeValide(
-            VehiculeDisponibleDto vehicule,
-            OptimisationTransportRequest demande
+    private boolean donneesVehiculeValides(
+            VehiculeDisponibleDto vehicule
     ) {
 
         if (vehicule == null
                 || vehicule.id() == null
-                || vehicule.city() == null
-                || vehicule.make() == null
-                || vehicule.model() == null
+                || vehicule.id() <= 0
+                || texteInvalide(vehicule.city())
+                || texteInvalide(vehicule.make())
+                || texteInvalide(vehicule.model())
+                || texteInvalide(vehicule.status())
                 || vehicule.seatingCapacity() == null) {
 
             return false;
         }
 
-        return vehicule.seatingCapacity() > 0
+        return vehicule.seatingCapacity() > 0;
+    }
 
-                && "DISPONIBLE".equalsIgnoreCase(
-                vehicule.status()
+    // Vérification des contraintes métier de Location
+
+    private boolean vehiculeCompatible(
+            VehiculeDisponibleDto vehicule,
+            OptimisationTransportRequest demande
+    ) {
+
+        return "DISPONIBLE".equalsIgnoreCase(
+                vehicule.status().trim()
         )
 
                 && vehicule.city().trim().equalsIgnoreCase(
                 demande.villeDepart().trim()
         );
+    }
+
+    // Validation des chaînes de caractères
+
+    private boolean texteInvalide(String valeur) {
+
+        return valeur == null || valeur.isBlank();
     }
 
     // Construction de la réponse sans solution
@@ -525,7 +602,8 @@ public class OptimisationTransportService {
 
         if (offres.isEmpty()) {
 
-            message = "Aucune offre disponible pour ces horaires "
+            message = "Aucune offre disponible parmi les données "
+                    + "exploitables pour ces horaires "
                     + "et cette destination.";
 
         } else {
@@ -538,7 +616,8 @@ public class OptimisationTransportService {
         if (resultatPartiel) {
 
             message += " La recherche est partielle en raison "
-                    + "de certaines indisponibilités.";
+                    + "de certaines indisponibilités ou "
+                    + "données invalides.";
         }
 
         return new OptimisationTransportResponse(
@@ -581,11 +660,13 @@ public class OptimisationTransportService {
             case GROUPE_ENSEMBLE ->
                     solution.nombreVehicules() == 1
                             ? "Tout le groupe peut voyager ensemble."
-                            : "Aucun véhicule unique ne permet "
-                            + "de satisfaire toutes les contraintes.";
+                            : "Aucun véhicule unique parmi les offres "
+                            + "analysées ne permet de satisfaire "
+                            + "toutes les contraintes.";
 
             case MOINS_DE_VEHICULES ->
-                    "Solution utilisant le minimum de véhicules.";
+                    "Solution utilisant le minimum de véhicules "
+                            + "parmi les offres analysées.";
         };
 
         message += " Coût total : "
