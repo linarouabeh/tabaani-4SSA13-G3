@@ -1,3 +1,4 @@
+import { AuthService } from '../../auth/auth.service';
 import { Component, OnInit, OnDestroy, computed, inject, signal } from '@angular/core';
 
 import { DomSanitizer } from '@angular/platform-browser';
@@ -65,6 +66,7 @@ export class LieuDetail implements OnInit, OnDestroy {
   // ==========================================
 
   private readonly lieuService = inject(LieuService);
+  readonly authService = inject(AuthService);
 
   private readonly route = inject(ActivatedRoute);
 
@@ -262,6 +264,11 @@ export class LieuDetail implements OnInit, OnDestroy {
   // ==========================================
 
   supprimer(l: Lieu): void {
+    if (!this.authService.isAdmin()) {
+      this.message.set({ ok: false, texte: 'Acces refuse : cette action est reservee aux administrateurs.' });
+      return;
+    }
+
     // Protection contre les doubles clics
 
     if (this.suppression()) {

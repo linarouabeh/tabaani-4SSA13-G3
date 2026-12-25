@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+
 import { Home } from './pages/home/home';
 import { VoyageList } from './pages/voyage-list/voyage-list';
 import { VoyageDetail } from './pages/voyage-detail/voyage-detail';
@@ -14,21 +15,102 @@ import { CategorieList } from './pages/categorie-list/categorie-list';
 import { TagList } from './pages/tag-list/tag-list';
 import { TransportOptimisation } from './pages/transport-optimisation/transport-optimisation';
 
+import { authGuard } from './auth/auth.guard';
+import { roleGuard } from './auth/role.guard';
+
 export const routes: Routes = [
-  { path: '', component: Home },
-  { path: 'voyages', component: VoyageList },
-  { path: 'voyages/:id', component: VoyageDetail },
-  { path: 'covoiturage', component: Covoiturage },
-  { path: 'covoiturage/trajets', component: TrajetList },
-  { path: 'covoiturage/trajets/:id', component: TrajetDetail },
-  { path: 'covoiturage/proposer', component: TrajetForm },
-  { path: 'covoiturage/reservations', component: MesReservations },
-  { path: 'lieux', component: LieuList },
-  { path: 'lieux/ajouter', component: LieuForm },
-  { path: 'lieux/categories', component: CategorieList },
-  { path: 'lieux/tags', component: TagList },
-  { path: 'lieux/:id', component: LieuDetail },
-  { path: 'lieux/:id/modifier', component: LieuForm },
-  { path: 'lieux/:id/transport', component: TransportOptimisation },
-  { path: '**', redirectTo: '' }
+  // Accueil public
+  {
+    path: '',
+    component: Home,
+  },
+
+  // Voyages
+  {
+    path: 'voyages',
+    component: VoyageList,
+    canActivate: [authGuard],
+  },
+  {
+    path: 'voyages/:id',
+    component: VoyageDetail,
+    canActivate: [authGuard],
+  },
+
+  // Covoiturage
+  {
+    path: 'covoiturage',
+    component: Covoiturage,
+    canActivate: [authGuard],
+  },
+  {
+    path: 'covoiturage/trajets',
+    component: TrajetList,
+    canActivate: [authGuard],
+  },
+  {
+    path: 'covoiturage/trajets/:id',
+    component: TrajetDetail,
+    canActivate: [authGuard],
+  },
+  {
+    path: 'covoiturage/proposer',
+    component: TrajetForm,
+    canActivate: [authGuard],
+  },
+  {
+    path: 'covoiturage/reservations',
+    component: MesReservations,
+    canActivate: [authGuard],
+  },
+
+  // Lieux & Découverte
+  {
+    path: 'lieux',
+    component: LieuList,
+    canActivate: [roleGuard],
+    data: { roles: ['admin', 'user'] },
+  },
+  {
+    path: 'lieux/ajouter',
+    component: LieuForm,
+    canActivate: [roleGuard],
+    data: { roles: ['admin', 'user'] },
+  },
+  {
+    path: 'lieux/categories',
+    component: CategorieList,
+    canActivate: [roleGuard],
+    data: { roles: ['admin', 'user'] },
+  },
+  {
+    path: 'lieux/tags',
+    component: TagList,
+    canActivate: [roleGuard],
+    data: { roles: ['admin', 'user'] },
+  },
+  {
+    path: 'lieux/:id/modifier',
+    component: LieuForm,
+    canActivate: [roleGuard],
+    data: { roles: ['admin', 'user'] },
+  },
+  {
+    path: 'lieux/:id/transport',
+    component: TransportOptimisation,
+    canActivate: [roleGuard],
+    data: { roles: ['admin', 'user'] },
+  },
+  {
+    path: 'lieux/:id',
+    component: LieuDetail,
+    canActivate: [roleGuard],
+    data: { roles: ['admin', 'user'] },
+  },
+
+  // Route inconnue
+  {
+    path: '**',
+    redirectTo: '',
+  },
 ];

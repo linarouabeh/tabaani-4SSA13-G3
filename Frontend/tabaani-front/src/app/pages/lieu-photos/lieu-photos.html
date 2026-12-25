@@ -12,7 +12,9 @@
           <span>{{ p.legende }}</span>
           <div class="carte-actions">
             <button class="btn-carte btn-voir" (click)="editer(p, url, legende)">Modifier</button>
-            <button class="btn-carte btn-supprimer" [disabled]="enEdition() !== null" (click)="supprimer(p)">Supprimer</button>
+            @if (authService.isAdmin()) {
+              <button class="btn-carte btn-supprimer" [disabled]="enEdition() !== null" (click)="supprimer(p)">Supprimer</button>
+            }
           </div>
         </figcaption>
       </figure>

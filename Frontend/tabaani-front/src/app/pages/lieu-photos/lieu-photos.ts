@@ -1,3 +1,4 @@
+import { AuthService } from '../../auth/auth.service';
 import { Component, OnInit, computed, inject, input, model, signal } from '@angular/core';
 import { LieuService } from '../../services/lieu.service';
 import { Photo } from '../../models/lieu';
@@ -11,6 +12,7 @@ import { messageErreurHttp } from '../../models/covoiturage';
 })
 export class LieuPhotos implements OnInit {
   private lieuService = inject(LieuService);
+  readonly authService = inject(AuthService);
 
   lieuId = input.required<number>();
   photos = model<Photo[]>([]);
@@ -79,6 +81,11 @@ export class LieuPhotos implements OnInit {
   }
 
   supprimer(p: Photo): void {
+    if (!this.authService.isAdmin()) {
+      this.message.set({ ok: false, texte: 'Acces refuse : cette action est reservee aux administrateurs.' });
+      return;
+    }
+
     if (!window.confirm('Supprimer cette photo ?')) {
       return;
     }

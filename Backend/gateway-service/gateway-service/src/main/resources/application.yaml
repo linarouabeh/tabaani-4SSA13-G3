@@ -5,6 +5,16 @@ spring:
   application:
     name: gateway-service
 
+  # Securite Keycloak - OAuth2 Resource Server
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: "${KEYCLOAK_ISSUER_URI:http://localhost:8099/realms/tabaani}"
+          jwk-set-uri: "${KEYCLOAK_JWK_SET_URI:http://localhost:8099/realms/tabaani/protocol/openid-connect/certs}"
+          audiences:
+            - gateway-service
+
   cloud:
     gateway:
       server:
@@ -109,7 +119,7 @@ management:
 
   endpoint:
     health:
-      show-details: always
+      show-details: never
 
     gateway:
       access: read-only
@@ -119,7 +129,7 @@ logging:
   level:
     org.springframework.cloud.gateway: DEBUG
     org.springframework.cloud.loadbalancer: DEBUG
-    reactor.netty.http.client: DEBUG
+    reactor.netty.http.client: INFO
 
 # Swagger centralise
 springdoc:

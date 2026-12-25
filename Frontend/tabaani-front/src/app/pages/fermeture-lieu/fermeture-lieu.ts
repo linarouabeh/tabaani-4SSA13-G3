@@ -1,3 +1,4 @@
+import { AuthService } from '../../auth/auth.service';
 import { Component, Input, OnChanges, OnDestroy, inject, signal } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
@@ -28,6 +29,7 @@ export class FermetureLieu implements OnChanges, OnDestroy {
   @Input({ required: true }) lieuId!: number;
 
   private readonly lieuService = inject(LieuService);
+  readonly authService = inject(AuthService);
   private readonly fb = inject(FormBuilder);
 
   private abonnements = new Subscription();
@@ -246,6 +248,11 @@ export class FermetureLieu implements OnChanges, OnDestroy {
   // ==========================================
 
   supprimerFermeture(fermeture: FermetureLieuResponse): void {
+    if (!this.authService.isAdmin()) {
+      this.message.set({ ok: false, texte: 'Acces refuse : cette action est reservee aux administrateurs.' });
+      return;
+    }
+
     if (this.suppressionEnCours() !== null || this.ajoutEnCours() || this.verificationEnCours()) {
       return;
     }

@@ -1,3 +1,4 @@
+import { AuthService } from '../../auth/auth.service';
 import { Component, OnInit, computed, inject, input, model, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { LieuService } from '../../services/lieu.service';
@@ -15,6 +16,7 @@ import { messageErreurHttp } from '../../models/covoiturage';
 export class LieuAvis implements OnInit {
 
   private lieuService = inject(LieuService);
+  readonly authService = inject(AuthService);
   private profilService = inject(PassagerProfilService);
 
   lieuId = input.required<number>();
@@ -89,6 +91,11 @@ export class LieuAvis implements OnInit {
   }
 
   supprimer(a: Avis): void {
+    if (!this.authService.isAdmin()) {
+      this.message.set({ ok: false, texte: 'Acces refuse : cette action est reservee aux administrateurs.' });
+      return;
+    }
+
     if (!window.confirm('Supprimer cet avis ?')) { return; }
     this.lieuService.supprimerAvis(this.lieuId(), a.id).subscribe({
       next: () => {

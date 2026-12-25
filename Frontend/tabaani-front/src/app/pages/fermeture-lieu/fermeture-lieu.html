@@ -400,19 +400,21 @@
 
               </div>
 
-              <button
-                type="button"
-                class="btn-supprimer"
-                [disabled]="suppressionEnCours() !== null ||
-                            ajoutEnCours() ||
-                            verificationEnCours()"
-                (click)="supprimerFermeture(f)">
+              @if (authService.isAdmin()) {
+                <button
+                  type="button"
+                  class="btn-supprimer"
+                  [disabled]="suppressionEnCours() !== null ||
+                              ajoutEnCours() ||
+                              verificationEnCours()"
+                  (click)="supprimerFermeture(f)">
 
-                {{ suppressionEnCours() === f.id
-                ? 'Suppression...'
-                : 'Supprimer' }}
+                  {{ suppressionEnCours() === f.id
+                  ? 'Suppression...'
+                  : 'Supprimer' }}
 
-              </button>
+                </button>
+              }
 
             </article>
 

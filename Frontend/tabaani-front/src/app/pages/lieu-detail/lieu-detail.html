@@ -159,15 +159,17 @@
             <!-- F5 - Suppression du lieu -->
             <!-- Publication RabbitMQ gérée par Spring Boot -->
 
-            <button
-              type="button"
-              class="btn btn-medium btn-normal text-uppercase"
-              [disabled]="suppression()"
-              (click)="supprimer(l)">
+            @if (authService.isAdmin()) {
+              <button
+                type="button"
+                class="btn btn-medium btn-normal text-uppercase"
+                [disabled]="suppression()"
+                (click)="supprimer(l)">
 
-              {{ suppression() ? 'Suppression...' : 'Supprimer' }}
+                {{ suppression() ? 'Suppression...' : 'Supprimer' }}
 
-            </button>
+              </button>
+            }
 
           </div>
 

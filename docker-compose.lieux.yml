@@ -1,7 +1,7 @@
 name: tabaani-lieux
 
 x-lieux-common: &lieux-common
-  image: tabaani/lieux-decouverte-service:1.0.0
+  image: tabaani/lieux-decouverte-service:1.1.0
   restart: unless-stopped
   stop_grace_period: 40s
 
@@ -28,12 +28,17 @@ x-lieux-common: &lieux-common
 
     OUTBOX_PUBLISHER_ENABLED: "true"
 
+    KEYCLOAK_ISSUER_URI: http://localhost:8099/realms/tabaani
+    KEYCLOAK_JWK_SET_URI: http://keycloak:8099/realms/tabaani/protocol/openid-connect/certs
+
   depends_on:
     postgres:
       condition: service_healthy
     eureka-peer1:
       condition: service_started
     eureka-peer2:
+      condition: service_started
+    keycloak:
       condition: service_started
 
 services:
@@ -70,6 +75,36 @@ services:
       tabaani-network:
         aliases:
           - postgres-lieux
+
+  # ==========================================
+  # Keycloak - Identity and Access Management
+  # ==========================================
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.1
+    container_name: tabaani-keycloak
+    hostname: keycloak
+    restart: unless-stopped
+    stop_grace_period: 60s
+
+    command:
+      - start-dev
+      - "--http-port=8099"
+
+    environment:
+      KC_HOSTNAME: http://localhost:8099
+      KC_HOSTNAME_STRICT: "false"
+
+    ports:
+      - "127.0.0.1:8099:8099"
+
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+
+    networks:
+      tabaani-network:
+        aliases:
+          - keycloak
 
   # ==========================================
   # Eureka Peer 1
@@ -168,9 +203,13 @@ services:
   # ==========================================
 
   gateway:
-    image: tabaani/gateway-service:1.0.0
+    image: tabaani/gateway-service:1.1.0
     container_name: tabaani-gateway
     restart: unless-stopped
+
+    environment:
+      KEYCLOAK_ISSUER_URI: http://localhost:8099/realms/tabaani
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8099/realms/tabaani/protocol/openid-connect/certs
 
     ports:
       - "127.0.0.1:8988:8888"
@@ -183,6 +222,8 @@ services:
         condition: service_started
       eureka-peer2:
         condition: service_started
+      keycloak:
+        condition: service_started
 
     networks:
       tabaani-network:
@@ -194,7 +235,7 @@ services:
   # ==========================================
 
   frontend:
-    image: tabaani/frontend:1.0.0
+    image: tabaani/frontend:1.1.0
     container_name: tabaani-frontend
     restart: unless-stopped
 
@@ -218,10 +259,14 @@ networks:
     name: tabaani-network
 
 # ==========================================
-# Volume PostgreSQL existant
+# Volumes persistants existants
 # ==========================================
 
 volumes:
   postgres-data:
     external: true
     name: tabaani-postgres-data
+
+  keycloak-data:
+    external: true
+    name: tabaani-keycloak-data

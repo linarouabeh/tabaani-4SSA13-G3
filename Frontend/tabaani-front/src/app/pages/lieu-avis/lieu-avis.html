@@ -16,7 +16,9 @@
             <div class="small text-uppercase">{{ auteurLabel(a) }} &middot; {{ a.dateCreation | date:'dd/MM/yyyy' }}</div>
             <div class="carte-actions">
               <button class="btn-carte btn-voir" (click)="editer(a, note, commentaire)">Modifier</button>
-              <button class="btn-carte btn-supprimer" [disabled]="enEdition() !== null" (click)="supprimer(a)">Supprimer</button>
+              @if (authService.isAdmin()) {
+                <button class="btn-carte btn-supprimer" [disabled]="enEdition() !== null" (click)="supprimer(a)">Supprimer</button>
+              }
             </div>
           </div>
         </div>

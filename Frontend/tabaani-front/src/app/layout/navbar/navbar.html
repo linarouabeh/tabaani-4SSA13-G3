@@ -1,108 +1,389 @@
 <header id="header" class="site-header text-black">
-  <nav id="header-nav" class="navbar navbar-expand-lg px-3 mb-3">
+
+  <nav id="header-nav"
+       class="navbar navbar-expand-lg px-3 mb-3">
+
     <div class="container-fluid">
+
       <a class="navbar-brand" routerLink="/">
-        <img src="assets/images/logo-tabaani.png" alt="Tabaani" class="logo" style="height: 55px;">
+        <img src="assets/images/logo-tabaani.png"
+             alt="Tabaani"
+             class="logo"
+             style="height: 55px;">
       </a>
-      <button class="navbar-toggler d-flex d-lg-none order-3 p-2" type="button" data-bs-toggle="offcanvas"
-              data-bs-target="#bdNavbar" aria-controls="bdNavbar" aria-expanded="false" aria-label="Toggle navigation">
-        <svg class="navbar-icon" width="50" height="50"><use xlink:href="#navbar-icon"></use></svg>
+
+      <button class="navbar-toggler d-flex d-lg-none order-3 p-2"
+              type="button"
+              data-bs-toggle="offcanvas"
+              data-bs-target="#bdNavbar"
+              aria-controls="bdNavbar"
+              aria-expanded="false"
+              aria-label="Toggle navigation">
+
+        <svg class="navbar-icon" width="50" height="50">
+          <use xlink:href="#navbar-icon"></use>
+        </svg>
+
       </button>
-      <div class="offcanvas offcanvas-end" tabindex="-1" id="bdNavbar" aria-labelledby="bdNavbarOffcanvasLabel">
+
+      <div class="offcanvas offcanvas-end"
+           tabindex="-1"
+           id="bdNavbar"
+           aria-labelledby="bdNavbarOffcanvasLabel">
+
         <div class="offcanvas-header px-4 pb-0">
+
           <a class="navbar-brand" routerLink="/">
-            <img src="assets/images/logo-tabaani.png" alt="Tabaani" class="logo" style="height: 55px;">
+            <img src="assets/images/logo-tabaani.png"
+                 alt="Tabaani"
+                 class="logo"
+                 style="height: 55px;">
           </a>
-          <button type="button" class="btn-close btn-close-black" data-bs-dismiss="offcanvas" aria-label="Close"
-                  data-bs-target="#bdNavbar"></button>
+
+          <button type="button"
+                  class="btn-close btn-close-black"
+                  data-bs-dismiss="offcanvas"
+                  aria-label="Close"
+                  data-bs-target="#bdNavbar">
+          </button>
+
         </div>
+
         <div class="offcanvas-body">
-          <ul id="navbar" class="navbar-nav text-uppercase justify-content-end align-items-center flex-grow-1 pe-3">
-            <li class="nav-item">
-              <a class="nav-link me-4" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Accueil</a>
-            </li>
-            <!-- ===== Lieux + sous-menu ===== -->
-            <li class="nav-item tb-has-dropdown me-4" [class.open]="lieuxOuvert()">
-              <div class="d-flex align-items-center">
-                <a class="nav-link" routerLink="/lieux" routerLinkActive="active">Lieux</a>
-                <button type="button" class="tb-caret" (click)="toggleLieux()"
-                        [attr.aria-expanded]="lieuxOuvert()" aria-label="Ouvrir le menu Lieux">
-                  <svg width="12" height="12" viewBox="0 0 16 16">
-                    <path fill="currentColor" d="M1.6 4.6a.75.75 0 0 1 1.06 0L8 9.94l5.34-5.34a.75.75 0 1 1 1.06 1.06l-5.87 5.87a.75.75 0 0 1-1.06 0L1.6 5.66a.75.75 0 0 1 0-1.06z"/>
-                  </svg>
-                </button>
-              </div>
-              <ul class="tb-dropdown list-unstyled">
-                <li><a routerLink="/lieux" (click)="fermer($event)">Tous les lieux</a></li>
-                <li><a routerLink="/lieux/ajouter" (click)="fermer($event)">Ajouter un lieu</a></li>
-                <li><a routerLink="/lieux/categories" (click)="fermer($event)">Categories</a></li>
-                <li><a routerLink="/lieux/tags" (click)="fermer($event)">Tags</a></li>
-              </ul>
-            </li>
 
-            <!-- ===== Voyages + sous-menu ===== -->
-            <li class="nav-item tb-has-dropdown me-4" [class.open]="voyagesOuvert()">
-              <div class="d-flex align-items-center">
-                <a class="nav-link" routerLink="/voyages" routerLinkActive="active">Voyages</a>
-                <button type="button" class="tb-caret" (click)="toggleVoyages()"
-                        [attr.aria-expanded]="voyagesOuvert()" aria-label="Ouvrir le menu Voyages">
-                  <svg width="12" height="12" viewBox="0 0 16 16">
-                    <path fill="currentColor" d="M1.6 4.6a.75.75 0 0 1 1.06 0L8 9.94l5.34-5.34a.75.75 0 1 1 1.06 1.06l-5.87 5.87a.75.75 0 0 1-1.06 0L1.6 5.66a.75.75 0 0 1 0-1.06z"/>
-                  </svg>
-                </button>
-              </div>
-              <ul class="tb-dropdown list-unstyled">
-                <li><a routerLink="/voyages" (click)="fermer($event)">Tous les voyages</a></li>
-                <li><a routerLink="/voyages" [queryParams]="{ type: 'ROADTRIP' }" (click)="fermer($event)">Roadtrips</a></li>
-                <li><a routerLink="/voyages" [queryParams]="{ type: 'SORTIE_PEDAGOGIQUE' }" (click)="fermer($event)">Sorties pedagogiques</a></li>
-              </ul>
-            </li>
+          <ul id="navbar"
+              class="navbar-nav text-uppercase justify-content-end
+                     align-items-center flex-grow-1 pe-3">
+
+            <!-- ACCUEIL -->
 
             <li class="nav-item">
-              <a class="nav-link me-4" routerLink="/" fragment="marketplace">Marketplace</a>
+              <a class="nav-link me-4"
+                 routerLink="/"
+                 routerLinkActive="active"
+                 [routerLinkActiveOptions]="{ exact: true }">
+                Accueil
+              </a>
             </li>
-            <!-- ===== Covoiturage + sous-menu ===== -->
-            <li class="nav-item tb-has-dropdown me-4" [class.open]="covoiturageOuvert()">
+
+            <!-- LIEUX -->
+
+            <li class="nav-item tb-has-dropdown me-4"
+                [class.open]="lieuxOuvert()">
+
               <div class="d-flex align-items-center">
-                <a class="nav-link" routerLink="/covoiturage" routerLinkActive="active">Covoiturage</a>
-                <button type="button" class="tb-caret" (click)="toggleCovoiturage()"
-                        [attr.aria-expanded]="covoiturageOuvert()" aria-label="Ouvrir le menu Covoiturage">
-                  <svg width="12" height="12" viewBox="0 0 16 16">
-                    <path fill="currentColor" d="M1.6 4.6a.75.75 0 0 1 1.06 0L8 9.94l5.34-5.34a.75.75 0 1 1 1.06 1.06l-5.87 5.87a.75.75 0 0 1-1.06 0L1.6 5.66a.75.75 0 0 1 0-1.06z"/>
+
+                <a class="nav-link"
+                   routerLink="/lieux"
+                   routerLinkActive="active">
+                  Lieux
+                </a>
+
+                <button type="button"
+                        class="tb-caret"
+                        (click)="toggleLieux()"
+                        [attr.aria-expanded]="lieuxOuvert()"
+                        aria-label="Ouvrir le menu Lieux">
+
+                  <svg width="12" height="12"
+                       viewBox="0 0 16 16">
+
+                    <path fill="currentColor"
+                          d="M1.6 4.6a.75.75 0 0 1 1.06 0L8 9.94l5.34-5.34a.75.75 0 1 1 1.06 1.06l-5.87 5.87a.75.75 0 0 1-1.06 0L1.6 5.66a.75.75 0 0 1 0-1.06z"/>
+
                   </svg>
+
                 </button>
+
               </div>
+
               <ul class="tb-dropdown list-unstyled">
-                <li><a routerLink="/covoiturage/trajets" (click)="fermer($event)">Rechercher un trajet</a></li>
-                <li><a routerLink="/covoiturage/proposer" (click)="fermer($event)">Proposer un trajet</a></li>
-                <li><a routerLink="/covoiturage/reservations" (click)="fermer($event)">Mes reservations</a></li>
+
+                <li>
+                  <a routerLink="/lieux"
+                     (click)="fermer($event)">
+                    Tous les lieux
+                  </a>
+                </li>
+
+                <li>
+                  <a routerLink="/lieux/ajouter"
+                     (click)="fermer($event)">
+                    Ajouter un lieu
+                  </a>
+                </li>
+
+                <li>
+                  <a routerLink="/lieux/categories"
+                     (click)="fermer($event)">
+                    Categories
+                  </a>
+                </li>
+
+                <li>
+                  <a routerLink="/lieux/tags"
+                     (click)="fermer($event)">
+                    Tags
+                  </a>
+                </li>
+
               </ul>
+
             </li>
-            <li class="nav-item">
-              <a class="nav-link me-4" routerLink="/" fragment="about-us">A propos</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link me-4" routerLink="/" fragment="footer">Contact</a>
-            </li>
-            <li class="nav-item">
-              <div class="user-items ps-5">
-                <ul class="d-flex justify-content-end list-unstyled mb-0">
-                  <li class="pe-3">
-                    <a routerLink="/voyages" title="Rechercher un voyage">
-                      <svg class="search" width="18" height="18"><use xlink:href="#search"></use></svg>
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#" title="Mon compte">
-                      <svg class="user" width="18" height="18"><use xlink:href="#user"></use></svg>
-                    </a>
-                  </li>
-                </ul>
+
+            <!-- VOYAGES -->
+
+            <li class="nav-item tb-has-dropdown me-4"
+                [class.open]="voyagesOuvert()">
+
+              <div class="d-flex align-items-center">
+
+                <a class="nav-link"
+                   routerLink="/voyages"
+                   routerLinkActive="active">
+                  Voyages
+                </a>
+
+                <button type="button"
+                        class="tb-caret"
+                        (click)="toggleVoyages()"
+                        [attr.aria-expanded]="voyagesOuvert()"
+                        aria-label="Ouvrir le menu Voyages">
+
+                  <svg width="12" height="12"
+                       viewBox="0 0 16 16">
+
+                    <path fill="currentColor"
+                          d="M1.6 4.6a.75.75 0 0 1 1.06 0L8 9.94l5.34-5.34a.75.75 0 1 1 1.06 1.06l-5.87 5.87a.75.75 0 0 1-1.06 0L1.6 5.66a.75.75 0 0 1 0-1.06z"/>
+
+                  </svg>
+
+                </button>
+
               </div>
+
+              <ul class="tb-dropdown list-unstyled">
+
+                <li>
+                  <a routerLink="/voyages"
+                     (click)="fermer($event)">
+                    Tous les voyages
+                  </a>
+                </li>
+
+                <li>
+                  <a routerLink="/voyages"
+                     [queryParams]="{ type: 'ROADTRIP' }"
+                     (click)="fermer($event)">
+                    Roadtrips
+                  </a>
+                </li>
+
+                <li>
+                  <a routerLink="/voyages"
+                     [queryParams]="{
+                       type: 'SORTIE_PEDAGOGIQUE'
+                     }"
+                     (click)="fermer($event)">
+                    Sorties pedagogiques
+                  </a>
+                </li>
+
+              </ul>
+
             </li>
+
+            <!-- MARKETPLACE -->
+
+            <li class="nav-item">
+              <a class="nav-link me-4"
+                 routerLink="/"
+                 fragment="marketplace">
+                Marketplace
+              </a>
+            </li>
+
+            <!-- COVOITURAGE -->
+
+            <li class="nav-item tb-has-dropdown me-4"
+                [class.open]="covoiturageOuvert()">
+
+              <div class="d-flex align-items-center">
+
+                <a class="nav-link"
+                   routerLink="/covoiturage"
+                   routerLinkActive="active">
+                  Covoiturage
+                </a>
+
+                <button type="button"
+                        class="tb-caret"
+                        (click)="toggleCovoiturage()"
+                        [attr.aria-expanded]="covoiturageOuvert()"
+                        aria-label="Ouvrir le menu Covoiturage">
+
+                  <svg width="12" height="12"
+                       viewBox="0 0 16 16">
+
+                    <path fill="currentColor"
+                          d="M1.6 4.6a.75.75 0 0 1 1.06 0L8 9.94l5.34-5.34a.75.75 0 1 1 1.06 1.06l-5.87 5.87a.75.75 0 0 1-1.06 0L1.6 5.66a.75.75 0 0 1 0-1.06z"/>
+
+                  </svg>
+
+                </button>
+
+              </div>
+
+              <ul class="tb-dropdown list-unstyled">
+
+                <li>
+                  <a routerLink="/covoiturage/trajets"
+                     (click)="fermer($event)">
+                    Rechercher un trajet
+                  </a>
+                </li>
+
+                <li>
+                  <a routerLink="/covoiturage/proposer"
+                     (click)="fermer($event)">
+                    Proposer un trajet
+                  </a>
+                </li>
+
+                <li>
+                  <a routerLink="/covoiturage/reservations"
+                     (click)="fermer($event)">
+                    Mes reservations
+                  </a>
+                </li>
+
+              </ul>
+
+            </li>
+
+            <!-- A PROPOS -->
+
+            <li class="nav-item">
+              <a class="nav-link me-4"
+                 routerLink="/"
+                 fragment="about-us">
+                A propos
+              </a>
+            </li>
+
+            <!-- CONTACT -->
+
+            <li class="nav-item">
+              <a class="nav-link me-4"
+                 routerLink="/"
+                 fragment="footer">
+                Contact
+              </a>
+            </li>
+
+            <!-- AUTHENTIFICATION KEYCLOAK -->
+
+            <li class="nav-item">
+
+              <div class="user-items ps-lg-3">
+
+                <div class="d-flex align-items-center
+                            justify-content-end gap-3 flex-wrap">
+
+                  <a routerLink="/voyages"
+                     title="Rechercher un voyage">
+
+                    <svg class="search"
+                         width="18"
+                         height="18">
+                      <use xlink:href="#search"></use>
+                    </svg>
+
+                  </a>
+
+                  @if (authService.isAuthenticated()) {
+
+                    <div class="d-flex align-items-center gap-2">
+
+                      <svg class="user"
+                           width="18"
+                           height="18">
+                        <use xlink:href="#user"></use>
+                      </svg>
+
+                      <div class="text-start">
+
+                        <span class="fw-semibold text-capitalize">
+                          {{ authService.username() }}
+                        </span>
+
+                        @if (roleLabel()) {
+
+                          <div>
+
+                            <span class="badge"
+                                  title="Rôle Lieux et Découverte"
+                                  [class.bg-success]="authService.isAdmin()"
+                                  [class.bg-primary]="!authService.isAdmin()">
+
+                              {{ roleLabel() }}
+
+                            </span>
+
+                          </div>
+
+                        }
+
+                      </div>
+
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-outline-dark btn-sm"
+                            (click)="logout()">
+                      Déconnexion
+                    </button>
+
+                  } @else {
+
+                    <button type="button"
+                            class="btn btn-dark btn-sm"
+                            (click)="login()">
+
+                      <svg class="user me-1"
+                           width="16"
+                           height="16"
+                           fill="currentColor">
+                        <use xlink:href="#user"></use>
+                      </svg>
+
+                      Connexion
+
+                    </button>
+
+                  }
+
+                </div>
+
+                @if (authError()) {
+                  <small class="text-danger d-block mt-2"
+                         role="alert">
+                    {{ authError() }}
+                  </small>
+                }
+
+              </div>
+
+            </li>
+
           </ul>
+
         </div>
+
       </div>
+
     </div>
+
   </nav>
+
 </header>
