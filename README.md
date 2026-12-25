@@ -249,3 +249,6 @@ L’intégration complète du groupe reste à vérifier :
 - Fonctionnement sur les machines des membres.
 
 Le travail présenté est disponible sur la branche `Lieux-decouverte`.
+## Documentation détaillée Lieux & Découverte
+
+[Consulter la documentation complète du microservice](Backend/lieux-decouverte-service/README.md)
