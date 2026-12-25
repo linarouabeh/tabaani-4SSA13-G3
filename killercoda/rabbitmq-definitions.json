@@ -1,0 +1,116 @@
+{
+  "vhosts": [
+    {
+      "name": "/"
+    }
+  ],
+  "queues": [
+    {
+      "name": "lieuSupprimeQueue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "classic"
+      }
+    },
+    {
+      "name": "photoSignaleeQueue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "classic"
+      }
+    },
+    {
+      "name": "photoSignaleeQueue.dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "classic"
+      }
+    },
+    {
+      "name": "lieuFermeQueue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "classic"
+      }
+    },
+    {
+      "name": "trajetAnnuleQueue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "classic"
+      }
+    },
+    {
+      "name": "trajetAnnuleQueue.dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "classic"
+      }
+    },
+    {
+      "name": "trajet.evenements.v1",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "classic"
+      }
+    },
+    {
+      "name": "trajet.evenements.v1.dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "classic"
+      }
+    }
+  ],
+  "policies": [
+    {
+      "vhost": "/",
+      "name": "a1-dead-letter",
+      "pattern": "^trajet\\.evenements\\.v1$",
+      "apply-to": "queues",
+      "priority": 10,
+      "definition": {
+        "dead-letter-exchange": "",
+        "dead-letter-routing-key": "trajet.evenements.v1.dlq"
+      }
+    },
+    {
+      "vhost": "/",
+      "name": "f5-dead-letter",
+      "pattern": "^photoSignaleeQueue$",
+      "apply-to": "queues",
+      "priority": 10,
+      "definition": {
+        "dead-letter-exchange": "",
+        "dead-letter-routing-key": "photoSignaleeQueue.dlq"
+      }
+    },
+    {
+      "vhost": "/",
+      "name": "f7-dead-letter",
+      "pattern": "^trajetAnnuleQueue$",
+      "apply-to": "queues",
+      "priority": 10,
+      "definition": {
+        "dead-letter-exchange": "",
+        "dead-letter-routing-key": "trajetAnnuleQueue.dlq"
+      }
+    }
+  ]
+}
