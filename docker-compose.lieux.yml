@@ -1,0 +1,227 @@
+name: tabaani-lieux
+
+x-lieux-common: &lieux-common
+  image: tabaani/lieux-decouverte-service:1.0.0
+  restart: unless-stopped
+  stop_grace_period: 40s
+
+  environment:
+    DB_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD obligatoire}"
+    RABBITMQ_PASSWORD: "${RABBITMQ_PASSWORD:?RABBITMQ_PASSWORD obligatoire}"
+    A1_RABBITMQ_PASSWORD: "${A1_RABBITMQ_PASSWORD:?A1_RABBITMQ_PASSWORD obligatoire}"
+
+    SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-lieux:5432/tabaani_lieux
+    SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+
+    SPRING_RABBITMQ_HOST: rabbitmq
+    SPRING_RABBITMQ_PORT: "5672"
+    SPRING_RABBITMQ_LISTENER_SIMPLE_AUTO_STARTUP: "true"
+    SPRING_RABBITMQ_LISTENER_DIRECT_AUTO_STARTUP: "true"
+    SPRING_RABBITMQ_DYNAMIC: "false"
+
+    A1_RABBITMQ_ENABLED: "true"
+    A1_RABBITMQ_HOST: rabbitmq
+    A1_RABBITMQ_PORT: "5672"
+    A1_RABBITMQ_USERNAME: tabaani
+    A1_RABBITMQ_VHOST: /
+    A1_RABBITMQ_AUTO_STARTUP: "true"
+
+    OUTBOX_PUBLISHER_ENABLED: "true"
+
+  depends_on:
+    postgres:
+      condition: service_healthy
+    eureka-peer1:
+      condition: service_started
+    eureka-peer2:
+      condition: service_started
+
+services:
+
+  # ==========================================
+  # PostgreSQL
+  # ==========================================
+
+  postgres:
+    image: postgres:17
+    container_name: tabaani-postgres
+    hostname: postgres-lieux
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD obligatoire}"
+      POSTGRES_DB: tabaani_lieux
+
+    ports:
+      - "127.0.0.1:5433:5432"
+
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tabaani_lieux"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+    networks:
+      tabaani-network:
+        aliases:
+          - postgres-lieux
+
+  # ==========================================
+  # Eureka Peer 1
+  # ==========================================
+
+  eureka-peer1:
+    image: tabaani/eureka-server:1.0.0
+    container_name: tabaani-eureka-peer1
+    hostname: peer1
+    restart: unless-stopped
+
+    environment:
+      SPRING_PROFILES_ACTIVE: peer1
+
+    ports:
+      - "127.0.0.1:8861:8761"
+
+    networks:
+      tabaani-network:
+        aliases:
+          - peer1
+
+  # ==========================================
+  # Eureka Peer 2
+  # ==========================================
+
+  eureka-peer2:
+    image: tabaani/eureka-server:1.0.0
+    container_name: tabaani-eureka-peer2
+    hostname: peer2
+    restart: unless-stopped
+
+    environment:
+      SPRING_PROFILES_ACTIVE: peer2
+
+    ports:
+      - "127.0.0.1:8862:8762"
+
+    networks:
+      tabaani-network:
+        aliases:
+          - peer2
+
+  # ==========================================
+  # Lieux et Decouverte - Instance 1
+  # ==========================================
+
+  lieux-1:
+    <<: *lieux-common
+
+    container_name: tabaani-lieux-1
+    hostname: lieux1
+
+    ports:
+      - "127.0.0.1:8181:8080"
+
+    command:
+      - "--eureka.client.enabled=true"
+      - "--eureka.client.service-url.defaultZone=http://peer1:8761/eureka/,http://peer2:8762/eureka/"
+      - "--eureka.instance.prefer-ip-address=false"
+      - "--eureka.instance.hostname=lieux1"
+      - "--eureka.instance.instance-id=lieux-decouverte-service:lieux1"
+
+    networks:
+      tabaani-network:
+        aliases:
+          - lieux1
+
+  # ==========================================
+  # Lieux et Decouverte - Instance 2
+  # ==========================================
+
+  lieux-2:
+    <<: *lieux-common
+
+    container_name: tabaani-lieux-2
+    hostname: lieux2
+
+    ports:
+      - "127.0.0.1:8182:8080"
+
+    command:
+      - "--eureka.client.enabled=true"
+      - "--eureka.client.service-url.defaultZone=http://peer1:8761/eureka/,http://peer2:8762/eureka/"
+      - "--eureka.instance.prefer-ip-address=false"
+      - "--eureka.instance.hostname=lieux2"
+      - "--eureka.instance.instance-id=lieux-decouverte-service:lieux2"
+
+    networks:
+      tabaani-network:
+        aliases:
+          - lieux2
+
+  # ==========================================
+  # API Gateway
+  # ==========================================
+
+  gateway:
+    image: tabaani/gateway-service:1.0.0
+    container_name: tabaani-gateway
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8988:8888"
+
+    command:
+      - "--eureka.client.service-url.defaultZone=http://peer1:8761/eureka/,http://peer2:8762/eureka/"
+
+    depends_on:
+      eureka-peer1:
+        condition: service_started
+      eureka-peer2:
+        condition: service_started
+
+    networks:
+      tabaani-network:
+        aliases:
+          - tabaani-gateway
+
+  # ==========================================
+  # Frontend Angular + Nginx
+  # ==========================================
+
+  frontend:
+    image: tabaani/frontend:1.0.0
+    container_name: tabaani-frontend
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:4280:80"
+
+    depends_on:
+      gateway:
+        condition: service_started
+
+    networks:
+      - tabaani-network
+
+# ==========================================
+# Reseau Docker existant
+# ==========================================
+
+networks:
+  tabaani-network:
+    external: true
+    name: tabaani-network
+
+# ==========================================
+# Volume PostgreSQL existant
+# ==========================================
+
+volumes:
+  postgres-data:
+    external: true
+    name: tabaani-postgres-data

@@ -1343,3 +1343,391 @@ Les prochaines étapes concernent la validation complète des interactions entre
 **Projet académique Tabaani — ESPRIT — 4SSA13 — Groupe 3**
 
 **Microservice Lieux & Découverte — Ibtissem Sghaier**
+
+---
+
+## 26. Conteneurisation avec Docker
+
+Le microservice Lieux & Découverte et les composants nécessaires à son déploiement ont été conteneurisés avec Docker.
+
+### 26.1. Images Docker
+
+| Composant | Image | Technologie |
+|---|---|---|
+| Lieux & Découverte | tabaani/lieux-decouverte-service:1.0.0 | Spring Boot / Java 17 |
+| Eureka Server | tabaani/eureka-server:1.0.0 | Spring Cloud Netflix |
+| API Gateway | tabaani/gateway-service:1.0.0 | Spring Cloud Gateway |
+| Frontend | tabaani/frontend:1.0.0 | Angular / Nginx |
+| PostgreSQL | postgres:17 | Base de données relationnelle |
+| RabbitMQ | rabbitmq:4-management | Broker de messages |
+
+### 26.2. Dockerfiles
+
+Les applications Java utilisent des Dockerfiles multi-stage :
+
+- Compilation avec Maven et Java 17.
+- Génération du fichier JAR.
+- Exécution avec une image JRE.
+- Utilisation d'un utilisateur non-root.
+- Exclusion des fichiers inutiles avec .dockerignore.
+
+Le frontend utilise également une construction multi-stage :
+
+- Installation des dépendances Node.js.
+- Compilation Angular en mode production.
+- Déploiement des fichiers statiques avec Nginx.
+- Reverse proxy vers l'API Gateway.
+
+### 26.3. Construction des images
+
+Depuis la racine du projet :
+
+```powershell
+docker build -t tabaani/lieux-decouverte-service:1.0.0 Backend/lieux-decouverte-service
+
+docker build -t tabaani/eureka-server:1.0.0 Backend/eureka-server
+
+docker build -t tabaani/gateway-service:1.0.0 Backend/gateway-service/gateway-service
+
+docker build -t tabaani/frontend:1.0.0 Frontend/tabaani-front
+```
+
+Les tests applicatifs doivent être exécutés séparément, car la construction Maven des images utilise -DskipTests.
+
+## 27. Publication des images sur Docker Hub
+
+Les quatre images applicatives ont été publiées dans un repository Docker Hub privé :
+
+https://hub.docker.com/r/ibtissemsghaier/tabaani-lieux-decouverte-service
+
+| Composant | Tag distant |
+|---|---|
+| Lieux & Découverte | 1.0.0 |
+| Eureka Server | eureka-1.0.0 |
+| API Gateway | gateway-1.0.0 |
+| Frontend | frontend-1.0.0 |
+
+### Téléchargement des images
+
+Un compte Docker Hub autorisé est nécessaire.
+
+```powershell
+docker login
+
+docker pull ibtissemsghaier/tabaani-lieux-decouverte-service:1.0.0
+
+docker pull ibtissemsghaier/tabaani-lieux-decouverte-service:eureka-1.0.0
+
+docker pull ibtissemsghaier/tabaani-lieux-decouverte-service:gateway-1.0.0
+
+docker pull ibtissemsghaier/tabaani-lieux-decouverte-service:frontend-1.0.0
+```
+
+### Attribution des tags locaux
+
+```powershell
+docker tag ibtissemsghaier/tabaani-lieux-decouverte-service:1.0.0 tabaani/lieux-decouverte-service:1.0.0
+
+docker tag ibtissemsghaier/tabaani-lieux-decouverte-service:eureka-1.0.0 tabaani/eureka-server:1.0.0
+
+docker tag ibtissemsghaier/tabaani-lieux-decouverte-service:gateway-1.0.0 tabaani/gateway-service:1.0.0
+
+docker tag ibtissemsghaier/tabaani-lieux-decouverte-service:frontend-1.0.0 tabaani/frontend:1.0.0
+```
+
+Les opérations de publication et de téléchargement ont été réalisées avec succès.
+
+## 28. Orchestration avec Docker Compose
+
+Le fichier docker-compose.lieux.yml, situé à la racine du projet, permet d'orchestrer le périmètre Lieux & Découverte.
+
+Le projet Compose est nommé tabaani-lieux.
+
+### 28.1. Services
+
+| Service | Conteneur | Port local |
+|---|---|---|
+| eureka-peer1 | tabaani-eureka-peer1 | 8861 |
+| eureka-peer2 | tabaani-eureka-peer2 | 8862 |
+| gateway | tabaani-gateway | 8988 |
+| lieux-1 | tabaani-lieux-1 | 8181 |
+| lieux-2 | tabaani-lieux-2 | 8182 |
+| postgres | tabaani-postgres | 5433 |
+| frontend | tabaani-frontend | 4280 |
+
+RabbitMQ reste un service externe à Compose, accessible sur le réseau Docker commun.
+
+### 28.2. Prérequis
+
+- Docker et Docker Compose.
+- Images applicatives disponibles localement.
+- Image PostgreSQL 17 disponible localement.
+- Réseau externe tabaani-network.
+- Volume externe tabaani-postgres-data contenant le schéma PostgreSQL attendu.
+- Conteneur RabbitMQ opérationnel sur le réseau commun avec l'alias rabbitmq.
+- Utilisateur RabbitMQ et permissions configurés.
+- Queues et politiques DLQ nécessaires déjà configurées.
+- Variables d'environnement DB_PASSWORD, RABBITMQ_PASSWORD et A1_RABBITMQ_PASSWORD.
+
+Les mots de passe ne doivent jamais être enregistrés dans Git.
+
+Le fichier Compose réutilise une infrastructure existante. Un volume PostgreSQL vide ne suffit pas pour démarrer les applications, car Hibernate utilise le mode validate.
+
+### 28.3. Validation
+
+```powershell
+docker compose -f docker-compose.lieux.yml config --quiet
+
+docker compose -f docker-compose.lieux.yml config --services
+```
+
+### 28.4. Démarrage
+
+```powershell
+docker compose -f docker-compose.lieux.yml up -d --no-build --pull never
+```
+
+### 28.5. Supervision
+
+```powershell
+docker compose -f docker-compose.lieux.yml ps
+
+docker compose ls
+
+docker compose -f docker-compose.lieux.yml logs --tail 100
+```
+
+### 28.6. Arrêt et redémarrage
+
+```powershell
+docker compose -f docker-compose.lieux.yml stop
+
+docker compose -f docker-compose.lieux.yml start
+```
+
+Les ressources persistantes doivent être conservées. Ne pas supprimer les volumes PostgreSQL ou RabbitMQ.
+
+## 29. Architecture de déploiement
+
+```mermaid
+flowchart TD
+    U[Utilisateur] --> F[Angular + Nginx :4280]
+    F --> G[API Gateway :8988]
+
+    G --> L1[Lieux Instance 1 :8181]
+    G --> L2[Lieux Instance 2 :8182]
+
+    E1[Eureka Peer 1 :8861] <--> E2[Eureka Peer 2 :8862]
+
+    G -. Discovery .-> E1
+    G -. Discovery .-> E2
+
+    L1 -. Registration .-> E1
+    L1 -. Registration .-> E2
+    L2 -. Registration .-> E1
+    L2 -. Registration .-> E2
+
+    L1 --> DB[(PostgreSQL 17)]
+    L2 --> DB
+
+    L1 <--> R[RabbitMQ externe]
+    L2 <--> R
+
+    DB --> V1[Volume PostgreSQL]
+    R --> V2[Volume RabbitMQ]
+```
+
+Tous les conteneurs utilisent le réseau tabaani-network.
+
+Les ports présentés dans le diagramme correspondent aux ports exposés sur la machine hôte. Les communications internes utilisent les noms DNS Docker et les ports internes des services.
+
+## 30. Migration et persistance PostgreSQL
+
+La base tabaani_lieux a été migrée depuis PostgreSQL installé sur Windows vers PostgreSQL 17 exécuté dans Docker.
+
+### 30.1. Procédure
+
+1. Sauvegarde de la base avec pg_dump.
+2. Création du volume tabaani-postgres-data.
+3. Démarrage du conteneur PostgreSQL.
+4. Restauration avec pg_restore.
+5. Comparaison des nombres de lignes.
+6. Comparaison des empreintes des données.
+7. Vérification des séquences PostgreSQL.
+8. Configuration des deux instances Lieux.
+9. Test de persistance après redémarrage.
+10. Migration du conteneur vers Docker Compose.
+
+### 30.2. Résultats
+
+| Vérification | Résultat |
+|---|---|
+| Tables migrées | 15/15 |
+| Séquences vérifiées lors de la migration initiale | 9/9 |
+| Intégrité des données | PASS |
+| Persistance après redémarrage | PASS |
+| Intégrité après migration Compose | PASS |
+
+Les empreintes des 15 tables avant et après la migration Compose sont identiques.
+
+Les deux instances Lieux utilisent la même base PostgreSQL dédiée à leur microservice.
+
+### 30.3. Volume persistant
+
+- Nom : tabaani-postgres-data
+- Destination : /var/lib/postgresql/data
+- Mode : lecture et écriture
+
+La suppression d'un conteneur ne doit pas entraîner la suppression de son volume persistant.
+
+Les sauvegardes de la base sont conservées en dehors du repository Git.
+
+## 31. Intégration RabbitMQ sous Docker
+
+Le broker RabbitMQ existant a été connecté au réseau tabaani-network.
+
+Les deux instances Lieux utilisent le broker via le nom DNS rabbitmq et le port interne 5672.
+
+### 31.1. Fonctionnalités validées
+
+- Consommation des événements de covoiturage.
+- Consommation concurrente par les deux instances.
+- Idempotence distribuée.
+- Publication des événements via Transactional Outbox.
+- Conservation des queues existantes.
+- Conservation des compteurs de messages pendant la migration Compose.
+
+### 31.2. Tests réalisés
+
+| Test | Résultat |
+|---|---|
+| Réception d'un événement TRAJET_CREE simulé | PASS |
+| Enregistrement PostgreSQL | PASS |
+| Réception du même événement par une autre instance | PASS |
+| Détection du doublon | PASS |
+| Conservation de l'état métier après doublon | PASS |
+| Création d'une fermeture temporaire | PASS |
+| Publication Outbox vers RabbitMQ | PASS |
+
+La réception effective de l'événement de fermeture par le microservice Voyages n'a pas été testée dans ce déploiement.
+
+### 31.3. Etat RabbitMQ après migration Compose
+
+| Queue | Messages prêts | Consommateurs |
+|---|---:|---:|
+| trajet.evenements.v1 | 0 | 2 |
+| lieuSupprimeQueue | 3 | 0 |
+| trajet.evenements.v1.dlq | 1 | 0 |
+| photoSignaleeQueue | 0 | 2 |
+| lieuFermeQueue | 14 | 0 |
+| trajetAnnuleQueue | 0 | 2 |
+| photoSignaleeQueue.dlq | 1 | 0 |
+| trajetAnnuleQueue.dlq | 2 | 0 |
+| Total | 21 | 6 |
+
+Aucun message non acquitté n'a été observé.
+
+### 31.4. Transactional Outbox
+
+Etat vérifié avant le basculement Compose :
+
+- 13 événements enregistrés.
+- 13 événements publiés.
+- 0 événement en attente.
+
+La sélection des événements utilise FOR UPDATE SKIP LOCKED afin de limiter les conflits entre les deux instances.
+
+La publication repose sur une stratégie at-least-once. Les consommateurs doivent donc rester idempotents.
+
+Les données et événements fictifs utilisés pendant les tests sont conservés. Leur traitement doit être coordonné avec les microservices concernés.
+
+## 32. Load balancing et tolérance aux pannes
+
+### 32.1. Répartition de charge
+
+Le Gateway utilise Spring Cloud LoadBalancer et Eureka pour répartir les requêtes entre les deux instances Lieux.
+
+Résultats du test réalisé avant la migration Compose :
+
+- 20 requêtes HTTP envoyées.
+- 20 réponses HTTP 200.
+- 10 requêtes traitées par lieux1.
+- 10 requêtes traitées par lieux2.
+
+### 32.2. Panne d'une instance Lieux
+
+L'arrêt de la deuxième instance a permis de vérifier que la première instance continuait à traiter les requêtes après convergence du registre Eureka.
+
+L'instance arrêtée a ensuite été redémarrée.
+
+### 32.3. Panne d'un serveur Eureka
+
+L'arrêt du premier serveur Eureka a permis de vérifier :
+
+- La disponibilité du second serveur.
+- Le maintien des appels API après convergence.
+- Le renouvellement des inscriptions auprès du second serveur.
+- La restauration des deux registres après redémarrage.
+
+Ces tests démontrent la capacité de reprise après convergence. Ils ne garantissent pas une absence totale d'interruption.
+
+PostgreSQL, RabbitMQ et Gateway restent chacun déployés sur une seule instance dans ce périmètre local.
+
+## 33. Résultats des tests de déploiement
+
+Date de validation : 25 décembre 2026.
+
+### 33.1. Docker Compose
+
+| Vérification | Résultat |
+|---|---|
+| Syntaxe Compose | PASS |
+| Services démarrés | 7/7 |
+| PostgreSQL healthy | PASS |
+| Instance Lieux 1 | UP |
+| Instance Lieux 2 | UP |
+| Eureka Peer 1 | 5 instances UP |
+| Eureka Peer 2 | 5 instances UP |
+| Connexion RabbitMQ | UP |
+| Intégrité PostgreSQL | 15/15 tables identiques |
+| Messages RabbitMQ | 21 avant et après |
+| Consommateurs RabbitMQ | 6 actifs |
+
+### 33.2. Tests HTTP après migration Compose
+
+| Endpoint | HTTP | Nombre de lieux |
+|---|---:|---:|
+| http://localhost:8181/api/lieux | 200 | 11 |
+| http://localhost:8182/api/lieux | 200 | 11 |
+| http://localhost:8988/lieux/api/lieux | 200 | 11 |
+| http://localhost:4280/api/lieux | 200 | 11 |
+
+Le nombre de lieux comprend un lieu fictif créé pour le test Outbox.
+
+### 33.3. Liens de supervision
+
+- Frontend : http://localhost:4280/lieux
+- Gateway : http://localhost:8988
+- Eureka Peer 1 : http://localhost:8861
+- Eureka Peer 2 : http://localhost:8862
+- Actuator Lieux 1 : http://localhost:8181/actuator/health
+- Actuator Lieux 2 : http://localhost:8182/actuator/health
+- RabbitMQ Management : http://localhost:15672
+
+### 33.4. Périmètre de validation
+
+Le déploiement Docker Compose du périmètre Lieux & Découverte est validé.
+
+Le déploiement simultané de tous les microservices de Tabaani n'est pas couvert par cette validation.
+
+RabbitMQ reste externe à Compose afin de préserver l'infrastructure de messagerie existante.
+
+Les anciens conteneurs sont conservés arrêtés pour une éventuelle récupération. Les anciens et nouveaux conteneurs PostgreSQL ne doivent jamais utiliser simultanément le même volume.
+
+## 34. Captures d'écran du déploiement
+
+Les captures finales seront ajoutées dans le dossier :
+
+Documentation/Screenshots/Docker/
+
+Elles documenteront les images Docker, Docker Compose, Eureka, Actuator, RabbitMQ, PostgreSQL, les tests HTTP et le frontend.

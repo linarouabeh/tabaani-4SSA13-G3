@@ -1,0 +1,24 @@
+@'
+target/
+.idea/
+.vscode/
+*.iml
+.git/
+.gitignore
+.gitattributes
+logs/
+*.log
+README.md
+HELP.md
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+*.tmp
+*.bak
+*.patch
+.DS_Store
+Thumbs.db
+'@ | Set-Content -Path .dockerignore -Encoding ascii

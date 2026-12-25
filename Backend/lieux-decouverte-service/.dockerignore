@@ -1,0 +1,38 @@
+# Compilation locale
+target/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Logs
+logs/
+*.log
+
+# Documentation
+README.md
+HELP.md
+dependencies.txt
+
+# Variables sensibles
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+
+# Fichiers temporaires
+*.tmp
+*.bak
+*.patch
+
+# Systeme
+.DS_Store
+Thumbs.db
