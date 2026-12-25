@@ -1,0 +1,435 @@
+<section class="fermeture-section">
+
+  <!-- En-tête -->
+
+  <div class="fermeture-header">
+
+    <p class="fermeture-label">
+      Organisation de la visite
+    </p>
+
+    <h2 class="display-6 text-uppercase text-dark">
+      Disponibilité du lieu
+    </h2>
+
+    <p class="fermeture-description">
+      Vérifie si ce lieu est accessible pendant les dates
+      prévues pour ta visite.
+    </p>
+
+  </div>
+
+  <!-- ========================================== -->
+  <!-- Vérification de disponibilité -->
+  <!-- ========================================== -->
+
+  <form
+    [formGroup]="formulaireDisponibilite"
+    (ngSubmit)="verifierDisponibilite()">
+
+    <fieldset [disabled]="verificationEnCours()">
+
+      <div class="row g-4">
+
+        <div class="col-md-6">
+
+          <label for="dispoDebut">
+            Début de la visite
+          </label>
+
+          <input
+            id="dispoDebut"
+            type="datetime-local"
+            class="form-control"
+            formControlName="dateDebut"
+            (input)="disponibilite.set(null)">
+
+          @if (
+            formulaireDisponibilite.controls.dateDebut.touched &&
+            formulaireDisponibilite.controls.dateDebut.invalid
+            ) {
+            <small class="erreur-champ">
+              La date de début est obligatoire.
+            </small>
+          }
+
+        </div>
+
+        <div class="col-md-6">
+
+          <label for="dispoFin">
+            Fin de la visite
+          </label>
+
+          <input
+            id="dispoFin"
+            type="datetime-local"
+            class="form-control"
+            formControlName="dateFin"
+            (input)="disponibilite.set(null)">
+
+          @if (
+            formulaireDisponibilite.controls.dateFin.touched &&
+            formulaireDisponibilite.controls.dateFin.invalid
+            ) {
+            <small class="erreur-champ">
+              La date de fin est obligatoire.
+            </small>
+          }
+
+        </div>
+
+      </div>
+
+      @if (
+        formulaireDisponibilite.hasError('datesInvalides')
+        ) {
+        <p class="erreur-champ mt-3">
+          La date de fin doit être postérieure à la date de début.
+        </p>
+      }
+
+      <div class="actions">
+
+        <button
+          type="submit"
+          class="btn-action"
+          [disabled]="ajoutEnCours() ||
+                      suppressionEnCours() !== null">
+
+          @if (verificationEnCours()) {
+            Vérification en cours...
+          } @else {
+            Vérifier la disponibilité →
+          }
+
+        </button>
+
+        <button
+          type="button"
+          class="btn-reset"
+          (click)="reinitialiserDisponibilite()">
+
+          Réinitialiser
+
+        </button>
+
+      </div>
+
+    </fieldset>
+
+  </form>
+
+  <!-- Résultat de disponibilité -->
+
+  @if (disponibilite(); as resultat) {
+
+    <div
+      class="resultat"
+      role="status"
+      [class.resultat-succes]="resultat.disponible"
+      [class.resultat-erreur]="!resultat.disponible">
+
+      @if (resultat.disponible) {
+
+        <h5>Lieu disponible</h5>
+
+        <p>
+          Aucune fermeture n'est enregistrée
+          pendant cette période.
+        </p>
+
+      } @else {
+
+        <h5>Lieu temporairement fermé</h5>
+
+        <p>{{ resultat.message }}</p>
+
+        <p class="mb-0">
+          Tu peux rechercher un lieu de remplacement
+          pour préserver ton programme de voyage.
+        </p>
+
+      }
+
+    </div>
+  }
+
+  @if (erreurVerification(); as erreur) {
+
+    <div
+      class="resultat resultat-erreur"
+      role="alert">
+
+      <h5>Vérification impossible</h5>
+
+      <p>{{ erreur }}</p>
+
+    </div>
+  }
+
+  <hr class="separateur">
+
+  <!-- ========================================== -->
+  <!-- Gestion des fermetures -->
+  <!-- ========================================== -->
+
+  <details class="gestion-fermetures">
+
+    <summary>
+      Gérer les fermetures temporaires
+    </summary>
+
+    <div class="gestion-contenu">
+
+      <h3 class="titre-secondaire">
+        Déclarer une fermeture
+      </h3>
+
+      <p class="fermeture-description">
+        Enregistre une période de fermeture pour travaux,
+        maintenance ou événement exceptionnel.
+      </p>
+
+      <form
+        [formGroup]="formulaireFermeture"
+        (ngSubmit)="ajouterFermeture()">
+
+        <fieldset [disabled]="ajoutEnCours()">
+
+          <div class="row g-4">
+
+            <div class="col-md-6">
+
+              <label for="fermetureDebut">
+                Date de début
+              </label>
+
+              <input
+                id="fermetureDebut"
+                type="datetime-local"
+                class="form-control"
+                formControlName="dateDebut">
+
+              @if (
+                formulaireFermeture.controls.dateDebut.touched &&
+                formulaireFermeture.controls.dateDebut.invalid
+                ) {
+                <small class="erreur-champ">
+                  La date de début est obligatoire.
+                </small>
+              }
+
+            </div>
+
+            <div class="col-md-6">
+
+              <label for="fermetureFin">
+                Date de fin
+              </label>
+
+              <input
+                id="fermetureFin"
+                type="datetime-local"
+                class="form-control"
+                formControlName="dateFin">
+
+              @if (
+                formulaireFermeture.controls.dateFin.touched &&
+                formulaireFermeture.controls.dateFin.invalid
+                ) {
+                <small class="erreur-champ">
+                  La date de fin est obligatoire.
+                </small>
+              }
+
+            </div>
+
+            <div class="col-12">
+
+              <label for="fermetureMotif">
+                Motif de la fermeture
+              </label>
+
+              <textarea
+                id="fermetureMotif"
+                class="form-control"
+                rows="3"
+                maxlength="500"
+                placeholder="Ex. Travaux de rénovation..."
+                formControlName="motif">
+              </textarea>
+
+              <div class="compteur">
+                {{ formulaireFermeture.controls.motif.value.length }}
+                / 500 caractères
+              </div>
+
+              @if (
+                formulaireFermeture.controls.motif.touched &&
+                formulaireFermeture.controls.motif.invalid
+                ) {
+                <small class="erreur-champ">
+                  Veuillez saisir un motif valide.
+                </small>
+              }
+
+            </div>
+
+          </div>
+
+          @if (
+            formulaireFermeture.hasError('datesInvalides')
+            ) {
+            <p class="erreur-champ mt-3">
+              La date de fin doit être postérieure
+              à la date de début.
+            </p>
+          }
+
+          <div class="actions">
+
+            <button
+              type="submit"
+              class="btn-action"
+              [disabled]="suppressionEnCours() !== null ||
+                          verificationEnCours()">
+
+              {{ ajoutEnCours()
+              ? 'Enregistrement...'
+              : 'Déclarer la fermeture →' }}
+
+            </button>
+
+            <button
+              type="button"
+              class="btn-reset"
+              (click)="reinitialiserFermeture()">
+
+              Réinitialiser
+
+            </button>
+
+          </div>
+
+        </fieldset>
+
+      </form>
+
+      <!-- Messages -->
+
+      @if (message(); as m) {
+
+        <div
+          class="resultat"
+          role="status"
+          [class.resultat-succes]="m.ok"
+          [class.resultat-erreur]="!m.ok">
+
+          <p>{{ m.texte }}</p>
+
+        </div>
+      }
+
+      <!-- ========================================== -->
+      <!-- Liste des fermetures -->
+      <!-- ========================================== -->
+
+      <div class="liste-fermetures">
+
+        <div class="liste-header">
+
+          <h3 class="titre-secondaire">
+            Fermetures enregistrées
+          </h3>
+
+          <span class="nombre-fermetures">
+            {{ fermetures().length }}
+          </span>
+
+        </div>
+
+        @if (chargement()) {
+
+          <p role="status">
+            Chargement des fermetures...
+          </p>
+
+        } @else if (erreurListe(); as erreur) {
+
+          <div class="resultat resultat-erreur" role="alert">
+
+            <p>{{ erreur }}</p>
+
+            <button
+              type="button"
+              class="btn-reset"
+              (click)="chargerFermetures()">
+
+              Réessayer
+
+            </button>
+
+          </div>
+
+        } @else {
+
+          @for (f of fermetures(); track f.id) {
+
+            <article class="fermeture-card">
+
+              <div class="fermeture-infos">
+
+                <p class="fermeture-motif">
+                  {{ f.motif }}
+                </p>
+
+                <p class="fermeture-dates">
+
+                  Du
+                  <strong>
+                    {{ f.dateDebut | date:'dd/MM/yyyy à HH:mm' }}
+                  </strong>
+
+                  au
+                  <strong>
+                    {{ f.dateFin | date:'dd/MM/yyyy à HH:mm' }}
+                  </strong>
+
+                </p>
+
+              </div>
+
+              <button
+                type="button"
+                class="btn-supprimer"
+                [disabled]="suppressionEnCours() !== null ||
+                            ajoutEnCours() ||
+                            verificationEnCours()"
+                (click)="supprimerFermeture(f)">
+
+                {{ suppressionEnCours() === f.id
+                ? 'Suppression...'
+                : 'Supprimer' }}
+
+              </button>
+
+            </article>
+
+          } @empty {
+
+            <div class="aucune-fermeture">
+
+              Aucune fermeture enregistrée pour ce lieu.
+
+            </div>
+          }
+        }
+
+      </div>
+
+    </div>
+
+  </details>
+
+</section>

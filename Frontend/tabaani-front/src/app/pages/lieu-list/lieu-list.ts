@@ -1,11 +1,12 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LieuService } from '../../services/lieu.service';
 import { Categorie, Lieu, Tag, imageForLieu } from '../../models/lieu';
 
 @Component({
   selector: 'app-lieu-list',
-  imports: [RouterLink],
+  imports: [RouterLink, DecimalPipe],
   templateUrl: './lieu-list.html',
   styleUrl: './lieu-list.css',
 })
@@ -17,12 +18,14 @@ export class LieuList implements OnInit {
   categories = signal<Categorie[]>([]);
   tags = signal<Tag[]>([]);
   photos = signal<Record<number, string>>({}); // id du lieu -> adresse de sa premiere photo
+  notes = signal<Record<number, { moyenne: number; total: number }>>({}); // id du lieu -> note de ses avis
   chargement = signal(true);
   erreur = signal<string | null>(null);
 
   recherche = signal('');
   categorieId = signal<number | null>(null); // null = toutes les categories
   tagId = signal<number | null>(null); // null = tous les tags
+  mieuxNotes = signal(false); // false = ordre du Backend
 
   /** Premiere photo du lieu, sinon image d'illustration du template. */
   imageCarte(l: Lieu): string {
@@ -37,11 +40,21 @@ export class LieuList implements OnInit {
     const r = this.recherche().trim().toLowerCase();
     const c = this.categorieId();
     const t = this.tagId();
-    return this.lieux().filter(
+    const resultat = this.lieux().filter(
       (l) =>
         (!r || l.nom.toLowerCase().includes(r) || (l.adresse ?? '').toLowerCase().includes(r)) &&
         (c === null || l.categorie.id === c) &&
         (t === null || l.tags.some((tag) => tag.id === t)),
+    );
+    if (!this.mieuxNotes()) {
+      return resultat;
+    }
+    // Meilleure moyenne d'abord, puis le plus grand nombre d'avis ; sans avis = a la fin.
+    const n = this.notes();
+    return resultat.sort(
+      (a, b) =>
+        (n[b.id]?.moyenne ?? 0) - (n[a.id]?.moyenne ?? 0) ||
+        (n[b.id]?.total ?? 0) - (n[a.id]?.total ?? 0),
     );
   });
 
@@ -55,6 +68,7 @@ export class LieuList implements OnInit {
         this.lieux.set(data);
         this.chargement.set(false);
         this.chargerPhotos(data);
+        this.chargerNotes(data);
       },
       error: (err) => {
         this.chargement.set(false);
@@ -89,6 +103,20 @@ export class LieuList implements OnInit {
     );
   }
 
+  /** GET /api/lieux ne renvoie pas les notes : la moyenne est calculee avec les avis de chaque lieu. */
+  private chargerNotes(lieux: Lieu[]): void {
+    lieux.forEach((l) =>
+      this.lieuService.listerAvis(l.id).subscribe({
+        next: (avis) => {
+          const total = avis.length;
+          const moyenne = total ? avis.reduce((somme, a) => somme + a.note, 0) / total : 0;
+          this.notes.update((n) => ({ ...n, [l.id]: { moyenne, total } }));
+        },
+        error: () => {}, // la carte s'affiche sans note
+      }),
+    );
+  }
+
   /** Adresse de photo invalide : retour a l'image d'illustration. */
   photoIllisible(l: Lieu): void {
     this.photos.update(({ [l.id]: _, ...reste }) => reste);
@@ -104,5 +132,9 @@ export class LieuList implements OnInit {
 
   onTag(event: Event): void {
     this.tagId.set(Number((event.target as HTMLSelectElement).value) || null);
+  }
+
+  onTri(event: Event): void {
+    this.mieuxNotes.set((event.target as HTMLSelectElement).value === 'note');
   }
 }

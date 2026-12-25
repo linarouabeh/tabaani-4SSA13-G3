@@ -1,42 +1,26 @@
 {
-  "/api/trajets": {
-    "target": "http://localhost:8082",
+  "^/api/(lieux|categories|tags)(/|[?]|$)": {
+    "target": "http://127.0.0.1:8888",
+    "changeOrigin": true,
     "secure": false,
-    "changeOrigin": true
+    "pathRewrite": {
+      "^/api/": "/lieux/api/"
+    }
   },
-  "/api/reservations": {
-    "target": "http://localhost:8082",
+  "^/api/(trajets|reservations|evaluations|conducteurs)(/|[?]|$)": {
+    "target": "http://127.0.0.1:8888",
+    "changeOrigin": true,
     "secure": false,
-    "changeOrigin": true
-  },
-  "/api/evaluations": {
-    "target": "http://localhost:8082",
-    "secure": false,
-    "changeOrigin": true
-  },
-  "/api/conducteurs": {
-    "target": "http://localhost:8082",
-    "secure": false,
-    "changeOrigin": true
-  },
-  "/api/lieux": {
-    "target": "http://localhost:8080",
-    "secure": false,
-    "changeOrigin": true
-  },
-  "/api/tags": {
-    "target": "http://localhost:8080",
-    "secure": false,
-    "changeOrigin": true
-  },
-  "/api/categories": {
-    "target": "http://localhost:8080",
-    "secure": false,
-    "changeOrigin": true
+    "pathRewrite": {
+      "^/api/": "/covoiturage/api/"
+    }
   },
   "/api": {
-    "target": "http://localhost:8081",
+    "target": "http://127.0.0.1:8888",
+    "changeOrigin": true,
     "secure": false,
-    "changeOrigin": true
+    "pathRewrite": {
+      "^/api/": "/voyages/api/"
+    }
   }
 }

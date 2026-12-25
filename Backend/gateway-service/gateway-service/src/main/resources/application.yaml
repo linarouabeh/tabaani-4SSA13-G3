@@ -9,7 +9,28 @@ spring:
     gateway:
       server:
         webflux:
+
+          # CORS - Frontend Angular
+          globalcors:
+            add-to-simple-url-handler-mapping: true
+            cors-configurations:
+              '[/**]':
+                allowed-origins:
+                  - "http://localhost:4200"
+                allowed-methods:
+                  - GET
+                  - POST
+                  - PUT
+                  - PATCH
+                  - DELETE
+                  - OPTIONS
+                allowed-headers:
+                  - "*"
+                allow-credentials: true
+
+          # Routes des microservices
           routes:
+
             # Lieux et Decouverte
             - id: lieux-route
               uri: lb://lieux-decouverte-service
@@ -42,7 +63,7 @@ spring:
               filters:
                 - StripPrefix=1
 
-            # Reclamations
+            # Reclamations - Anis
             - id: reclamations-route
               uri: lb://RECLAMATION-SERVICE
               predicates:
@@ -50,6 +71,23 @@ spring:
               filters:
                 - StripPrefix=1
 
+            # Paiements et Forfaits - Yassine
+            - id: paiements-route
+              uri: lb://MS6-PAIEMENTS
+              predicates:
+                - Path=/paiements/**
+              filters:
+                - StripPrefix=1
+
+            # Marketplace de materiel
+            - id: marketplace-route
+              uri: lb://marketplace
+              predicates:
+                - Path=/marketplace/**
+              filters:
+                - StripPrefix=1
+
+# Eureka Client
 eureka:
   client:
     service-url:
@@ -61,22 +99,34 @@ eureka:
     prefer-ip-address: true
     instance-id: ${spring.application.name}:${server.port}
 
+# Actuator
 management:
   endpoints:
     web:
+      base-path: /actuator
       exposure:
-        include: health,info
+        include: "health,info,metrics,gateway,mappings"
 
+  endpoint:
+    health:
+      show-details: always
+
+    gateway:
+      access: read-only
+
+# Logs
 logging:
   level:
     org.springframework.cloud.gateway: DEBUG
     org.springframework.cloud.loadbalancer: DEBUG
     reactor.netty.http.client: DEBUG
 
+# Swagger centralise
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
     disable-swagger-default-url: true
+
     urls:
       - name: Lieux et Decouverte
         url: /lieux/v3/api-docs
@@ -92,3 +142,9 @@ springdoc:
 
       - name: Reclamations
         url: /reclamations/v3/api-docs
+
+      - name: Paiements et Forfaits
+        url: /paiements/v3/api-docs
+
+      - name: Marketplace
+        url: /marketplace/v3/api-docs

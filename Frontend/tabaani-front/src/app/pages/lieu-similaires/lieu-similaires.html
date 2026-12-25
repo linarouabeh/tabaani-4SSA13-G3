@@ -1,0 +1,18 @@
+@if (similaires().length) {
+  <div class="pt-5">
+    <h2 class="display-6 text-uppercase text-dark pb-3">Lieux similaires</h2>
+    <div class="row g-4">
+      @for (l of similaires(); track l.id) {
+        <div class="col-lg-4 col-md-6">
+          <a class="similaire" [routerLink]="['/lieux', l.id]">
+            <img [src]="image(l)" alt="" (error)="photoIllisible(l)">
+            <span class="similaire-corps">
+              <strong class="similaire-nom">{{ l.nom }}</strong>
+              <span>{{ l.categorie.nom }}@if (l.adresse) { &middot; {{ l.adresse }} }</span>
+            </span>
+          </a>
+        </div>
+      }
+    </div>
+  </div>
+}

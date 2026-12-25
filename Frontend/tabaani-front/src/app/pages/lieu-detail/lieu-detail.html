@@ -1,64 +1,352 @@
 <section class="padding-large detail-section">
+
   <div class="container-fluid">
+
+    <!-- ==========================================
+         Gestion des erreurs
+    =========================================== -->
+
     @if (erreur(); as e) {
-      <p class="text-center py-5 text-danger">{{ e }}</p>
-      <p class="text-center"><a routerLink="/lieux" class="btn btn-normal">Retour aux lieux</a></p>
+
+      <p class="text-center py-5 text-danger" role="alert">
+        {{ e }}
+      </p>
+
+      <p class="text-center">
+
+        <a
+          routerLink="/lieux"
+          class="btn btn-normal">
+
+          Retour aux lieux
+
+        </a>
+
+      </p>
+
     } @else if (lieu(); as l) {
+
+      <!-- ==========================================
+           Informations principales du lieu
+      =========================================== -->
+
       <div class="row g-4">
-        <!-- Image compacte a gauche -->
+
+        <!-- Image du lieu -->
+
         <div class="col-lg-5">
+
           <div class="detail-image">
-            <img [src]="photos()[0]?.url ?? imageForLieu(l)" [alt]="l.nom">
+
+            <img
+              [src]="photos()[0]?.url ?? imageForLieu(l)"
+              [alt]="l.nom">
+
           </div>
+
         </div>
 
-        <!-- Informations a droite -->
-        <div class="col-lg-7">
-          <p class="text-uppercase small mb-1">Lieux &middot; {{ l.categorie.nom }}</p>
-          <h1 class="display-4 detail-titre text-uppercase text-dark pb-2">{{ l.nom }}</h1>
+        <!-- Informations du lieu -->
 
-          @if (l.description) { <p>{{ l.description }}</p> }
+        <div class="col-lg-7">
+
+          <p class="text-uppercase small mb-1">
+            Lieux &middot; {{ l.categorie.nom }}
+          </p>
+
+          <h1 class="display-4 detail-titre text-uppercase text-dark pb-2">
+            {{ l.nom }}
+          </h1>
+
+          <!-- Description -->
+
+          @if (l.description) {
+
+            <p>{{ l.description }}</p>
+
+          }
+
+          <!-- Adresse et coordonnées -->
 
           <ul class="detail-liste">
-            @if (l.adresse) { <li><strong>Adresse</strong> {{ l.adresse }}</li> }
-            <li><strong>Latitude</strong> {{ l.latitude }}</li>
-            <li><strong>Longitude</strong> {{ l.longitude }}</li>
+
+            @if (l.adresse) {
+
+              <li>
+                <strong>Adresse</strong>
+                {{ l.adresse }}
+              </li>
+
+            }
+
+            <li>
+              <strong>Latitude</strong>
+              {{ l.latitude }}
+            </li>
+
+            <li>
+              <strong>Longitude</strong>
+              {{ l.longitude }}
+            </li>
+
           </ul>
 
+          <!-- ==========================================
+               Tags du lieu
+          =========================================== -->
+
           @if (l.tags.length) {
+
             <ul class="detail-tags list-unstyled">
-              @for (t of l.tags; track t.id) { <li>{{ t.nom }}</li> }
+
+              @for (t of l.tags; track t.id) {
+
+                <li>{{ t.nom }}</li>
+
+              }
+
             </ul>
+
           }
+
+          <!-- ==========================================
+               Catégorie du lieu
+          =========================================== -->
 
           @if (l.categorie.description) {
+
             <div class="detail-bloc">
-              <h2 class="card-title text-uppercase text-dark pb-2">{{ l.categorie.nom }}</h2>
-              <p class="mb-0">{{ l.categorie.description }}</p>
+
+              <h2 class="card-title text-uppercase text-dark pb-2">
+                {{ l.categorie.nom }}
+              </h2>
+
+              <p class="mb-0">
+                {{ l.categorie.description }}
+              </p>
+
             </div>
+
           }
+
+          <!-- ==========================================
+               Boutons d'action
+          =========================================== -->
 
           <div class="d-flex gap-3 flex-wrap pt-4">
-            <a [routerLink]="['/lieux', l.id, 'transport']" class="btn btn-medium btn-black text-uppercase">Comment y aller</a>
-            <a [routerLink]="['/lieux', l.id, 'modifier']" class="btn btn-medium btn-normal text-uppercase">Modifier</a>
-            <button class="btn btn-medium btn-normal text-uppercase"
-                    [disabled]="suppression()" (click)="supprimer(l)">
+
+            <!-- F3 - Optimisation du transport -->
+            <!-- Communication avec Covoiturage et Location -->
+
+            <a
+              [routerLink]="['/lieux', l.id, 'transport']"
+              class="btn btn-medium btn-black text-uppercase">
+
+              Comment y aller
+
+            </a>
+
+            <!-- Modification du lieu -->
+
+            <a
+              [routerLink]="['/lieux', l.id, 'modifier']"
+              class="btn btn-medium btn-normal text-uppercase">
+
+              Modifier
+
+            </a>
+
+            <!-- F5 - Suppression du lieu -->
+            <!-- Publication RabbitMQ gérée par Spring Boot -->
+
+            <button
+              type="button"
+              class="btn btn-medium btn-normal text-uppercase"
+              [disabled]="suppression()"
+              (click)="supprimer(l)">
+
               {{ suppression() ? 'Suppression...' : 'Supprimer' }}
+
             </button>
+
           </div>
 
+          <!-- Message de succès ou d'erreur -->
+
           @if (message(); as m) {
-            <p class="mt-3" [class.text-success]="m.ok" [class.text-danger]="!m.ok">{{ m.texte }}</p>
+
+            <p
+              class="mt-3"
+              role="status"
+              [class.text-success]="m.ok"
+              [class.text-danger]="!m.ok">
+
+              {{ m.texte }}
+
+            </p>
+
           }
+
         </div>
+
       </div>
 
-      <app-lieu-photos [lieuId]="l.id" [(photos)]="photos"></app-lieu-photos>
-      <app-lieu-avis [lieuId]="l.id" [(avis)]="avis"></app-lieu-avis>
+      <!-- ==========================================
+           F4 - Disponibilité du lieu
+           Gestion des fermetures temporaires
 
-      <p class="pt-4"><a routerLink="/lieux" class="btn btn-normal text-uppercase">&larr; Retour aux lieux</a></p>
+           - Vérification de disponibilité
+           - Déclaration d'une fermeture
+           - Consultation des fermetures
+           - Suppression d'une fermeture
+      =========================================== -->
+
+      <app-fermeture-lieu
+        [lieuId]="l.id">
+      </app-fermeture-lieu>
+
+      <!-- ==========================================
+           F4 - Remplacement intelligent d'un lieu
+           Communication synchrone avec Voyages
+           et Covoiturage via OpenFeign
+
+           - Recherche des lieux de même catégorie
+           - Vérification des disponibilités
+           - Vérification des horaires du voyage
+           - Vérification du budget et des places
+           - Classement des alternatives
+           - Affichage de la meilleure solution
+      =========================================== -->
+
+      <app-remplacement-lieu
+        [lieu]="l">
+      </app-remplacement-lieu>
+
+      <!-- ==========================================
+           F1 - Compatibilité d'itinéraire
+           Communication synchrone avec Voyages
+           via OpenFeign
+      =========================================== -->
+
+      <app-compatibilite-itineraire
+        [lieuId]="l.id">
+      </app-compatibilite-itineraire>
+
+      <!-- ==========================================
+           F2 - Recommandation de matériel
+           Communication synchrone avec Marketplace
+           via OpenFeign
+      =========================================== -->
+
+      <app-recommandation-materiel
+        [lieuId]="l.id">
+      </app-recommandation-materiel>
+
+      <!-- ==========================================
+           Carte géographique OpenStreetMap
+      =========================================== -->
+
+      <div class="pt-5">
+
+        <h2 class="display-6 text-uppercase text-dark pb-3">
+          Où se trouve ce lieu ?
+        </h2>
+
+        @if (carteUrl(); as url) {
+
+          <iframe
+            class="detail-carte"
+            [src]="url"
+            [title]="'Carte de ' + l.nom"
+            loading="lazy">
+          </iframe>
+
+          <p class="mt-2 mb-0">
+
+            <a
+              [href]="carteLien()"
+              target="_blank"
+              rel="noopener noreferrer">
+
+              Agrandir la carte
+
+            </a>
+
+          </p>
+
+        } @else {
+
+          <p class="text-muted">
+            La localisation de ce lieu est indisponible.
+          </p>
+
+        }
+
+      </div>
+
+      <!-- ==========================================
+           Gestion des photos du lieu
+      =========================================== -->
+
+      <app-lieu-photos
+        [lieuId]="l.id"
+        [(photos)]="photos">
+      </app-lieu-photos>
+
+      <!-- ==========================================
+           Gestion des avis du lieu
+      =========================================== -->
+
+      <app-lieu-avis
+        [lieuId]="l.id"
+        [(avis)]="avis">
+      </app-lieu-avis>
+
+      <!-- ==========================================
+           Recommandation des lieux similaires
+      =========================================== -->
+
+      <app-lieu-similaires
+        [lieu]="l">
+      </app-lieu-similaires>
+
+      <!-- ==========================================
+           Retour à la liste des lieux
+      =========================================== -->
+
+      <p class="pt-4">
+
+        <a
+          routerLink="/lieux"
+          class="btn btn-normal text-uppercase">
+
+          &larr; Retour aux lieux
+
+        </a>
+
+      </p>
+
     } @else {
-      <p class="text-center py-5">Chargement...</p>
+
+      <!-- ==========================================
+           Chargement des informations
+      =========================================== -->
+
+      <div class="text-center py-5" role="status">
+
+        <div
+          class="spinner-border text-secondary"
+          aria-hidden="true">
+        </div>
+
+        <p class="mt-3">
+          Chargement des informations du lieu...
+        </p>
+
+      </div>
+
     }
+
   </div>
+
 </section>
