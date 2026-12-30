@@ -1,0 +1,83 @@
+# PC d'un camarade : ne lance QUE son microservice + sa base. Choisir un profil :
+#   docker compose --env-file .env.wlan -f docker-compose.wlan-member.yml --profile voyages up -d --build
+#   docker compose --env-file .env.wlan -f docker-compose.wlan-member.yml --profile lieux up -d --build
+name: tabaani-member
+
+services:
+  voyages-db:
+    profiles: [voyages]
+    image: postgres:16
+    environment:
+      POSTGRES_DB: voyages_db
+      POSTGRES_PASSWORD: "${DB_PASSWORD}"
+    volumes: [voyages-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d voyages_db"]
+      interval: 5s
+      retries: 20
+
+  voyages:
+    profiles: [voyages]
+    build: ./Backend/voyage-service
+    restart: unless-stopped
+    ports: ["8081:8081"]
+    environment:
+      DB_HOST: voyages-db
+      DB_PASSWORD: "${DB_PASSWORD}"
+      RABBIT_HOST: "${HUB_IP}"
+      RABBIT_USER: tabaani
+      RABBIT_PASSWORD: "${RABBITMQ_PASSWORD}"
+    command:
+      - "--eureka.client.service-url.defaultZone=http://${HUB_IP}:8861/eureka/,http://${HUB_IP}:8862/eureka/"
+      - "--eureka.instance.prefer-ip-address=true"
+      - "--eureka.instance.ip-address=${SERVICE_IP}"
+      - "--eureka.instance.non-secure-port=8081"
+    depends_on:
+      voyages-db: { condition: service_healthy }
+
+  lieux-db:
+    profiles: [lieux]
+    image: postgres:17
+    environment:
+      POSTGRES_DB: tabaani_lieux
+      POSTGRES_PASSWORD: "${DB_PASSWORD}"
+    volumes: [lieux-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tabaani_lieux"]
+      interval: 5s
+      retries: 20
+
+  lieux:
+    profiles: [lieux]
+    build: ./Backend/lieux-decouverte-service
+    restart: unless-stopped
+    ports: ["8080:8080"]
+    environment:
+      DB_PASSWORD: "${DB_PASSWORD}"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://lieux-db:5432/tabaani_lieux
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      RABBITMQ_PASSWORD: "${RABBITMQ_PASSWORD}"
+      A1_RABBITMQ_PASSWORD: "${RABBITMQ_PASSWORD}"
+      SPRING_RABBITMQ_HOST: "${HUB_IP}"
+      SPRING_RABBITMQ_LISTENER_SIMPLE_AUTO_STARTUP: "true"
+      SPRING_RABBITMQ_LISTENER_DIRECT_AUTO_STARTUP: "true"
+      SPRING_RABBITMQ_DYNAMIC: "false"
+      A1_RABBITMQ_ENABLED: "true"
+      A1_RABBITMQ_HOST: "${HUB_IP}"
+      A1_RABBITMQ_USERNAME: tabaani
+      A1_RABBITMQ_AUTO_STARTUP: "true"
+      OUTBOX_PUBLISHER_ENABLED: "true"
+      KEYCLOAK_ISSUER_URI: "http://${HUB_IP}:8099/realms/tabaani"
+      KEYCLOAK_JWK_SET_URI: "http://${HUB_IP}:8099/realms/tabaani/protocol/openid-connect/certs"
+    command:
+      - "--eureka.client.enabled=true"
+      - "--eureka.client.service-url.defaultZone=http://${HUB_IP}:8861/eureka/,http://${HUB_IP}:8862/eureka/"
+      - "--eureka.instance.prefer-ip-address=true"
+      - "--eureka.instance.ip-address=${SERVICE_IP}"
+      - "--eureka.instance.non-secure-port=8080"
+    depends_on:
+      lieux-db: { condition: service_healthy }
+
+volumes:
+  voyages-data:
+  lieux-data:

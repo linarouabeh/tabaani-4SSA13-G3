@@ -65,6 +65,28 @@ spring:
               filters:
                 - StripPrefix=1
 
+            # Location : cautions, notifications, orchestrateur - Mohamed
+            - id: cautions-route
+              uri: lb://PAYMENT-SERVICE
+              predicates:
+                - Path=/cautions/**
+              filters:
+                - StripPrefix=1
+
+            - id: notifications-route
+              uri: lb://NOTIFICATION-SERVICE
+              predicates:
+                - Path=/notifications/**
+              filters:
+                - StripPrefix=1
+
+            - id: orchestrateur-route
+              uri: lb://ORCHESTRATOR-SERVICE
+              predicates:
+                - Path=/orchestrateur/**
+              filters:
+                - StripPrefix=1
+
             # Voyages
             - id: voyages-route
               uri: lb://voyages
@@ -146,6 +168,12 @@ springdoc:
 
       - name: Location de voitures
         url: /location/v3/api-docs
+
+      - name: Cautions
+        url: /cautions/v3/api-docs
+
+      - name: Notifications
+        url: /notifications/v3/api-docs
 
       - name: Voyages
         url: /voyages/v3/api-docs

@@ -1,0 +1,141 @@
+# Location de voitures — s'ajoute au compose Lieux :
+# docker compose -f docker-compose.lieux.yml -f docker-compose.location.yml up -d --build
+services:
+  postgres-location:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD obligatoire}"
+      POSTGRES_DB: tabaani_location
+    volumes:
+      - postgres-location-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tabaani_location"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [tabaani-network]
+
+  postgres-cautions:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD obligatoire}"
+      POSTGRES_DB: tabaani_cautions
+    volumes:
+      - postgres-cautions-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tabaani_cautions"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [tabaani-network]
+
+  postgres-notifications:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD obligatoire}"
+      POSTGRES_DB: tabaani_notifications
+    volumes:
+      - postgres-notifications-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tabaani_notifications"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [tabaani-network]
+
+  payment:
+    build: ./Backend/payment-service
+    image: tabaani/payment-service:1.0.0
+    restart: unless-stopped
+    environment:
+      DB_PASSWORD: "${DB_PASSWORD}"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-cautions:5432/tabaani_cautions
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PASSWORD: "${RABBITMQ_PASSWORD:?RABBITMQ_PASSWORD obligatoire}"
+      KEYCLOAK_ISSUER_URI: http://localhost:8099/realms/tabaani
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8099/realms/tabaani/protocol/openid-connect/certs
+    command:
+      - "--eureka.client.service-url.defaultZone=http://peer1:8761/eureka/,http://peer2:8762/eureka/"
+      - "--eureka.instance.prefer-ip-address=false"
+      - "--eureka.instance.hostname=payment"
+    depends_on:
+      postgres-cautions:
+        condition: service_healthy
+    networks:
+      tabaani-network:
+        aliases: [payment]
+
+  notification:
+    build: ./Backend/notification-service
+    image: tabaani/notification-service:1.0.0
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres-notifications
+      DB_PASSWORD: "${DB_PASSWORD}"
+      RABBIT_URL: "amqp://tabaani:${RABBITMQ_PASSWORD}@rabbitmq:5672"
+      NOTIFICATION_CLIENT_SECRET: "${NOTIFICATION_CLIENT_SECRET:?NOTIFICATION_CLIENT_SECRET obligatoire}"
+      KEYCLOAK_TOKEN_URI: http://keycloak:8099/realms/tabaani/protocol/openid-connect/token
+      KEYCLOAK_JWKS_URI: http://keycloak:8099/realms/tabaani/protocol/openid-connect/certs
+      KEYCLOAK_ISSUER_URI: http://localhost:8099/realms/tabaani
+      EUREKA_URL: "http://peer1:8761/eureka/,http://peer2:8762/eureka/"
+      HOSTNAME_OVERRIDE: notification
+    depends_on:
+      postgres-notifications:
+        condition: service_healthy
+    networks:
+      tabaani-network:
+        aliases: [notification]
+
+  orchestrator:
+    build: ./Backend/orchestrator-service
+    image: tabaani/orchestrator-service:1.0.0
+    restart: unless-stopped
+    environment:
+      KEYCLOAK_ISSUER_URI: http://localhost:8099/realms/tabaani
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8099/realms/tabaani/protocol/openid-connect/certs
+      EUREKA_URL: "http://peer1:8761/eureka/,http://peer2:8762/eureka/"
+      HOSTNAME_OVERRIDE: orchestrator
+    networks:
+      tabaani-network:
+        aliases: [orchestrator]
+
+  location:
+    build: ./Backend/vehicle-rental-service
+    image: tabaani/vehicle-rental-service:1.0.0
+    restart: unless-stopped
+    environment:
+      DB_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD obligatoire}"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-location:5432/tabaani_location
+      KEYCLOAK_ISSUER_URI: http://localhost:8099/realms/tabaani
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8099/realms/tabaani/protocol/openid-connect/certs
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PASSWORD: "${RABBITMQ_PASSWORD:?RABBITMQ_PASSWORD obligatoire}"
+    command:
+      - "--eureka.client.service-url.defaultZone=http://peer1:8761/eureka/,http://peer2:8762/eureka/"
+      - "--eureka.instance.prefer-ip-address=false"
+      - "--eureka.instance.hostname=location"
+    ports:
+      - "127.0.0.1:8183:8082"
+    depends_on:
+      postgres-location:
+        condition: service_healthy
+      eureka-peer1:
+        condition: service_started
+      eureka-peer2:
+        condition: service_started
+      keycloak:
+        condition: service_started
+    networks:
+      tabaani-network:
+        aliases: [location]
+
+volumes:
+  postgres-location-data:
+  postgres-cautions-data:
+  postgres-notifications-data:

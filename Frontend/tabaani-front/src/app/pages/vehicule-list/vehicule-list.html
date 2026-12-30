@@ -1,0 +1,51 @@
+<section class="padding-large">
+  <div class="container-fluid">
+    <h2 class="display-2 text-dark text-uppercase">Location de voitures</h2>
+    <p><a routerLink="/location/reservations">Voir mes locations</a></p>
+
+    <div class="row g-2 pb-3">
+      <div class="col-md-4"><input #ville class="form-control" placeholder="Ville" aria-label="Ville"></div>
+      <div class="col-md-2"><button class="btn btn-black w-100" (click)="chercher(ville.value)">Rechercher</button></div>
+      <div class="col-md-3"><input #debut type="datetime-local" class="form-control" aria-label="Début"></div>
+      <div class="col-md-3"><input #fin type="datetime-local" class="form-control" aria-label="Fin"></div>
+    </div>
+
+    @if (message()) {
+      <p role="status">{{ message() }}</p>
+    }
+
+    <div class="row g-4">
+      @for (v of vehicules(); track v.id) {
+        <div class="col-lg-4 col-md-6">
+          <article class="card p-3 h-100">
+            <h3 class="card-title">{{ v.make }} {{ v.model }}</h3>
+            <p>{{ v.city }} · {{ v.seatingCapacity }} places · {{ v.status }}</p>
+            <p>{{ v.pricePerDay }} TND / jour · caution {{ v.depositAmount }} TND</p>
+            <button class="btn btn-outline-dark mt-auto" (click)="reserver(v, debut.value, fin.value)">Réserver</button>
+          </article>
+        </div>
+      } @empty {
+        <p>Aucun véhicule trouvé.</p>
+      }
+    </div>
+
+    @if (authService.canManageVehicles()) {
+      <h3 class="pt-5">Ajouter un véhicule</h3>
+      <div class="row g-2">
+        <div class="col-md-3"><input #marque class="form-control" placeholder="Marque"></div>
+        <div class="col-md-3"><input #modele class="form-control" placeholder="Modèle"></div>
+        <div class="col-md-3"><input #plaque class="form-control" placeholder="Immatriculation"></div>
+        <div class="col-md-3"><input #lieu class="form-control" placeholder="Ville"></div>
+        <div class="col-md-3"><input #places type="number" class="form-control" placeholder="Places"></div>
+        <div class="col-md-3"><input #prix type="number" class="form-control" placeholder="Prix par jour"></div>
+        <div class="col-md-3"><input #caution type="number" class="form-control" placeholder="Caution"></div>
+        <div class="col-md-3">
+          <button class="btn btn-black w-100"
+                  (click)="ajouter(marque.value, modele.value, plaque.value, lieu.value, places.value, prix.value, caution.value)">
+            Ajouter
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</section>

@@ -15,7 +15,6 @@ import { TrajetList } from './pages/trajet-list/trajet-list';
 import { TrajetDetail } from './pages/trajet-detail/trajet-detail';
 import { TrajetForm } from './pages/trajet-form/trajet-form';
 import { MesReservations } from './pages/reservations/reservations';
-import { ReclamationPage } from './pages/reclamations/reclamations';
 
 // Lieux & Decouverte
 import { LieuList } from './pages/lieu-list/lieu-list';
@@ -24,6 +23,11 @@ import { LieuForm } from './pages/lieu-form/lieu-form';
 import { CategorieList } from './pages/categorie-list/categorie-list';
 import { TagList } from './pages/tag-list/tag-list';
 import { TransportOptimisation } from './pages/transport-optimisation/transport-optimisation';
+
+// Location de voitures
+import { VehiculeList } from './pages/vehicule-list/vehicule-list';
+import { LocationList } from './pages/location-list/location-list';
+import { NotificationList } from './pages/notification-list/notification-list';
 
 import { authGuard } from './auth/auth.guard';
 import { roleGuard } from './auth/role.guard';
@@ -47,7 +51,12 @@ export const routes: Routes = [
   { path: 'covoiturage/trajets/:id', component: TrajetDetail, canActivate: [authGuard] },
   { path: 'covoiturage/proposer', component: TrajetForm, canActivate: [authGuard] },
   { path: 'covoiturage/reservations', component: MesReservations, canActivate: [authGuard] },
-  { path: 'reclamations', component: ReclamationPage, canActivate: [authGuard] },
+  {
+    path: 'reclamations',
+    loadComponent: () => import('./pages/reclamations/reclamations')
+      .then(({ ReclamationPage }) => ReclamationPage),
+    canActivate: [authGuard],
+  },
 
   // Lieux & Decouverte
   { path: 'lieux', component: LieuList, canActivate: [roleGuard], data: lieuxRoles },
@@ -57,6 +66,11 @@ export const routes: Routes = [
   { path: 'lieux/:id/modifier', component: LieuForm, canActivate: [roleGuard], data: lieuxRoles },
   { path: 'lieux/:id/transport', component: TransportOptimisation, canActivate: [roleGuard], data: lieuxRoles },
   { path: 'lieux/:id', component: LieuDetail, canActivate: [roleGuard], data: lieuxRoles },
+
+  // Location de voitures
+  { path: 'location', component: VehiculeList, canActivate: [authGuard] },
+  { path: 'location/reservations', component: LocationList, canActivate: [authGuard] },
+  { path: 'notifications', component: NotificationList, canActivate: [authGuard] },
 
   // Route inconnue
   { path: '**', redirectTo: '' },

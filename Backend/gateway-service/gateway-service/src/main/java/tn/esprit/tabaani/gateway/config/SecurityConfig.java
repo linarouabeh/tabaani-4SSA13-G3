@@ -52,6 +52,11 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/lieux/v3/api-docs",
                                 "/lieux/v3/api-docs/**",
+                                "/location/v3/api-docs",
+                                "/location/v3/api-docs/**",
+                                "/cautions/v3/api-docs",
+                                "/cautions/v3/api-docs/**",
+                                "/notifications/v3/api-docs",
                                 "/voyages/v3/api-docs",
                                 "/voyages/v3/api-docs/**"
                         ).permitAll()

@@ -7,7 +7,7 @@ import tn.esprit.tabaani.voyages.client.dto.VehiculeDto;
 import java.util.List;
 
 /** Appel synchrone vers le microservice Location voitures. */
-@FeignClient(name = "location-voitures",
+@FeignClient(name = "VEHICLE-RENTAL-SERVICE",
              url = "${services.location.url:}",
              fallbackFactory = LocationVoituresClientFallbackFactory.class)
 public interface LocationVoituresClient {
