@@ -1,0 +1,130 @@
+<section class="padding-large detail-section">
+  <div class="container-fluid">
+    @if (erreur(); as e) {
+      <p class="text-center py-5 text-danger">{{ e }}</p>
+      <p class="text-center"><a routerLink="/covoiturage/trajets" class="btn btn-normal">Retour aux trajets</a></p>
+    } @else if (trajet(); as t) {
+      <div class="row g-4">
+        <!-- Image compacte a gauche -->
+        <div class="col-lg-5">
+          <div class="detail-image">
+            <img [src]="imageForTrajet(t)" [alt]="t.depart + ' - ' + t.destination">
+          </div>
+        </div>
+
+        <!-- Informations a droite -->
+        <div class="col-lg-7">
+          <p class="text-uppercase small mb-1">Covoiturage &middot; {{ statutTrajetLabel(t.statut) }}</p>
+          <h1 class="display-4 detail-titre text-uppercase text-dark pb-2">{{ t.depart }} &rarr; {{ t.destination }}</h1>
+
+          <ul class="detail-liste">
+            <li>
+              <svg width="16" height="16"><use xlink:href="#shipping-fast"></use></svg>
+              Depart le {{ t.dateDepart | date:'dd/MM/yyyy a HH:mm' }}
+            </li>
+            <li>
+              <svg width="16" height="16"><use xlink:href="#user"></use></svg>
+              {{ conducteurLabel(t) }}
+              @if (t.conducteur?.verifie) { <span class="text-success">(permis verifie)</span> }
+            </li>
+            <li>
+              <svg width="16" height="16"><use xlink:href="#return"></use></svg>
+              {{ t.placesDisponibles }} place(s) disponible(s)
+            </li>
+          </ul>
+
+          <p class="detail-prix pt-2 mb-2">{{ t.prixParPlace | number:'1.0-2' }} TND<span class="par-place"> / place</span></p>
+
+          <!-- Reservation d'une place : deux champs uniquement, prénom et nom -->
+          @if (t.statut === 'PROGRAMME') {
+            <div class="detail-bloc">
+              <h2 class="card-title text-uppercase text-dark pb-2">Reserver une place</h2>
+              <div class="d-flex gap-3 flex-wrap">
+                <input #prenom type="text" class="form-control p-3" style="max-width: 220px;"
+                       placeholder="Ton prenom">
+                <input #nom type="text" class="form-control p-3" style="max-width: 220px;"
+                       placeholder="Ton nom">
+                <button class="btn btn-medium btn-black text-uppercase"
+                        [disabled]="envoiReservation()" (click)="reserver(nom.value, prenom.value)">
+                  {{ envoiReservation() ? 'Reservation...' : 'Reserver ma place' }}
+                </button>
+              </div>
+              <p class="small mt-2 mb-0">Une seule place par personne et par trajet.</p>
+            </div>
+          } @else {
+            <p class="pt-3 mb-0">Ce trajet n'accepte plus de reservation ({{ statutTrajetLabel(t.statut) }}).</p>
+          }
+
+          <!-- Evaluation -->
+          @if (t.statut === 'TERMINE') {
+            <div class="detail-bloc">
+              <h2 class="card-title text-uppercase text-dark pb-2">Evaluer ce trajet</h2>
+              <p class="small mb-3">Reservee aux passagers ayant une reservation CONFIRMEE sur ce trajet.</p>
+              <div class="row g-3">
+                <div class="col-md-3">
+                  <input #eprenom type="text" class="form-control p-3" placeholder="Ton prenom">
+                </div>
+                <div class="col-md-3">
+                  <input #enom type="text" class="form-control p-3" placeholder="Ton nom">
+                </div>
+                <div class="col-md-3">
+                  <select #note class="form-select p-3">
+                    <option value="5">5 - Excellent</option>
+                    <option value="4">4</option>
+                    <option value="3">3</option>
+                    <option value="2">2</option>
+                    <option value="1">1 - Decevant</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <input #commentaire type="text" class="form-control p-3" placeholder="Commentaire (optionnel)">
+                </div>
+                <div class="col-md-12">
+                  <button class="btn btn-medium btn-black text-uppercase"
+                          [disabled]="envoiEvaluation()" (click)="evaluer(enom.value, eprenom.value, note.value, commentaire.value)">
+                    {{ envoiEvaluation() ? 'Envoi...' : 'Envoyer mon evaluation' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          } @else {
+            <p class="small pt-2">L'evaluation sera possible quand le trajet sera TERMINE.</p>
+          }
+
+          @if (message(); as m) {
+            <p class="mt-3" [class.text-success]="m.ok" [class.text-danger]="!m.ok">{{ m.texte }}</p>
+          }
+        </div>
+      </div>
+
+      <!-- Evaluations du trajet -->
+      <div class="row pt-4">
+        <div class="col-md-12">
+          <h2 class="display-6 text-uppercase text-dark pb-3">Avis des passagers</h2>
+          @if (evaluations().length) {
+            <div class="row g-4">
+              @for (e of evaluations(); track e.id) {
+                <div class="col-lg-4 col-md-6">
+                  <div class="avis-carte">
+                    <p class="avis-note">{{ '\u2605'.repeat(e.note) }}{{ '\u2606'.repeat(5 - e.note) }}</p>
+                    @if (e.commentaire) { <blockquote class="fs-6 mb-2">"{{ e.commentaire }}"</blockquote> }
+                    <div class="small text-uppercase">{{ auteurLabel(e.auteurId) }} &middot; {{ e.dateEvaluation | date:'dd/MM/yyyy' }}</div>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <p>Aucun avis pour ce trajet pour le moment.</p>
+          }
+        </div>
+      </div>
+
+      <p class="pt-4">
+        <a routerLink="/covoiturage/trajets" class="btn btn-normal text-uppercase">&larr; Retour aux trajets</a>
+        <a routerLink="/covoiturage/reservations" class="btn btn-normal text-uppercase ms-2">Mes reservations</a>
+      </p>
+    } @else {
+      <p class="text-center py-5">Chargement...</p>
+    }
+  </div>
+</section>

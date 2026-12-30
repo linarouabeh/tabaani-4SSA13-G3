@@ -1,0 +1,23 @@
+@if (chargement()) {
+  <p>Chargement de la meteo...</p>
+} @else {
+  <div class="tb-meteo-grille">
+    @for (l of lignes(); track l.point.ordre) {
+      <div class="tb-meteo-carte">
+        <small class="text-uppercase">{{ l.point.date | date:'EEE dd/MM' }}</small>
+        <strong>{{ l.point.nom }}</strong>
+        @if (l.meteo; as m) {
+          <div class="tb-meteo-icone" [title]="meteoInfo(m.code).libelle">{{ meteoInfo(m.code).icone }}</div>
+          <div class="tb-meteo-temp">{{ m.tMax }}&deg; <span>/ {{ m.tMin }}&deg;</span></div>
+          <small>{{ meteoInfo(m.code).libelle }}
+            @if (m.pluie !== null) { &middot; pluie {{ m.pluie }}% }
+          </small>
+        } @else {
+          <div class="tb-meteo-icone">&#128337;</div>
+          <small>Prevision disponible 16 jours avant</small>
+        }
+      </div>
+    }
+  </div>
+  <p class="small mt-2 mb-0">Source : Open-Meteo</p>
+}

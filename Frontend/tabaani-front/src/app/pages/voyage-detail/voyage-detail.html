@@ -1,0 +1,297 @@
+<section class="padding-large">
+  <div class="container-fluid">
+    @if (erreur()) {
+      <p class="text-center py-5 text-danger">{{ erreur() }}</p>
+      <p class="text-center"><a routerLink="/voyages" class="btn btn-normal">Retour aux voyages</a></p>
+    } @else if (voyage(); as v) {
+      <div class="row g-5">
+        <!-- ===== Image + infos ===== -->
+        <div class="col-lg-6">
+          <img [src]="imageFor(v)" [alt]="v.titre" class="img-fluid tb-image">
+        </div>
+        <div class="col-lg-6">
+          <p class="text-uppercase small mb-1">{{ typeLabel(v.type) }} &middot; {{ v.statut }}
+            @if (estOrganisateur()) { &middot; <strong>Vous etes l'organisateur</strong> }
+          </p>
+          <h1 class="display-3 text-uppercase text-dark pb-2">{{ v.titre }}</h1>
+          <p class="fs-5">{{ v.destination }}</p>
+          <p>{{ v.dateDepart | date:'dd/MM/yyyy HH:mm' }} &rarr; {{ v.dateRetour | date:'dd/MM/yyyy HH:mm' }}</p>
+          <p class="fs-3 text-primary mb-1">{{ v.prix | number:'1.0-2' }} TND</p>
+          <p class="small">Le prix baisse quand plus de participants confirment.</p>
+          <p>{{ v.description }}</p>
+          <p><strong>{{ placesRestantes(v) }}</strong> place(s) restante(s) sur {{ v.nombrePlaces }}
+            @if (enAttenteCount() > 0) { &middot; {{ enAttenteCount() }} en liste d'attente }
+          </p>
+
+          <!-- ===== Ma participation ===== -->
+          @if (v.statut === 'PUBLIE' || v.statut === 'BROUILLON') {
+            @if (!user.estConnecte()) {
+              <div class="tb-box mt-4">
+                <p class="mb-2">Connectez-vous pour vous inscrire a ce voyage.</p>
+                <a routerLink="/mes-voyages" class="btn btn-medium btn-black text-uppercase">Se connecter</a>
+              </div>
+            } @else if (maParticipation(); as p) {
+              <div class="tb-box mt-4">
+                <p class="mb-2">Votre statut :
+                  <span class="tb-badge tb-badge-{{ p.statut }}">{{ statutParticipationLabel(p.statut) }}</span>
+                </p>
+                @if (p.statut === 'INSCRIT' && p.dateLimitePaiement) {
+                  <p class="small text-danger">A payer avant le {{ p.dateLimitePaiement | date:'dd/MM/yyyy HH:mm' }},
+                    sinon votre place passe au suivant.</p>
+                }
+                @if (p.statut === 'EN_ATTENTE') {
+                  <p class="small">Vous recevrez automatiquement une place si quelqu'un annule.</p>
+                }
+                <div class="d-flex gap-2 flex-wrap">
+                  @if (p.statut === 'INSCRIT') {
+                    <button class="btn btn-medium btn-black text-uppercase" (click)="confirmer()">Payer et confirmer</button>
+                  }
+                  @if (p.statut === 'INSCRIT' || p.statut === 'CONFIRME' || p.statut === 'EN_ATTENTE') {
+                    <button class="btn btn-medium btn-outline-dark text-uppercase" (click)="annulerMaParticipation()">Annuler mon inscription</button>
+                  }
+                </div>
+              </div>
+            } @else {
+              <div class="d-flex gap-3 mt-4 flex-wrap align-items-center">
+                <button class="btn btn-medium btn-black text-uppercase" (click)="inscrire()">
+                  {{ placesRestantes(v) > 0 ? 'S\'inscrire' : 'Rejoindre la liste d\'attente' }}
+                </button>
+              </div>
+            }
+          } @else {
+            <p class="text-danger mt-4">Ce voyage n'accepte plus d'inscriptions ({{ v.statut }}).</p>
+          }
+          @if (message(); as m) {
+            <p class="mt-3" [class.text-success]="m.ok" [class.text-danger]="!m.ok">{{ m.texte }}</p>
+          }
+        </div>
+      </div>
+
+      <!-- ===== Itineraire + carte ===== -->
+      <div class="row pt-5 g-5">
+        <div class="col-12">
+          <h2 class="display-4 text-uppercase text-dark pb-1">Itineraire</h2>
+        </div>
+
+        <div [class]="pointsCarte().length ? 'col-lg-5' : 'col-12'">
+          @if (v.etapes?.length) {
+            <ol class="list-group list-group-numbered">
+              @for (e of v.etapes; track e.id) {
+                <li class="list-group-item p-4">
+                  <strong class="text-uppercase">{{ e.nom }}</strong>
+                  @if (e.adresse) { <span> &middot; {{ e.adresse }}</span> }
+                  @if (e.dateArrivee) {
+                    <div class="small">{{ e.dateArrivee | date:'dd/MM HH:mm' }}
+                      @if (e.dateDepart) { &rarr; {{ e.dateDepart | date:'dd/MM HH:mm' }} }
+                    </div>
+                  }
+                  @if (e.description) { <p class="mb-0 mt-2">{{ e.description }}</p> }
+                </li>
+              }
+            </ol>
+          } @else {
+            <p>L'itineraire n'a pas encore ete defini.</p>
+          }
+        </div>
+
+        @if (pointsCarte().length) {
+          <div class="col-lg-7">
+            <app-voyage-map [points]="pointsCarte()" (routeCalculee)="routeInfo.set($event)" />
+            <p class="small mt-2 mb-0">
+              Carte OpenStreetMap &middot; {{ pointsCarte().length }} etape(s) localisee(s)
+              @if (routeInfo(); as r) {
+                &middot; <strong>{{ r.km }} km</strong> par la route, environ <strong>{{ dureeTexte(r.minutes) }}</strong> de conduite (OSRM)
+              }
+            </p>
+          </div>
+        }
+      </div>
+
+      <!-- ===== Meteo + decouverte des lieux (APIs externes) ===== -->
+      @if (pointsCarte().length) {
+        <div class="row pt-5">
+          <div class="col-12">
+            <h2 class="display-5 text-uppercase text-dark pb-3">Meteo pendant le voyage</h2>
+            <app-voyage-meteo [points]="pointsCarte()" />
+          </div>
+        </div>
+        <div class="row pt-5">
+          <div class="col-12">
+            <h2 class="display-5 text-uppercase text-dark pb-3">Decouvrir les lieux</h2>
+            <app-voyage-decouverte [points]="pointsCarte()" />
+          </div>
+        </div>
+      }
+
+      <!-- ===================== ESPACE ORGANISATEUR ===================== -->
+      @if (estOrganisateur()) {
+        <div class="tb-orga mt-5">
+          <h2 class="display-5 text-uppercase text-dark">Espace organisateur</h2>
+
+          <div class="tb-tabs my-4">
+            <button type="button" [class.active]="onglet() === 'participants'" (click)="changerOnglet('participants')">Participants</button>
+            <button type="button" [class.active]="onglet() === 'itineraire'" (click)="changerOnglet('itineraire')">Optimiser l'itineraire</button>
+            <button type="button" [class.active]="onglet() === 'budget'" (click)="changerOnglet('budget')">Budget</button>
+            <button type="button" [class.active]="onglet() === 'kit'" (click)="changerOnglet('kit')">Kit de voyage</button>
+            <button type="button" [class.active]="onglet() === 'annulation'" (click)="changerOnglet('annulation')">Annulation</button>
+          </div>
+
+          @if (onglet() === 'budget' || onglet() === 'kit') {
+            <div class="d-flex gap-2 align-items-center mb-3 flex-wrap">
+              <label class="small text-uppercase mb-0">Simuler avec</label>
+              <input type="number" min="1" class="form-control tb-input-court" placeholder="auto"
+                     [value]="nbParticipants() ?? ''" (input)="changerNbParticipants($any($event.target).value)">
+              <span class="small">participants</span>
+              <button class="btn btn-sm btn-black" (click)="onglet() === 'budget' ? simulerBudget() : chargerKit()">Recalculer</button>
+            </div>
+          }
+
+          @if (chargementOutil()) { <p>Calcul en cours...</p> }
+          @if (erreurOutil()) { <p class="text-danger">{{ erreurOutil() }}</p> }
+
+          <!-- ----- Participants ----- -->
+          @if (onglet() === 'participants') {
+            @if (participants().length) {
+              <table class="table align-middle">
+                <thead><tr><th>Participant</th><th>Inscrit le</th><th>Statut</th><th>Paye</th></tr></thead>
+                <tbody>
+                  @for (p of participants(); track p.id; let i = $index) {
+                    <tr>
+                      <td>{{ p.utilisateurId === user.id() ? 'Vous' : 'Participant ' + (i + 1) }}</td>
+                      <td>{{ p.dateInscription | date:'dd/MM/yyyy HH:mm' }}</td>
+                      <td><span class="tb-badge tb-badge-{{ p.statut }}">{{ statutParticipationLabel(p.statut) }}</span></td>
+                      <td>{{ p.montantPaye != null ? (p.montantPaye | number:'1.0-2') + ' TND' : '-' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            } @else {
+              <p>Aucun participant pour le moment.</p>
+            }
+          }
+
+          <!-- ----- F1 Optimiser l'itineraire ----- -->
+          @if (onglet() === 'itineraire') {
+            <p>Reordonne les etapes pour minimiser les kilometres, en respectant les horaires d'ouverture des lieux.</p>
+            <div class="d-flex gap-2 flex-wrap mb-3">
+              <button class="btn btn-medium btn-black text-uppercase" (click)="optimiser(false)">Simuler</button>
+              @if (itineraire(); as it) {
+                @if (!it.applique && it.etapes.length) {
+                  <button class="btn btn-medium btn-outline-dark text-uppercase" (click)="optimiser(true)">Appliquer ce nouvel ordre</button>
+                }
+              }
+            </div>
+            @if (itineraire(); as it) {
+              <div class="tb-kpis">
+                <div><small>Avant</small><strong>{{ it.distanceAvantKm }} km</strong></div>
+                <div><small>Apres</small><strong>{{ it.distanceApresKm }} km</strong></div>
+                <div class="tb-kpi-ok"><small>Gain</small><strong>{{ it.gainKm }} km</strong></div>
+              </div>
+              @if (it.applique) { <p class="text-success">Nouvel ordre enregistre.</p> }
+              <ol class="mt-3">
+                @for (e of it.etapes; track e.etapeId) {
+                  <li class="mb-2" [class.text-danger]="e.depasseDateRetour">
+                    <strong>{{ e.nom }}</strong>
+                    &middot; {{ e.arrivee | date:'dd/MM HH:mm' }} &rarr; {{ e.depart | date:'HH:mm' }}
+                    <span class="small">({{ e.distanceDepuisPrecedenteKm }} km)</span>
+                  </li>
+                }
+              </ol>
+              @for (a of it.avertissements; track a) { <p class="small text-warning mb-1">&#9888; {{ a }}</p> }
+              @if (it.donneesDemo) { <p class="small"><em>Lieux de demonstration (microservice Lieux indisponible).</em></p> }
+            }
+          }
+
+          <!-- ----- F3 Budget ----- -->
+          @if (onglet() === 'budget') {
+            @if (budget(); as b) {
+              <div class="tb-verdict tb-verdict-{{ b.verdict }}">
+                <strong>{{ b.verdict === 'RENTABLE' ? 'Rentable' : b.verdict === 'PRIX_TROP_BAS' ? 'Prix trop bas' : 'Pas assez de participants' }}</strong>
+                <span>{{ b.explication }}</span>
+              </div>
+              <div class="tb-kpis mt-3">
+                <div><small>Vehicules</small><strong>{{ b.coutVehicules | number:'1.0-2' }} TND</strong></div>
+                <div><small>Materiel</small><strong>{{ b.coutMateriel | number:'1.0-2' }} TND</strong></div>
+                <div><small>Entrees</small><strong>{{ b.coutEntrees | number:'1.0-2' }} TND</strong></div>
+                <div><small>Cout total</small><strong>{{ b.coutTotal | number:'1.0-2' }} TND</strong></div>
+                <div><small>Prix actuel</small><strong>{{ b.prixActuel | number:'1.0-2' }} TND</strong></div>
+                <div class="tb-kpi-ok"><small>Prix juste</small><strong>{{ b.prixJusteParPersonne | number:'1.0-2' }} TND</strong></div>
+                <div><small>Seuil</small><strong>{{ b.seuilRentabilite ?? '-' }} pers.</strong></div>
+                <div><small>Benefice</small><strong>{{ b.beneficeEstime | number:'1.0-2' }} TND</strong></div>
+              </div>
+              <p class="small mt-2">Calcule pour {{ b.participants }} participant(s), a partir de Location voitures, Marketplace et Lieux.
+                @if (b.donneesDemo) { <em>(donnees de demonstration)</em> }</p>
+            }
+          }
+
+          <!-- ----- F4 Kit ----- -->
+          @if (onglet() === 'kit') {
+            @if (kit(); as k) {
+              <p>Terrains detectes :
+                @for (t of k.terrains; track t) { <span class="tb-badge me-1">{{ t }}</span> }
+              </p>
+              <div class="row g-4">
+                <div class="col-lg-7">
+                  <table class="table">
+                    <thead><tr><th>Materiel</th><th>Qte</th><th>Prix</th><th>Total</th></tr></thead>
+                    <tbody>
+                      @for (m of k.materiel; track m.nom) {
+                        <tr><td>{{ m.nom }}</td><td>{{ m.quantite }}</td><td>{{ m.prixUnitaire }}</td><td>{{ m.total }} TND</td></tr>
+                      }
+                    </tbody>
+                    <tfoot><tr><th colspan="3">Total materiel</th><th>{{ k.totalMateriel }} TND</th></tr></tfoot>
+                  </table>
+                </div>
+                <div class="col-lg-5">
+                  @if (k.vehicule; as veh) {
+                    <div class="tb-box">
+                      <small class="text-uppercase">Vehicule conseille</small>
+                      <h4 class="mb-1">{{ veh.nombre }} x {{ veh.modele }}</h4>
+                      <p class="mb-1">{{ veh.type }} &middot; {{ veh.places }} places &middot; {{ veh.prixParJour }} TND/jour</p>
+                      <p class="mb-0"><strong>{{ veh.total }} TND</strong> pour {{ k.jours }} jour(s)
+                        &middot; <span [class.text-success]="veh.disponible" [class.text-danger]="!veh.disponible">
+                          {{ veh.disponible ? 'disponible' : 'indisponible' }}</span></p>
+                    </div>
+                  }
+                </div>
+              </div>
+              @for (a of k.avertissements; track a) { <p class="small text-warning mb-1">&#9888; {{ a }}</p> }
+            }
+          }
+
+          <!-- ----- F7 Annulation (saga) ----- -->
+          @if (onglet() === 'annulation') {
+            @if (v.statut === 'ANNULATION_EN_COURS' || v.statut === 'CLOTURE') {
+              @if (saga(); as s) {
+                <div class="tb-verdict" [class.tb-verdict-RENTABLE]="s.statutVoyage === 'CLOTURE'">
+                  <strong>{{ s.statutVoyage === 'CLOTURE' ? 'Voyage cloture' : 'Annulation en cours' }}</strong>
+                  <span>{{ s.rembourses }} / {{ s.totalARembourser }} participant(s) rembourse(s)</span>
+                </div>
+                @if (s.participationsEnAttenteDeRemboursement.length) {
+                  <p class="small mt-2">{{ s.participationsEnAttenteDeRemboursement.length }} participant(s)
+                    en attente de remboursement par Paiements.</p>
+                }
+                <button class="btn btn-sm btn-outline-dark mt-2" (click)="chargerSaga(); recharger()">Actualiser</button>
+              }
+            } @else {
+              <p>L'annulation rembourse automatiquement les participants (Paiements) et annule les trajets lies (Covoiturage).
+                Le voyage passe en <strong>CLOTURE</strong> quand tout le monde est rembourse.</p>
+              <button class="btn btn-medium text-uppercase"
+                      [class.btn-danger]="confirmationAnnulation()" [class.btn-outline-danger]="!confirmationAnnulation()"
+                      (click)="annulerVoyage()">
+                {{ confirmationAnnulation() ? 'Confirmer l\'annulation' : 'Annuler le voyage' }}
+              </button>
+              @if (confirmationAnnulation()) {
+                <button class="btn btn-medium btn-link" (click)="confirmationAnnulation.set(false)">Non, garder le voyage</button>
+              }
+            }
+          }
+        </div>
+      }
+
+      <p class="pt-5"><a routerLink="/voyages" class="btn btn-normal text-uppercase">&larr; Retour aux voyages</a></p>
+    } @else {
+      <p class="text-center py-5">Chargement...</p>
+    }
+  </div>
+</section>

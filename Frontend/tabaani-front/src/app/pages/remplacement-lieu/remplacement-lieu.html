@@ -1,0 +1,620 @@
+<section class="remplacement-section">
+
+  <p class="section-label">
+    Planification du voyage
+  </p>
+
+  <h2 class="display-6 text-uppercase text-dark">
+    Trouver un lieu de remplacement
+  </h2>
+
+  <p class="description">
+    Si {{ lieu.nom }} est fermé, recherche une alternative
+    de la même catégorie qui respecte tes horaires,
+    ton budget et les besoins de ton groupe.
+  </p>
+
+  @if (chargement()) {
+
+    <p role="status">
+      Recherche des lieux de la même catégorie...
+    </p>
+
+  } @else if (erreurChargement(); as e) {
+
+    <div class="message erreur" role="alert">
+
+      <p>{{ e }}</p>
+
+      <button
+        type="button"
+        class="btn-reset"
+        (click)="chargerLieuxAlternatifs()">
+
+        Réessayer
+
+      </button>
+
+    </div>
+
+  } @else if (lieuxAlternatifs().length === 0) {
+
+    <div class="message information">
+
+      Aucun autre lieu de la catégorie
+      « {{ lieu.categorie.nom }} »
+      n'est actuellement enregistré.
+
+    </div>
+
+  } @else {
+
+    <form
+      [formGroup]="formulaire"
+      (ngSubmit)="rechercher()">
+
+      <fieldset [disabled]="rechercheEnCours()">
+
+        <!-- Informations du voyage -->
+
+        <h3 class="sous-titre">
+          Informations du voyage
+        </h3>
+
+        <div class="row g-4">
+
+          <div class="col-md-6 col-lg-3">
+
+            <label for="remplacementVoyage">
+              Identifiant du voyage
+            </label>
+
+            <input
+              id="remplacementVoyage"
+              type="number"
+              min="1"
+              class="form-control"
+              formControlName="voyageId">
+
+          </div>
+
+          <div class="col-md-6 col-lg-3">
+
+            <label for="remplacementPrecedente">
+              Étape précédente
+            </label>
+
+            <input
+              id="remplacementPrecedente"
+              type="number"
+              min="1"
+              class="form-control"
+              formControlName="etapePrecedenteId">
+
+          </div>
+
+          <div class="col-md-6 col-lg-3">
+
+            <label for="remplacementConcernee">
+              Étape à remplacer
+            </label>
+
+            <input
+              id="remplacementConcernee"
+              type="number"
+              min="1"
+              class="form-control"
+              formControlName="etapeConcerneeId">
+
+          </div>
+
+          <div class="col-md-6 col-lg-3">
+
+            <label for="remplacementSuivante">
+              Étape suivante
+            </label>
+
+            <input
+              id="remplacementSuivante"
+              type="number"
+              min="1"
+              class="form-control"
+              formControlName="etapeSuivanteId">
+
+          </div>
+
+        </div>
+
+        <!-- Contraintes du groupe -->
+
+        <h3 class="sous-titre">
+          Préférences du groupe
+        </h3>
+
+        <div class="row g-4">
+
+          <div class="col-md-6 col-lg-3">
+
+            <label for="remplacementDepart">
+              Ville de départ
+            </label>
+
+            <input
+              id="remplacementDepart"
+              type="text"
+              placeholder="Ex. Sousse"
+              class="form-control"
+              formControlName="villeDepart">
+
+          </div>
+
+          <div class="col-md-6 col-lg-3">
+
+            <label for="remplacementPersonnes">
+              Nombre de personnes
+            </label>
+
+            <input
+              id="remplacementPersonnes"
+              type="number"
+              min="1"
+              class="form-control"
+              formControlName="nombrePersonnes">
+
+          </div>
+
+          <div class="col-md-6 col-lg-3">
+
+            <label for="remplacementDuree">
+              Durée de visite (min)
+            </label>
+
+            <input
+              id="remplacementDuree"
+              type="number"
+              min="1"
+              class="form-control"
+              formControlName="dureeVisiteMinutes">
+
+          </div>
+
+          <div class="col-md-6 col-lg-3">
+
+            <label for="remplacementBudget">
+              Budget transport (TND)
+            </label>
+
+            <input
+              id="remplacementBudget"
+              type="number"
+              min="0"
+              step="0.001"
+              class="form-control"
+              formControlName="budgetTransport">
+
+          </div>
+
+        </div>
+
+        <!-- Alternatives dynamiques -->
+
+        <h3 class="sous-titre">
+          Lieux alternatifs
+        </h3>
+
+        <p class="aide">
+          Sélectionne les lieux à comparer et indique
+          les durées estimées des transferts.
+        </p>
+
+        <div formArrayName="accesLieux">
+
+          @for (
+            acces of accesLieux.controls;
+            track acces;
+            let i = $index
+            ) {
+
+            <div
+              class="alternative-form"
+              [formGroupName]="i">
+
+              <div class="alternative-header">
+
+                <strong>
+                  Alternative {{ i + 1 }}
+                </strong>
+
+                @if (accesLieux.length > 1) {
+
+                  <button
+                    type="button"
+                    class="btn-retirer"
+                    (click)="retirerAcces(i)">
+
+                    Retirer
+
+                  </button>
+
+                }
+
+              </div>
+
+              <div class="row g-4">
+
+                <div class="col-md-6">
+
+                  <label [for]="'lieuAlt' + i">
+                    Lieu de remplacement
+                  </label>
+
+                  <select
+                    [id]="'lieuAlt' + i"
+                    class="form-select"
+                    formControlName="lieuId">
+
+                    <option [ngValue]="0">
+                      Sélectionner un lieu
+                    </option>
+
+                    @for (
+                      candidat of lieuxAlternatifs();
+                      track candidat.id
+                      ) {
+
+                      <option
+                        [ngValue]="candidat.id"
+                        [disabled]="dejaSelectionne(candidat.id, i)">
+
+                        {{ candidat.nom }} — {{ candidat.adresse }}
+
+                      </option>
+
+                    }
+
+                  </select>
+
+                </div>
+
+                <div class="col-md-6">
+
+                  <label [for]="'destinationAlt' + i">
+                    Ville de destination
+                  </label>
+
+                  <input
+                    [id]="'destinationAlt' + i"
+                    type="text"
+                    placeholder="Ex. Tunis"
+                    class="form-control"
+                    formControlName="villeDestination">
+
+                </div>
+
+                <div class="col-md-6">
+
+                  <label [for]="'arriveeAlt' + i">
+                    Arrivée du covoiturage → lieu (min)
+                  </label>
+
+                  <input
+                    [id]="'arriveeAlt' + i"
+                    type="number"
+                    min="0"
+                    class="form-control"
+                    formControlName="trajetArriveeVersLieuMinutes">
+
+                </div>
+
+                <div class="col-md-6">
+
+                  <label [for]="'suivanteAlt' + i">
+                    Lieu → étape suivante (min)
+                  </label>
+
+                  <input
+                    [id]="'suivanteAlt' + i"
+                    type="number"
+                    min="0"
+                    class="form-control"
+                    formControlName="trajetVersEtapeSuivanteMinutes">
+
+                </div>
+
+              </div>
+
+            </div>
+
+          }
+
+        </div>
+
+        @if (accesLieux.length < lieuxAlternatifs().length) {
+
+          <button
+            type="button"
+            class="btn-ajouter"
+            (click)="ajouterAcces()">
+
+            + Ajouter une alternative
+
+          </button>
+
+        }
+
+        <!-- Actions -->
+
+        <div class="actions">
+
+          <button
+            type="submit"
+            class="btn-action">
+
+            @if (rechercheEnCours()) {
+
+              Recherche en cours...
+
+            } @else {
+
+              Trouver la meilleure alternative →
+
+            }
+
+          </button>
+
+          <button
+            type="button"
+            class="btn-reset"
+            (click)="reinitialiser()">
+
+            Réinitialiser
+
+          </button>
+
+        </div>
+
+      </fieldset>
+
+    </form>
+
+    <!-- Gestion des erreurs -->
+
+    @if (erreur(); as e) {
+
+      <div class="message erreur" role="alert">
+
+        <strong>Recherche impossible</strong>
+
+        <p>{{ e }}</p>
+
+      </div>
+
+    }
+
+    <!-- Résultats de la recherche -->
+
+    @if (resultat(); as r) {
+
+      <div class="resultats" role="status">
+
+        @if (!r.lieuFerme) {
+
+          <div class="message succes">
+
+            <strong>Le lieu initial est disponible</strong>
+
+            <p>{{ r.message }}</p>
+
+          </div>
+
+        } @else if (!r.remplacementTrouve) {
+
+          <div class="message information">
+
+            <strong>Aucune alternative compatible</strong>
+
+            <p>{{ r.message }}</p>
+
+          </div>
+
+        } @else {
+
+          @if (r.meilleureAlternative; as meilleure) {
+
+            <div class="meilleure-alternative">
+
+              <p class="section-label">
+                Meilleure recommandation
+              </p>
+
+              <h3>
+                {{ meilleure.nomLieu }}
+              </h3>
+
+              <p>
+                {{ meilleure.adresse }}
+              </p>
+
+              <p>
+                {{ r.message }}
+              </p>
+
+              <div class="row g-3">
+
+                <div class="col-md-4">
+
+                  <div class="indicateur">
+
+                    <span>Coût du groupe</span>
+
+                    <strong>
+                      {{ meilleure.coutTotalTransport | number:'1.3-3' }}
+                      TND
+                    </strong>
+
+                  </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                  <div class="indicateur">
+
+                    <span>Marge disponible</span>
+
+                    <strong>
+                      {{ meilleure.margeMinutes }} min
+                    </strong>
+
+                  </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                  <div class="indicateur">
+
+                    <span>Distance à vol d'oiseau</span>
+
+                    <strong>
+                      {{ meilleure.distanceLieuInitialKm }} km
+                    </strong>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+              <h4>Programme proposé</h4>
+
+              <ul class="programme">
+
+                <li>
+                  Départ de {{ meilleure.villeDepart }}
+                  <strong>
+                    {{ meilleure.dateDepart | date:'dd/MM/yyyy HH:mm' }}
+                  </strong>
+                </li>
+
+                <li>
+                  Arrivée à {{ meilleure.villeDestination }}
+                  <strong>
+                    {{ meilleure.dateArrivee | date:'dd/MM/yyyy HH:mm' }}
+                  </strong>
+                </li>
+
+                <li>
+                  Début de la visite
+                  <strong>
+                    {{ meilleure.debutVisite | date:'dd/MM/yyyy HH:mm' }}
+                  </strong>
+                </li>
+
+                <li>
+                  Fin de la visite
+                  <strong>
+                    {{ meilleure.finVisite | date:'dd/MM/yyyy HH:mm' }}
+                  </strong>
+                </li>
+
+                <li>
+                  Arrivée à l'étape suivante
+                  <strong>
+                    {{ meilleure.arriveeEtapeSuivante | date:'dd/MM/yyyy HH:mm' }}
+                  </strong>
+                </li>
+
+              </ul>
+
+              <p>
+                Places disponibles :
+                {{ meilleure.placesDisponibles }}
+              </p>
+
+              <p>
+                Tags communs :
+                {{ meilleure.nombreTagsCommuns }}
+              </p>
+
+            </div>
+
+          }
+
+          <!-- Classement des alternatives -->
+
+          <h3 class="sous-titre">
+            Classement des alternatives
+          </h3>
+
+          <p>
+            {{ r.nombreAlternatives }} solution(s) compatible(s)
+          </p>
+
+          <div class="table-responsive">
+
+            <table class="table">
+
+              <thead>
+
+              <tr>
+                <th>Rang</th>
+                <th>Lieu</th>
+                <th>Coût</th>
+                <th>Distance</th>
+                <th>Marge</th>
+                <th>Tags communs</th>
+              </tr>
+
+              </thead>
+
+              <tbody>
+
+                @for (
+                  alternative of r.alternatives;
+                  track alternative.lieuId;
+                  let i = $index
+                  ) {
+
+                  <tr [class.premiere]="i === 0">
+
+                    <td>{{ i + 1 }}</td>
+
+                    <td>{{ alternative.nomLieu }}</td>
+
+                    <td>
+                      {{ alternative.coutTotalTransport | number:'1.3-3' }}
+                      TND
+                    </td>
+
+                    <td>
+                      {{ alternative.distanceLieuInitialKm }} km
+                    </td>
+
+                    <td>
+                      {{ alternative.margeMinutes }} min
+                    </td>
+
+                    <td>
+                      {{ alternative.nombreTagsCommuns }}
+                    </td>
+
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        }
+
+      </div>
+
+    }
+
+  }
+
+</section>

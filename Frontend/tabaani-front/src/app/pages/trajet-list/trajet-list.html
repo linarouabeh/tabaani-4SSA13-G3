@@ -1,0 +1,91 @@
+<section class="padding-large liste-trajets-section">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="display-header pb-3 col-md-12">
+        <h2 class="display-2 text-dark text-uppercase">Trajets disponibles</h2>
+      </div>
+    </div>
+
+    <!-- Filtres de recherche -->
+    <div class="row g-3 pb-4">
+      <div class="col-xl-2 col-md-4">
+        <input type="text" class="form-control p-3" placeholder="Depart..."
+               [value]="depart()" (input)="onDepart($event)">
+      </div>
+      <div class="col-xl-2 col-md-4">
+        <input type="text" class="form-control p-3" placeholder="Destination..."
+               [value]="destination()" (input)="onDestination($event)">
+      </div>
+      <div class="col-xl-2 col-md-4">
+        <input type="date" class="form-control p-3"
+               [value]="date()" (change)="onDate($event)">
+      </div>
+      <div class="col-xl-3 col-md-6">
+        <select class="form-select p-3" [value]="statut()" (change)="onStatut($event)">
+          <option value="DEFAUT">Programmes, futurs, places libres</option>
+          <option value="">Tous les statuts</option>
+          <option value="PROGRAMME">Programmes</option>
+          <option value="COMPLET">Complets</option>
+          <option value="ANNULE">Annules</option>
+          <option value="TERMINE">Termines</option>
+        </select>
+      </div>
+      <div class="col-xl-3 col-md-6 d-flex align-items-center justify-content-xl-end">
+        <a routerLink="/covoiturage/proposer" class="btn btn-medium btn-black text-uppercase w-100 p-3">Proposer un trajet</a>
+      </div>
+    </div>
+
+    @if (chargement()) {
+      <p class="text-center py-5">Chargement des trajets...</p>
+    } @else if (erreur(); as e) {
+      <p class="text-center py-5 text-danger">{{ e }}</p>
+    } @else {
+      <div class="row g-4">
+        @for (t of filtres(); track t.id) {
+          <div class="col-xl-3 col-lg-4 col-md-6">
+            <article class="trajet-carte">
+              <!-- Image uniforme + badge de statut -->
+              <div class="carte-image">
+                <img [src]="imageForTrajet(t)" [alt]="t.depart + ' - ' + t.destination">
+                <span class="badge-statut"
+                      [class.badge-programme]="t.statut === 'PROGRAMME'"
+                      [class.badge-complet]="t.statut === 'COMPLET'"
+                      [class.badge-annule]="t.statut === 'ANNULE'"
+                      [class.badge-termine]="t.statut === 'TERMINE'">
+                  {{ statutTrajetLabel(t.statut) }}
+                </span>
+              </div>
+
+              <!-- Corps aligne : titre, details, prix, bouton -->
+              <div class="carte-corps">
+                <h3 class="card-title text-uppercase">{{ t.depart }} &rarr; {{ t.destination }}</h3>
+                <ul class="carte-details list-unstyled">
+                  <li>
+                    <svg width="16" height="16"><use xlink:href="#shipping-fast"></use></svg>
+                    {{ t.dateDepart | date:'dd/MM/yyyy HH:mm' }}
+                  </li>
+                  <li>
+                    <svg width="16" height="16"><use xlink:href="#user"></use></svg>
+                    {{ conducteurLabel(t) }}
+                  </li>
+                  <li>
+                    <svg width="16" height="16"><use xlink:href="#return"></use></svg>
+                    {{ t.placesDisponibles }} place(s) disponible(s)
+                  </li>
+                </ul>
+                <div class="carte-pied">
+                  <span class="carte-prix">{{ t.prixParPlace | number:'1.0-2' }} TND<span class="par-place">/ place</span></span>
+                  <a class="btn-carte btn-voir" [routerLink]="['/covoiturage/trajets', t.id]">Voir le trajet</a>
+                </div>
+              </div>
+            </article>
+          </div>
+        } @empty {
+          <div class="col-md-12">
+            <p class="text-center py-5">Aucun trajet ne correspond a ta recherche.</p>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>

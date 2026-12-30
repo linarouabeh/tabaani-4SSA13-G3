@@ -1,0 +1,103 @@
+# ==========================================================
+# Tabaani - Microservice Voyages & Sorties pedagogiques
+# Meme principe que docker-compose.lieux.yml :
+# reseau partage "tabaani-network" (Eureka, Gateway, RabbitMQ, Keycloak du groupe)
+#
+# Lancement (a la racine du repo) :
+#   docker network create tabaani-network   (une seule fois, si absent)
+#   docker compose -f docker-compose.voyages.yml up -d
+# ==========================================================
+name: tabaani-voyages
+
+x-voyages-common: &voyages-common
+  image: linarbh/tabaani-voyages:1.1
+  restart: unless-stopped
+  depends_on:
+    voyages-db:
+      condition: service_healthy
+  environment: &voyages-env
+    SERVER_PORT: "8081"
+    # Base de donnees du microservice
+    DB_HOST: voyages-db
+    DB_PORT: "5432"
+    DB_NAME: voyages_db
+    DB_USER: postgres
+    DB_PASSWORD: "${VOYAGES_DB_PASSWORD:-lina}"
+    # Eureka du groupe (2 peers)
+    EUREKA_ENABLED: "true"
+    EUREKA_URL: "http://peer1:8761/eureka/,http://peer2:8762/eureka/"
+    EUREKA_INSTANCE_PREFERIPADDRESS: "false"
+    # RabbitMQ du groupe
+    RABBIT_HOST: rabbitmq
+    RABBIT_PORT: "5672"
+    RABBIT_USER: tabaani
+    RABBIT_PASSWORD: "${RABBITMQ_PASSWORD:?RABBITMQ_PASSWORD obligatoire}"
+
+services:
+
+  # ---------- Base de donnees du MS Voyages ----------
+  voyages-db:
+    image: postgres:16
+    container_name: tabaani-voyages-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: voyages_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "${VOYAGES_DB_PASSWORD:-lina}"
+    volumes:
+      - voyages-db-data:/var/lib/postgresql/data
+    networks:
+      tabaani-network:
+        aliases:
+          - voyages-db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d voyages_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ---------- Voyages - instance 1 ----------
+  voyages-1:
+    <<: *voyages-common
+    container_name: tabaani-voyages-1
+    hostname: voyages1
+    environment:
+      <<: *voyages-env
+      EUREKA_INSTANCE_HOSTNAME: voyages1
+      EUREKA_INSTANCE_INSTANCEID: "voyages:voyages1"
+    ports:
+      - "127.0.0.1:8081:8081"
+    volumes:
+      - voyages-1-logs:/app/logs
+    networks:
+      tabaani-network:
+        aliases:
+          - voyages1
+
+  # ---------- Voyages - instance 2 (load balancing) ----------
+  voyages-2:
+    <<: *voyages-common
+    container_name: tabaani-voyages-2
+    hostname: voyages2
+    environment:
+      <<: *voyages-env
+      EUREKA_INSTANCE_HOSTNAME: voyages2
+      EUREKA_INSTANCE_INSTANCEID: "voyages:voyages2"
+    ports:
+      - "127.0.0.1:8091:8081"
+    volumes:
+      - voyages-2-logs:/app/logs
+    networks:
+      tabaani-network:
+        aliases:
+          - voyages2
+
+networks:
+  tabaani-network:
+    external: true
+    name: tabaani-network
+
+volumes:
+  voyages-db-data:
+  voyages-1-logs:
+  voyages-2-logs:

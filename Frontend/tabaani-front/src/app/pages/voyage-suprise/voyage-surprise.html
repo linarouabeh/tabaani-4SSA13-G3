@@ -1,0 +1,90 @@
+<section class="padding-large">
+  <div class="container-fluid">
+    <div class="row g-5">
+
+      <!-- Formulaire -->
+      <div class="col-lg-5">
+        <p class="text-uppercase small mb-1">Generateur automatique</p>
+        <h2 class="display-3 text-uppercase text-dark pb-2">Voyage surprise</h2>
+        <p class="pb-3">Choisis une region, un nombre de jours et ton budget : Tabaani choisit les lieux,
+          les repartit par jour (6 h de visite max) et reste dans ton budget.</p>
+
+        <div class="tb-form">
+          <label>Region</label>
+          <select class="form-select" [value]="region()" (change)="region.set(texte($event))">
+            @for (r of regions; track r) { <option [value]="r">{{ r }}</option> }
+          </select>
+
+          <div class="row g-3">
+            <div class="col-6">
+              <label>Nombre de jours</label>
+              <input type="number" min="1" max="7" class="form-control"
+                     [value]="nombreJours()" (input)="nombreJours.set(num($event))">
+            </div>
+            <div class="col-6">
+              <label>Budget max / pers. (TND)</label>
+              <input type="number" min="1" class="form-control"
+                     [value]="budgetMax()" (input)="budgetMax.set(num($event))">
+            </div>
+            <div class="col-6">
+              <label>Places</label>
+              <input type="number" min="1" class="form-control"
+                     [value]="nombrePlaces()" (input)="nombrePlaces.set(num($event))">
+            </div>
+            <div class="col-6">
+              <label>Date de depart</label>
+              <input type="date" class="form-control" [value]="dateDepart()" (input)="dateDepart.set(texte($event))">
+            </div>
+          </div>
+
+          <button class="btn btn-medium btn-black text-uppercase w-100 mt-4"
+                  [disabled]="enCours()" (click)="generer()">
+            {{ enCours() ? 'Generation...' : 'Generer mon voyage' }}
+          </button>
+
+          @if (erreur()) { <p class="text-danger mt-3">{{ erreur() }}</p> }
+        </div>
+      </div>
+
+      <!-- Resultat -->
+      <div class="col-lg-7">
+        @if (resultat(); as r) {
+          <div class="tb-resultat">
+            <p class="text-uppercase small mb-1">Brouillon cree</p>
+            <h3 class="text-uppercase text-dark">{{ r.titre }}</h3>
+            <p class="fs-4 text-primary mb-1">{{ r.prixParPersonne | number:'1.0-2' }} TND / personne</p>
+            <p class="small">Budget max : {{ r.budgetMax | number:'1.0-2' }} TND
+              @if (r.donneesDemo) { &middot; <em>lieux de demonstration (Lieux indisponible)</em> }
+            </p>
+
+            @for (j of r.jours; track j.jour) {
+              <div class="tb-jour">
+                <div class="d-flex justify-content-between">
+                  <strong class="text-uppercase">Jour {{ j.jour }}</strong>
+                  <span class="small">{{ heures(j.minutesVisiteEtTrajet) }} de visite et trajet</span>
+                </div>
+                @if (j.lieux.length) {
+                  <ul class="mb-0 mt-2">
+                    @for (l of j.lieux; track l) { <li>{{ l }}</li> }
+                  </ul>
+                } @else {
+                  <p class="mb-0 mt-2 small">Journee libre</p>
+                }
+              </div>
+            }
+
+            <div class="d-flex gap-3 mt-4 flex-wrap">
+              <a [routerLink]="['/voyages', r.voyageId]" class="btn btn-medium btn-black text-uppercase">Voir le voyage</a>
+              <a routerLink="/mes-voyages" class="btn btn-normal text-uppercase">Mes voyages</a>
+            </div>
+          </div>
+        } @else {
+          <div class="tb-placeholder">
+            <p class="mb-0">Ton itineraire apparaitra ici.</p>
+          </div>
+        }
+      </div>
+
+    </div>
+  </div>
+</section>
