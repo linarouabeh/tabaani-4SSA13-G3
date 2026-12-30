@@ -15,6 +15,7 @@ import { TrajetList } from './pages/trajet-list/trajet-list';
 import { TrajetDetail } from './pages/trajet-detail/trajet-detail';
 import { TrajetForm } from './pages/trajet-form/trajet-form';
 import { MesReservations } from './pages/reservations/reservations';
+import { ReclamationPage } from './pages/reclamations/reclamations';
 
 // Lieux & Decouverte
 import { LieuList } from './pages/lieu-list/lieu-list';
@@ -46,6 +47,7 @@ export const routes: Routes = [
   { path: 'covoiturage/trajets/:id', component: TrajetDetail, canActivate: [authGuard] },
   { path: 'covoiturage/proposer', component: TrajetForm, canActivate: [authGuard] },
   { path: 'covoiturage/reservations', component: MesReservations, canActivate: [authGuard] },
+  { path: 'reclamations', component: ReclamationPage, canActivate: [authGuard] },
 
   // Lieux & Decouverte
   { path: 'lieux', component: LieuList, canActivate: [roleGuard], data: lieuxRoles },

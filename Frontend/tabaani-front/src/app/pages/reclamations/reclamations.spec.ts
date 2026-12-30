@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgForm } from '@angular/forms';
 import { of } from 'rxjs';
+import { AuthService } from '../../auth/auth.service';
 import { Reclamation } from '../../models/reclamation';
 import { ReclamationService } from '../../services/reclamation.service';
 import { ReclamationPage } from './reclamations';
@@ -27,7 +28,10 @@ describe('ReclamationPage', () => {
 
     await TestBed.configureTestingModule({
       imports: [ReclamationPage],
-      providers: [{ provide: ReclamationService, useValue: service }],
+      providers: [
+        { provide: ReclamationService, useValue: service },
+        { provide: AuthService, useValue: { isAdmin: () => true } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ReclamationPage);

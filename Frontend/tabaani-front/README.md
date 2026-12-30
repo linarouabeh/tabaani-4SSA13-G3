@@ -12,6 +12,16 @@ ng serve
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
+## Reclamations
+
+The Reclamations page is available at `/reclamations` after Keycloak sign-in.
+Its API calls go through the Gateway at `/reclamations/api/**`; the development
+proxy targets the locally published Gateway port `8988`. The Killercoda Nginx
+configuration forwards this path to the Gateway as well. Users can create and
+read reclamations; edit and delete controls are shown only to administrators.
+The current profile selector uses demo user IDs until the Users service's
+Keycloak-to-user-ID mapping is confirmed.
+
 ## Code scaffolding
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:

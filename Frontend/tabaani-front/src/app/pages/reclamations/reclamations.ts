@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
+import { AuthService } from '../../auth/auth.service';
 import { Reclamation, ReclamationDraft } from '../../models/reclamation';
 import { ReclamationService } from '../../services/reclamation.service';
 import { PassagerProfilService } from '../../services/passager-profil.service';
@@ -22,6 +23,7 @@ const emptyDraft = (): ReclamationDraft => ({
 })
 export class ReclamationPage implements OnInit {
   private readonly service = inject(ReclamationService);
+  readonly auth = inject(AuthService);
   readonly profils = inject(PassagerProfilService).liste();
   selectedUserId: number | null = this.profils[0]?.utilisateurId ?? null;
 

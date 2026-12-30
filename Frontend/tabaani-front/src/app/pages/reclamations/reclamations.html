@@ -22,7 +22,7 @@
 
             <form #reclamationForm="ngForm" (ngSubmit)="saveReclamation(reclamationForm)">
               <div class="mb-3">
-                <label for="profil" class="form-label">Déposée par</label>
+                <label for="profil" class="form-label">Profil de démonstration</label>
                 <select id="profil" name="profil" class="form-select" [(ngModel)]="selectedUserId"
                         (ngModelChange)="onProfileChange()" required>
                   @for (profil of profils; track profil.utilisateurId) {
@@ -119,14 +119,16 @@
                       <span>{{ reclamation.referenceType }} #{{ reclamation.referenceId ?? '—' }}</span>
                     }
                   </div>
-                  <div class="d-flex gap-2 mt-3">
-                    <button class="btn btn-sm btn-outline-dark" type="button" (click)="editReclamation(reclamation)">
-                      Modifier
-                    </button>
-                    <button class="btn btn-sm btn-outline-danger" type="button" (click)="deleteReclamation(reclamation)">
-                      Supprimer
-                    </button>
-                  </div>
+                  @if (auth.isAdmin()) {
+                    <div class="d-flex gap-2 mt-3">
+                      <button class="btn btn-sm btn-outline-dark" type="button" (click)="editReclamation(reclamation)">
+                        Modifier
+                      </button>
+                      <button class="btn btn-sm btn-outline-danger" type="button" (click)="deleteReclamation(reclamation)">
+                        Supprimer
+                      </button>
+                    </div>
+                  }
                 </div>
               </article>
             }

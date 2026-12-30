@@ -1,4 +1,9 @@
 services:
+  frontend:
+    build:
+      context: ./Frontend/tabaani-front
+      dockerfile: Dockerfile
+
   reclamation-db:
     image: postgres:17-alpine
     restart: unless-stopped
