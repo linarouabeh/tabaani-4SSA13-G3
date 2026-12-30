@@ -1,10 +1,38 @@
+
+# Project directories
 target/
 .idea/
-*.iml
 .vscode/
-*.log
 node_modules/
 __pycache__/
-.env
 logs/
+
+# Environment and local configuration
+.env
+
+# Java files
+*.class
+*.iml
+*.jar
+*.war
+*.nar
+*.ear
+
+# Archives
+*.zip
+*.tar.gz
+*.rar
+
+# Logs and runtime files
+*.log
 running-services.json
+
+# BlueJ files
+*.ctxt
+
+# Mobile Tools for Java (J2ME)
+.mtj.tmp/
+
+# JVM crash logs
+hs_err_pid*
+replay_pid*
