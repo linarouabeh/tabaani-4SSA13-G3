@@ -1,0 +1,108 @@
+<section class="padding-large">
+  <div class="container-fluid">
+
+    @if (!user.estConnecte()) {
+      <div class="tb-carte text-center">
+        <h2 class="display-4 text-uppercase text-dark">Connexion requise</h2>
+        <p>Vous devez etre connecte pour ajouter un voyage.</p>
+        <a routerLink="/mes-voyages" class="btn btn-medium btn-black text-uppercase">Se connecter</a>
+      </div>
+    } @else {
+
+      <p class="text-uppercase small mb-1">Vous serez l'organisateur de ce voyage</p>
+      <h2 class="display-3 text-uppercase text-dark pb-4">Ajouter un voyage</h2>
+
+      <div class="row g-5">
+        <!-- ===== Informations ===== -->
+        <div class="col-lg-7">
+          <div class="tb-carte tb-form">
+            <h4 class="text-uppercase">Informations</h4>
+
+            <label>Type</label>
+            <div class="tb-choix">
+              <button type="button" [class.active]="type() === 'ROADTRIP'" (click)="type.set('ROADTRIP')">Roadtrip</button>
+              <button type="button" [class.active]="type() === 'SORTIE_PEDAGOGIQUE'" (click)="type.set('SORTIE_PEDAGOGIQUE')">Sortie pedagogique</button>
+            </div>
+            @if (type() === 'SORTIE_PEDAGOGIQUE') {
+              <p class="small mt-2 mb-0">Une sortie pedagogique doit etre validee par un enseignant avant publication.</p>
+            }
+
+            <label>Titre *</label>
+            <input class="form-control" [value]="titre()" (input)="titre.set(val($event))" placeholder="Ex : Week-end dans le Sud">
+
+            <label>Destination *</label>
+            <input class="form-control" [value]="destination()" (input)="destination.set(val($event))" placeholder="Ex : Tozeur">
+
+            <label>Description</label>
+            <textarea class="form-control" rows="3" [value]="description()" (input)="description.set(val($event))"></textarea>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label>Depart *</label>
+                <input type="datetime-local" class="form-control" [value]="dateDepart()" (input)="dateDepart.set(val($event))">
+              </div>
+              <div class="col-md-6">
+                <label>Retour *</label>
+                <input type="datetime-local" class="form-control" [value]="dateRetour()" (input)="dateRetour.set(val($event))">
+              </div>
+              <div class="col-md-6">
+                <label>Places</label>
+                <input type="number" min="1" class="form-control" [value]="nombrePlaces()" (input)="nombrePlaces.set(+val($event))">
+              </div>
+              <div class="col-md-6">
+                <label>Prix / personne (TND)</label>
+                <input type="number" min="0" class="form-control" [value]="prix()" (input)="prix.set(+val($event))">
+              </div>
+            </div>
+
+            <label>Image (optionnel)</label>
+            <input class="form-control" [value]="imageUrl()" (input)="imageUrl.set(val($event))"
+                   placeholder="assets/images/voyages/sud.jpg">
+          </div>
+        </div>
+
+        <!-- ===== Etapes ===== -->
+        <div class="col-lg-5">
+          <div class="tb-carte tb-form">
+            <h4 class="text-uppercase">Itineraire</h4>
+            <p class="small">Choisissez des lieux : ils permettront d'optimiser l'itineraire,
+              de simuler le budget et de preparer le kit.</p>
+
+            <div class="d-flex gap-2">
+              <select class="form-select" (change)="lieuChoisi.set(+val($event) || null)">
+                <option value="" [selected]="lieuChoisi() === null">Choisir un lieu...</option>
+                @for (l of lieux(); track l.id) {
+                  <option [value]="l.id">{{ l.nom }}{{ l.region ? ' (' + l.region + ')' : '' }}</option>
+                }
+              </select>
+              <button type="button" class="btn btn-black" (click)="ajouterEtape()" [disabled]="lieuChoisi() === null">+</button>
+            </div>
+            @if (!lieux().length) {
+              <p class="small text-danger mt-2">Aucun lieu disponible pour le moment.</p>
+            }
+
+            <ol class="tb-etapes">
+              @for (e of etapes(); track e.lieuId; let i = $index) {
+                <li>
+                  <span>{{ e.nom }}</span>
+                  <span class="tb-etape-actions">
+                    <button type="button" (click)="monter(i)" [disabled]="i === 0" title="Monter">&uarr;</button>
+                    <button type="button" (click)="retirerEtape(i)" title="Retirer">&times;</button>
+                  </span>
+                </li>
+              } @empty {
+                <p class="small mt-3 mb-0">Aucune etape pour l'instant (optionnel).</p>
+              }
+            </ol>
+          </div>
+
+          <button class="btn btn-medium btn-black text-uppercase w-100 mt-4" [disabled]="enCours()" (click)="enregistrer()">
+            {{ enCours() ? 'Creation...' : 'Creer le voyage' }}
+          </button>
+          @if (erreur()) { <p class="text-danger mt-3">{{ erreur() }}</p> }
+          <p class="small mt-2">Le voyage est cree en <strong>BROUILLON</strong> : vous pourrez le publier ensuite.</p>
+        </div>
+      </div>
+    }
+  </div>
+</section>

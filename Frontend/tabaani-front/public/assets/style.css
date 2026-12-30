@@ -23,7 +23,9 @@ CSS STRUCTURE:
 /*--------------------------------------------------------------
 /** 1. VARIABLES
 --------------------------------------------------------------*/
+
 @import 'swiper/css/bundle';
+@import 'leaflet/dist/leaflet.css';
 :root {
   --accent-color: #0d0d0d;
   --bs-gray-100: #f3f3f3;
@@ -1182,3 +1184,18 @@ h5 {
   .tb-has-dropdown.open .tb-caret { transform: rotate(180deg); }
   .offcanvas.show .tb-dropdown a { font-size: 1.2em; }
 }
+
+.tb-dropdown-sep {
+  height: 1px;
+  margin: 6px 12px;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+/* ===== Carte (Leaflet) : marqueurs numerotes ===== */
+.tb-marker span {
+  display: flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border-radius: 50%;
+  background: #787d62; color: #fff; font-weight: 700; font-size: 14px;
+  border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.leaflet-container { font-family: inherit; }

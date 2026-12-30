@@ -40,6 +40,14 @@
                 <li><a routerLink="/voyages" (click)="fermer($event)">Tous les voyages</a></li>
                 <li><a routerLink="/voyages" [queryParams]="{ type: 'ROADTRIP' }" (click)="fermer($event)">Roadtrips</a></li>
                 <li><a routerLink="/voyages" [queryParams]="{ type: 'SORTIE_PEDAGOGIQUE' }" (click)="fermer($event)">Sorties pedagogiques</a></li>
+
+                <!-- Visible seulement si l'utilisateur est connecte -->
+                @if (user.estConnecte()) {
+                  <li class="tb-dropdown-sep"></li>
+                  <li><a routerLink="/mes-voyages" (click)="fermer($event)">Mes voyages</a></li>
+                  <li><a routerLink="/voyages/nouveau" (click)="fermer($event)">Ajouter un voyage</a></li>
+                  <li><a routerLink="/voyages/surprise" (click)="fermer($event)">Voyage surprise</a></li>
+                }
               </ul>
             </li>
 
@@ -64,7 +72,8 @@
                     </a>
                   </li>
                   <li>
-                    <a href="#" title="Mon compte">
+                    <!-- Connexion ou "Mon espace" -->
+                    <a routerLink="/mes-voyages" [title]="user.estConnecte() ? 'Mon espace' : 'Se connecter'">
                       <svg class="user" width="18" height="18"><use xlink:href="#user"></use></svg>
                     </a>
                   </li>

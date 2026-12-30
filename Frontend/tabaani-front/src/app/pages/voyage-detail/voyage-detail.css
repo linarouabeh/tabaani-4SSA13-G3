@@ -1,0 +1,44 @@
+.tb-image { border-radius: 20px; }
+
+.tb-box {
+  background: #fff; border-radius: 16px; padding: 20px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+}
+
+.tb-orga {
+  background: #fff; border-radius: 24px; padding: 32px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+}
+
+.tb-tabs { display: flex; flex-wrap: wrap; gap: 10px; }
+.tb-tabs > button {
+  border: 1px solid #dee2e6; background: #fff; border-radius: 999px;
+  padding: 8px 18px; text-transform: uppercase; font-size: 0.85rem;
+}
+.tb-tabs > button.active { background: #787d62; border-color: #787d62; color: #fff; }
+
+.tb-input-court { width: 100px; border-radius: 10px; }
+
+.tb-badge {
+  display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.8rem;
+  background: rgba(120, 125, 98, 0.15); color: #4d5140;
+}
+.tb-badge-CONFIRME { background: #d9f2dd; color: #1e6b2c; }
+.tb-badge-INSCRIT { background: #fff3cd; color: #7a5b00; }
+.tb-badge-EN_ATTENTE { background: #e2e8f5; color: #2f4a80; }
+.tb-badge-EXPIRE, .tb-badge-REMBOURSEMENT_EN_ATTENTE, .tb-badge-ANNULE { background: #fde2e1; color: #8a1f17; }
+.tb-badge-REMBOURSE { background: #ececec; color: #555; }
+
+.tb-kpis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.tb-kpis > div { background: rgba(120, 125, 98, 0.08); border-radius: 14px; padding: 14px; }
+.tb-kpis small { display: block; text-transform: uppercase; font-size: 0.75rem; color: #666; }
+.tb-kpis strong { font-size: 1.2rem; }
+.tb-kpis .tb-kpi-ok { background: #787d62; color: #fff; }
+.tb-kpis .tb-kpi-ok small { color: rgba(255, 255, 255, 0.8); }
+
+.tb-verdict {
+  display: flex; flex-direction: column; gap: 4px;
+  border-left: 5px solid #c0392b; background: #fdecea; border-radius: 0 12px 12px 0; padding: 14px 18px;
+}
+.tb-verdict-RENTABLE { border-color: #2e7d32; background: #e8f5e9; }
+.tb-verdict-PAS_ASSEZ_DE_PARTICIPANTS { border-color: #d4a017; background: #fff8e1; }

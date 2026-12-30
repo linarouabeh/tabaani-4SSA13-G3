@@ -1,0 +1,10 @@
+.tb-meteo-grille { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.tb-meteo-carte {
+  display: flex; flex-direction: column; gap: 4px; align-items: flex-start;
+  background: #fff; border-radius: 16px; padding: 16px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+}
+.tb-meteo-carte small { color: #777; }
+.tb-meteo-icone { font-size: 2.2rem; line-height: 1.2; }
+.tb-meteo-temp { font-size: 1.4rem; font-weight: 600; }
+.tb-meteo-temp span { font-size: 1rem; font-weight: 400; color: #888; }

@@ -1,5 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { CurrentUserService } from '../../services/current-user.service';
 
 @Component({
   selector: 'app-navbar',
@@ -10,6 +11,7 @@ export class Navbar {
 
   /** Sous-menu Voyages ouvert (clic sur la fleche, surtout utile sur mobile). */
   voyagesOuvert = signal(false);
+  user = inject(CurrentUserService);
 
   toggleVoyages(): void {
     this.voyagesOuvert.update(v => !v);

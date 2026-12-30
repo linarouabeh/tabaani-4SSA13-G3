@@ -1,0 +1,118 @@
+<section class="product-store padding-large">
+  <div class="container-fluid">
+
+    <!-- ===== Pas connecte : boite de connexion ===== -->
+    @if (!user.estConnecte()) {
+      <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-8">
+          <div class="tb-login">
+            <h2 class="display-4 text-dark text-uppercase">Mon espace</h2>
+            <p>Connectez-vous pour voir vos voyages, vos inscriptions et creer un voyage.</p>
+            <div class="d-flex gap-2">
+              <input #uid type="number" min="1" class="form-control" placeholder="Votre identifiant"
+                     (keyup.enter)="connecter(uid.value)">
+              <button class="btn btn-medium btn-black text-uppercase" (click)="connecter(uid.value)">Connexion</button>
+            </div>
+            @if (erreurConnexion()) { <p class="text-danger mt-2 mb-0">{{ erreurConnexion() }}</p> }
+            <p class="small mt-3 mb-0">Connexion temporaire : elle sera remplacee par Keycloak.</p>
+          </div>
+        </div>
+      </div>
+
+    } @else {
+
+      <!-- ===== En-tete ===== -->
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 pb-4">
+        <h2 class="display-2 text-dark text-uppercase mb-0">Mes voyages</h2>
+        <div class="tb-user">
+          <span>Vous etes connecte</span>
+          <button type="button" class="btn btn-sm btn-outline-dark" (click)="deconnecter()">Se deconnecter</button>
+        </div>
+      </div>
+
+      <!-- ===== Panneau de navigation ===== -->
+      <div class="tb-actions mb-5">
+        <a routerLink="/voyages/nouveau" class="tb-action tb-action-principale">
+          <span class="tb-action-icone">+</span>
+          <span><strong>Ajouter un voyage</strong><small>Creer un roadtrip ou une sortie</small></span>
+        </a>
+        <a routerLink="/voyages/surprise" class="tb-action">
+          <span class="tb-action-icone">&#10024;</span>
+          <span><strong>Voyage surprise</strong><small>Genere automatiquement</small></span>
+        </a>
+        <a routerLink="/voyages" class="tb-action">
+          <span class="tb-action-icone">&#127758;</span>
+          <span><strong>Tous les voyages</strong><small>Catalogue complet</small></span>
+        </a>
+        <a routerLink="/voyages" [queryParams]="{ type: 'ROADTRIP' }" class="tb-action">
+          <span class="tb-action-icone">&#128663;</span>
+          <span><strong>Roadtrips</strong><small>Entre amis</small></span>
+        </a>
+        <a routerLink="/voyages" [queryParams]="{ type: 'SORTIE_PEDAGOGIQUE' }" class="tb-action">
+          <span class="tb-action-icone">&#127891;</span>
+          <span><strong>Sorties pedagogiques</strong><small>Avec validation</small></span>
+        </a>
+      </div>
+
+      <!-- ===== Onglets ===== -->
+      <div class="tb-tabs mb-5">
+        <button type="button" [class.active]="onglet() === 'organises'" (click)="onglet.set('organises')">
+          Organises par moi <span class="tb-badge">{{ organises().length }}</span>
+        </button>
+        <button type="button" [class.active]="onglet() === 'inscriptions'" (click)="onglet.set('inscriptions')">
+          Mes inscriptions <span class="tb-badge">{{ inscriptions().length }}</span>
+        </button>
+      </div>
+
+      @if (chargement()) {
+        <p class="text-center py-5">Chargement...</p>
+      } @else if (erreur()) {
+        <p class="text-center py-5 text-danger">{{ erreur() }}</p>
+      } @else {
+        <div class="row g-5">
+          @for (v of liste(); track v.id) {
+            <div class="col-lg-3 col-md-4 col-sm-6">
+              <div class="product-card image-zoom-effect link-effect d-flex flex-wrap">
+                <div class="image-holder position-relative">
+                  <a [routerLink]="['/voyages', v.id]">
+                    <img [src]="imageFor(v)" [alt]="v.titre" class="product-image img-fluid">
+                  </a>
+                  <span class="tb-statut tb-statut-{{ v.statut }}">{{ v.statut }}</span>
+                </div>
+                <div class="cart-concern w-100">
+                  <h3 class="card-title text-uppercase pt-3 text-primary">
+                    <a [routerLink]="['/voyages', v.id]" class="text-primary">{{ v.titre }}</a>
+                  </h3>
+                  <p class="mb-1">{{ v.destination }}</p>
+                  <p class="mb-1 small">{{ v.dateDepart | date:'dd/MM/yyyy' }} &rarr; {{ v.dateRetour | date:'dd/MM/yyyy' }}</p>
+                  <p class="mb-2 small text-uppercase">{{ typeLabel(v.type) }} &middot; {{ placesRestantes(v) }} place(s)</p>
+
+                  @if (onglet() === 'inscriptions' && monStatut(v); as s) {
+                    <p class="mb-2"><span class="tb-badge tb-badge-{{ s }}">{{ statutParticipationLabel(s) }}</span></p>
+                  }
+
+                  <div class="cart-info">
+                    <a class="pseudo-text-effect" [routerLink]="['/voyages', v.id]"
+                       [attr.data-after]="onglet() === 'organises' ? 'GERER' : 'VOIR LE VOYAGE'">
+                      <span>{{ v.prix | number:'1.0-2' }} TND</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          } @empty {
+            <p class="text-center py-5">
+              @if (onglet() === 'organises') {
+                Vous n'avez encore organise aucun voyage.
+                <a routerLink="/voyages/nouveau">Ajoutez votre premier voyage</a> ou essayez le
+                <a routerLink="/voyages/surprise">voyage surprise</a> !
+              } @else {
+                Vous n'etes inscrit a aucun voyage pour le moment.
+              }
+            </p>
+          }
+        </div>
+      }
+    }
+  </div>
+</section>

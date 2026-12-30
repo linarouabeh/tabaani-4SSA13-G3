@@ -1,0 +1,27 @@
+@if (chargement()) {
+  <p>Chargement des descriptions...</p>
+} @else {
+  <div class="row g-4">
+    @for (l of lieux(); track l.nom) {
+      <div class="col-lg-4 col-md-6">
+        <div class="tb-lieu">
+          @if (l.info?.image) {
+            <img [src]="l.info!.image" [alt]="l.nom" class="tb-lieu-image">
+          } @else {
+            <div class="tb-lieu-image tb-lieu-vide">&#127965;&#65039;</div>
+          }
+          <div class="tb-lieu-corps">
+            <h5 class="text-uppercase mb-2">{{ l.nom }}</h5>
+            @if (l.info; as i) {
+              <p class="tb-lieu-texte">{{ i.extrait }}</p>
+              <a [href]="i.url" target="_blank" rel="noopener" class="small">Lire sur Wikipedia &rarr;</a>
+            } @else {
+              <p class="tb-lieu-texte">Pas de description disponible pour ce lieu.</p>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+  <p class="small mt-2 mb-0">Source : Wikipedia</p>
+}
