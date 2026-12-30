@@ -1,0 +1,1360 @@
+{
+  "info": {
+    "name": "Tabaani - Location de voitures (AWD MT-41)",
+    "description": "Lancer d'abord `docker compose up --build -d`. Exécuter le dossier 0 puis tout le reste dans l'ordre (Collection Runner). Chaque requête contient des tests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "gw",
+      "value": "http://localhost:8090"
+    },
+    {
+      "key": "kc",
+      "value": "http://localhost:8180"
+    },
+    {
+      "key": "eureka",
+      "value": "http://localhost:8761"
+    },
+    {
+      "key": "rental1",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "rental2",
+      "value": "http://localhost:8083"
+    },
+    {
+      "key": "notif",
+      "value": "http://localhost:8085"
+    },
+    {
+      "key": "orch",
+      "value": "http://localhost:8086"
+    }
+  ],
+  "item": [
+    {
+      "name": "0 - Authentification (Keycloak, Ch.8)",
+      "item": [
+        {
+          "name": "Token client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('JWT reçu', function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set('tClient', pm.response.json().access_token);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('plate', 'TN-' + Date.now());",
+                  "const d=(n)=>{const x=new Date(Date.now()+n*86400000);return x.toISOString().slice(0,19);};",
+                  "pm.collectionVariables.set('d1',d(30));pm.collectionVariables.set('d2',d(33));pm.collectionVariables.set('d3',d(40));pm.collectionVariables.set('d4',d(42));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": {
+              "raw": "{{kc}}/realms/tabaani/protocol/openid-connect/token"
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "tabaani-frontend"
+                },
+                {
+                  "key": "username",
+                  "value": "client"
+                },
+                {
+                  "key": "password",
+                  "value": "client123"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Token proprio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('JWT reçu', function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set('tProprio', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": {
+              "raw": "{{kc}}/realms/tabaani/protocol/openid-connect/token"
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "tabaani-frontend"
+                },
+                {
+                  "key": "username",
+                  "value": "proprio"
+                },
+                {
+                  "key": "password",
+                  "value": "proprio123"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Token agent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('JWT reçu', function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set('tAgent', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": {
+              "raw": "{{kc}}/realms/tabaani/protocol/openid-connect/token"
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "tabaani-frontend"
+                },
+                {
+                  "key": "username",
+                  "value": "agent"
+                },
+                {
+                  "key": "password",
+                  "value": "agent123"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Token admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('JWT reçu', function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set('tAdmin', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": {
+              "raw": "{{kc}}/realms/tabaani/protocol/openid-connect/token"
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "tabaani-frontend"
+                },
+                {
+                  "key": "username",
+                  "value": "admin"
+                },
+                {
+                  "key": "password",
+                  "value": "admin123"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1 - REST & Swagger (Ch.2, Atelier 1)",
+      "item": [
+        {
+          "name": "Créer un véhicule (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tProprio}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gw}}/api/vehicules"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"make\": \"Kia\",\n  \"model\": \"Picanto\",\n  \"registrationNumber\": \"{{plate}}\",\n  \"bodyType\": \"Citadine\",\n  \"seatingCapacity\": 4,\n  \"transmissionType\": \"MANUELLE\",\n  \"fuelType\": \"ESSENCE\",\n  \"city\": \"Tunis\",\n  \"pricePerDay\": 80,\n  \"depositAmount\": 250,\n  \"ownerId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 201', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('vehId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Doublon immatriculation (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tProprio}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gw}}/api/vehicules"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"make\": \"Kia\",\n  \"model\": \"Picanto\",\n  \"registrationNumber\": \"{{plate}}\",\n  \"bodyType\": \"Citadine\",\n  \"seatingCapacity\": 4,\n  \"transmissionType\": \"MANUELLE\",\n  \"fuelType\": \"ESSENCE\",\n  \"city\": \"Tunis\",\n  \"pricePerDay\": 80,\n  \"depositAmount\": 250,\n  \"ownerId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Champs invalides (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tProprio}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gw}}/api/vehicules"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"make\": \"\",\n  \"model\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lister les véhicules (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gw}}/api/vehicules?city=Tunis"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Véhicule inconnu (404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gw}}/api/vehicules/999999"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 404', function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Changer le statut (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tProprio}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gw}}/api/vehicules/{{vehId}}/status"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DISPONIBLE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2 - Service Discovery & Actuator (Ch.4, Atelier 2)",
+      "item": [
+        {
+          "name": "Eureka : registre (XML/JSON)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{eureka}}/eureka/apps"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actuator health - MS Location 8082",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{rental1}}/actuator/health"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('UP', function(){ pm.expect(pm.response.json().status).to.eql('UP'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actuator health - MS Location 8083 (2e instance)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{rental2}}/actuator/health"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actuator metrics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{rental1}}/actuator/metrics"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actuator info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{rental1}}/actuator/info"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Node.js - health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{notif}}/actuator/health"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Node.js - metrics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{notif}}/actuator/metrics"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Python - health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{orch}}/actuator/health"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Python - metrics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{orch}}/actuator/metrics"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3 - API Gateway (Ch.5, Atelier 3)",
+      "item": [
+        {
+          "name": "Gateway : liste des routes (actuator)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gw}}/actuator/gateway/routes"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Gateway : utilisateurs (via lb://USER-SERVICE)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gw}}/api/utilisateurs"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Gateway : paiements",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tAgent}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gw}}/api/paiements"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Swagger agrégé - docs Location",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gw}}/vehicle-rental/v3/api-docs"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4 - Communication synchrone OpenFeign (Ch.6, Atelier 4)",
+      "item": [
+        {
+          "name": "Réservation, locataire inexistant (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gw}}/api/locations"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": \"{{vehId}}\",\n  \"customerId\": 999,\n  \"pickupDateTime\": \"{{d1}}\",\n  \"returnDateTime\": \"{{d2}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('mentionne le locataire', function(){ pm.expect(pm.response.json().detail).to.include('Customer'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Réservation, locataire valide (202)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gw}}/api/locations"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": \"{{vehId}}\",\n  \"customerId\": 5,\n  \"pickupDateTime\": \"{{d1}}\",\n  \"returnDateTime\": \"{{d2}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 202', function () { pm.response.to.have.status(202); });",
+                  "pm.collectionVariables.set('resId', pm.response.json().id);",
+                  "pm.test('EN_ATTENTE_CAUTION', function(){ pm.expect(pm.response.json().status).to.eql('EN_ATTENTE_CAUTION'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Même créneau (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gw}}/api/locations"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": \"{{vehId}}\",\n  \"customerId\": 6,\n  \"pickupDateTime\": \"{{d1}}\",\n  \"returnDateTime\": \"{{d2}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5 - Communication asynchrone RabbitMQ (Ch.7, Atelier 6)",
+      "item": [
+        {
+          "name": "Attendre le traitement (pause 3 s) puis lire la réservation : CONFIRMEE",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gw}}/api/locations/{{resId}}"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// pause de 3 s : laisse le temps au message RabbitMQ d'être traité",
+                  "const end = Date.now() + 3000; while (Date.now() < end) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function(){ pm.response.to.have.status(200); });",
+                  "pm.test('CONFIRMEE par le consumer RabbitMQ', function(){ pm.expect(pm.response.json().status).to.eql('CONFIRMEE'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paiement enregistré par PAYMENT-SERVICE",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tAgent}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gw}}/api/paiements/reservation/{{resId}}"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('SUCCEEDED', function(){ pm.expect(pm.response.json().status).to.eql('SUCCEEDED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Notification créée (Node.js, consumer RabbitMQ)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gw}}/api/notifications/reservation/{{resId}}"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Véhicule à caution 5000 (refusée)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tProprio}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gw}}/api/vehicules"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"make\": \"Audi\",\n  \"model\": \"Q8\",\n  \"registrationNumber\": \"{{plate}}-X\",\n  \"bodyType\": \"Citadine\",\n  \"seatingCapacity\": 4,\n  \"transmissionType\": \"MANUELLE\",\n  \"fuelType\": \"ESSENCE\",\n  \"city\": \"Tunis\",\n  \"pricePerDay\": 400,\n  \"depositAmount\": 5000,\n  \"ownerId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 201', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('vehBigId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Réserver le véhicule à caution 5000",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gw}}/api/locations"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": \"{{vehBigId}}\",\n  \"customerId\": 5,\n  \"pickupDateTime\": \"{{d3}}\",\n  \"returnDateTime\": \"{{d4}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 202', function () { pm.response.to.have.status(202); });",
+                  "pm.collectionVariables.set('resBigId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Après traitement : ANNULEE (caution refusée)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gw}}/api/locations/{{resBigId}}"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const end = Date.now() + 3000; while (Date.now() < end) {}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('ANNULEE', function(){ pm.expect(pm.response.json().status).to.eql('ANNULEE'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Orchestrateur Python : vue unifiée",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gw}}/api/orchestrateur/reservations/{{resId}}/resume"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('caution payée', function(){ pm.expect(pm.response.json().etat_global).to.eql('CONFIRMEE_CAUTION_PAYEE'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6 - Sécurité Keycloak/JWT (Ch.8, Atelier 9)",
+      "item": [
+        {
+          "name": "Sans jeton (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gw}}/api/vehicules"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Client crée un véhicule (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gw}}/api/vehicules"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"make\": \"Kia\",\n  \"model\": \"Picanto\",\n  \"registrationNumber\": \"{{plate}}\",\n  \"bodyType\": \"Citadine\",\n  \"seatingCapacity\": 4,\n  \"transmissionType\": \"MANUELLE\",\n  \"fuelType\": \"ESSENCE\",\n  \"city\": \"Tunis\",\n  \"pricePerDay\": 80,\n  \"depositAmount\": 250,\n  \"ownerId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Client fait un check-in (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gw}}/api/locations/{{resId}}/inspections"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"inspectionType\": \"CHECK_IN\",\n  \"odometerReading\": 12000,\n  \"inspectionResult\": \"CONFORME\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Agent fait le check-in (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tAgent}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gw}}/api/locations/{{resId}}/inspections"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"inspectionType\": \"CHECK_IN\",\n  \"odometerReading\": 12000,\n  \"inspectionResult\": \"CONFORME\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 201', function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Agent fait le check-out (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tAgent}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gw}}/api/locations/{{resId}}/inspections"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"inspectionType\": \"CHECK_OUT\",\n  \"odometerReading\": 12450,\n  \"inspectionResult\": \"CONFORME\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 201', function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Annuler une location terminée (409)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tClient}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gw}}/api/locations/{{resId}}/annulation"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

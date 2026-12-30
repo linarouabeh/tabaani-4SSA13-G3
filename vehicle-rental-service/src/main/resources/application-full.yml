@@ -1,0 +1,38 @@
+# Profil "full" : MS intégré à l'architecture complète (Eureka + OpenFeign + RabbitMQ + Keycloak).
+# Lancement : mvn spring-boot:run -Dspring-boot.run.profiles=full   (ou via docker compose)
+tabaani:
+  integration:
+    enabled: true
+  security:
+    enabled: ${SECURITY_ENABLED:true}
+
+spring:
+  rabbitmq:
+    host: ${RABBIT_HOST:localhost}
+    port: 5672
+    username: ${RABBIT_USER:guest}
+    password: ${RABBIT_PASSWORD:guest}
+    listener:
+      simple:
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 2s
+          multiplier: 2   # un message en erreur n'est pas rejoué en boucle
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # jwk-set-uri (et non issuer-uri) : le MS peut joindre Keycloak par son nom Docker
+          # alors que les jetons sont émis avec l'URL publique http://localhost:8180
+          jwk-set-uri: ${KEYCLOAK_JWKS_URI:http://localhost:8180/realms/tabaani/protocol/openid-connect/certs}
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/tabaani}
+
+server:
+  forward-headers-strategy: framework   # Swagger UI correct derrière la Gateway
+
+management:
+  health:
+    rabbit:
+      enabled: true

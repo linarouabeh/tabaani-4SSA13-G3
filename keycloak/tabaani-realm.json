@@ -1,0 +1,156 @@
+{
+  "realm": "tabaani",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "accessTokenLifespan": 1800,
+  "roles": {
+    "realm": [
+      {
+        "name": "CLIENT",
+        "description": "Locataire"
+      },
+      {
+        "name": "PROPRIETAIRE",
+        "description": "Propriétaire de véhicules"
+      },
+      {
+        "name": "AGENT",
+        "description": "Agent d'agence (caution, états des lieux)"
+      },
+      {
+        "name": "ADMIN",
+        "description": "Administrateur"
+      },
+      {
+        "name": "SERVICE",
+        "description": "Lecture inter-services"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "tabaani-frontend",
+      "name": "Tabaani Frontend / Postman",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "*"
+      ],
+      "webOrigins": [
+        "*"
+      ]
+    },
+    {
+      "clientId": "tabaani-notification",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${NOTIFICATION_CLIENT_SECRET}",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false
+    }
+  ],
+  "users": [
+    {
+      "username": "client",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Mohamed",
+      "lastName": "Client",
+      "email": "mohamed.client@tabaani.tn",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "client123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CLIENT"
+      ]
+    },
+    {
+      "username": "proprio",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Sami",
+      "lastName": "Proprio",
+      "email": "sami.proprio@tabaani.tn",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "proprio123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "PROPRIETAIRE"
+      ]
+    },
+    {
+      "username": "agent",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Karim",
+      "lastName": "Agent",
+      "email": "karim.agent@tabaani.tn",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "agent123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "AGENT"
+      ]
+    },
+    {
+      "username": "admin",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "Tabaani",
+      "email": "admin@tabaani.tn",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN"
+      ]
+    },
+    {
+      "username": "client2",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Ines",
+      "lastName": "Mansour",
+      "email": "ines.client@tabaani.tn",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "client123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CLIENT"
+      ]
+    },
+    {
+      "username": "service-account-tabaani-notification",
+      "enabled": true,
+      "serviceAccountClientId": "tabaani-notification",
+      "realmRoles": [
+        "SERVICE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+# Atelier 10 — architecture complète Tabaani (Location de voitures) en multi-conteneurs
+#   docker compose up --build -d
+#   Gateway : http://localhost:8090   Eureka : http://localhost:8761   RabbitMQ : http://localhost:15672 (guest/guest)
+#   Keycloak : http://localhost:8180 (admin/admin)   Swagger agrégé : http://localhost:8090/swagger-ui.html
+x-ms-common: &ms-common
+  restart: unless-stopped
+  networks: [tabaani]
+
+x-eureka-env: &eureka-env
+  EUREKA_URL: http://eureka-server-1:8761/eureka/,http://eureka-server-2:8761/eureka/
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: tabaani-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-2792003}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./database/init-all.sql:/docker-entrypoint-initdb.d/init-all.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [tabaani]
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: tabaani-rabbitmq
+    hostname: rabbitmq
+    restart: unless-stopped
+    volumes: ["rabbitmq-data:/var/lib/rabbitmq"]
+    ports: ["15672:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+    networks: [tabaani]
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: tabaani-keycloak
+    restart: unless-stopped
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?voir .env.example}
+      NOTIFICATION_CLIENT_SECRET: ${NOTIFICATION_CLIENT_SECRET:?voir .env.example}
+      KC_HOSTNAME: ${KC_PUBLIC_URL:-http://localhost:8180}
+      KC_HEALTH_ENABLED: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q '200 OK' <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    ports: ["8180:8080"]
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+      - ./keycloak/tabaani-realm.json:/opt/keycloak/data/import/tabaani-realm.json:ro
+    networks: [tabaani]
+
+  eureka-server-1:
+    <<: *ms-common
+    build: ./eureka-server
+    image: ${DOCKERHUB_USER:-tabaani}/eureka-server:1.0
+    hostname: eureka-server-1
+    environment:
+      SPRING_APPLICATION_JSON: '{"server":{"port":8761},"eureka":{"instance":{"hostname":"eureka-server-1","prefer-ip-address":false},"client":{"register-with-eureka":true,"fetch-registry":true,"service-url":{"defaultZone":"http://eureka-server-2:8761/eureka/"}}}}'
+    ports: ["8761:8761"]
+
+  eureka-server-2:
+    <<: *ms-common
+    build: ./eureka-server
+    image: ${DOCKERHUB_USER:-tabaani}/eureka-server:1.0
+    hostname: eureka-server-2
+    environment:
+      SPRING_APPLICATION_JSON: '{"server":{"port":8761},"eureka":{"instance":{"hostname":"eureka-server-2","prefer-ip-address":false},"client":{"register-with-eureka":true,"fetch-registry":true,"service-url":{"defaultZone":"http://eureka-server-1:8761/eureka/"}}}}'
+    ports: ["8762:8761"]
+
+  user-service: &user
+    <<: *ms-common
+    build: ./user-service
+    image: ${DOCKERHUB_USER:-tabaani}/user-service:1.0
+    depends_on:
+      keycloak: { condition: service_healthy }
+      mysql: { condition: service_healthy }
+      eureka-server-1: { condition: service_started }
+      eureka-server-2: { condition: service_started }
+    environment: &user-env
+      <<: *eureka-env
+      SECURITY_ENABLED: "true"
+      KEYCLOAK_JWKS_URI: http://keycloak:8080/realms/tabaani/protocol/openid-connect/certs
+      KEYCLOAK_ISSUER_URI: ${KC_PUBLIC_URL:-http://localhost:8180}/realms/tabaani
+      DB_URL: jdbc:mysql://mysql:3306/user_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-2792003}
+
+  user-service-2:
+    <<: *user
+    environment:
+      <<: *user-env
+      EUREKA_INSTANCE_INSTANCE_ID: USER-SERVICE:2
+
+  payment-service:
+    <<: *ms-common
+    build: ./payment-service
+    image: ${DOCKERHUB_USER:-tabaani}/payment-service:1.0
+    container_name: tabaani-payment
+    depends_on:
+      keycloak: { condition: service_healthy }
+      mysql: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      eureka-server-1: { condition: service_started }
+      eureka-server-2: { condition: service_started }
+    environment:
+      <<: *eureka-env
+      SECURITY_ENABLED: "true"
+      KEYCLOAK_JWKS_URI: http://keycloak:8080/realms/tabaani/protocol/openid-connect/certs
+      KEYCLOAK_ISSUER_URI: ${KC_PUBLIC_URL:-http://localhost:8180}/realms/tabaani
+      DB_URL: jdbc:mysql://mysql:3306/payment_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-2792003}
+      RABBIT_HOST: rabbitmq
+
+  # Deux instances du MS Location de voitures (équilibrage de charge via Eureka / Gateway)
+  vehicle-rental-1: &vehicle-rental
+    <<: *ms-common
+    build: ./vehicle-rental-service
+    image: ${DOCKERHUB_USER:-tabaani}/vehicle-rental-service:1.0
+    container_name: tabaani-vehicle-rental-1
+    depends_on:
+      keycloak: { condition: service_healthy }
+      mysql: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      eureka-server-1: { condition: service_started }
+      eureka-server-2: { condition: service_started }
+    environment: &vr-env
+      <<: *eureka-env
+      SPRING_PROFILES_ACTIVE: full
+      DB_URL: jdbc:mysql://mysql:3306/vehicle_rental_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-2792003}
+      RABBIT_HOST: rabbitmq
+      KEYCLOAK_JWKS_URI: http://keycloak:8080/realms/tabaani/protocol/openid-connect/certs
+      KEYCLOAK_ISSUER_URI: ${KC_PUBLIC_URL:-http://localhost:8180}/realms/tabaani
+      SECURITY_ENABLED: "true"
+      EUREKA_INSTANCE_INSTANCE_ID: VEHICLE-RENTAL-SERVICE:1
+
+  vehicle-rental-2:
+    <<: *vehicle-rental
+    container_name: tabaani-vehicle-rental-2
+    environment:
+      <<: *vr-env
+      EUREKA_INSTANCE_INSTANCE_ID: VEHICLE-RENTAL-SERVICE:2
+
+  notification-service:   # Node.js
+    <<: *ms-common
+    build: ./notification-service
+    image: ${DOCKERHUB_USER:-tabaani}/notification-service:2.0
+    container_name: tabaani-notification
+    depends_on:
+      mysql: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      keycloak: { condition: service_healthy }
+      eureka-server-1: { condition: service_started }
+    environment:
+      <<: *eureka-env
+      DB_HOST: mysql
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-2792003}
+      RABBIT_URL: amqp://guest:guest@rabbitmq:5672
+      KEYCLOAK_ISSUER_URI: ${KC_PUBLIC_URL:-http://localhost:8180}/realms/tabaani
+      KEYCLOAK_JWKS_URI: http://keycloak:8080/realms/tabaani/protocol/openid-connect/certs
+      KEYCLOAK_TOKEN_URI: http://keycloak:8080/realms/tabaani/protocol/openid-connect/token
+      NOTIFICATION_CLIENT_SECRET: ${NOTIFICATION_CLIENT_SECRET}
+
+  orchestrator-service:   # Python / FastAPI
+    <<: *ms-common
+    build: ./orchestrator-service
+    image: ${DOCKERHUB_USER:-tabaani}/orchestrator-service:1.0
+    container_name: tabaani-orchestrator
+    depends_on:
+      eureka-server-1: { condition: service_started }
+      eureka-server-2: { condition: service_started }
+    environment:
+      EUREKA_URL: http://eureka-server-1:8761/eureka/,http://eureka-server-2:8761/eureka/
+
+  api-gateway:
+    <<: *ms-common
+    build: ./api-gateway
+    image: ${DOCKERHUB_USER:-tabaani}/api-gateway:1.0
+    container_name: tabaani-gateway
+    depends_on:
+      eureka-server-1: { condition: service_started }
+      eureka-server-2: { condition: service_started }
+      keycloak: { condition: service_healthy }
+    environment:
+      <<: *eureka-env
+      SECURITY_ENABLED: "true"
+      KEYCLOAK_JWKS_URI: http://keycloak:8080/realms/tabaani/protocol/openid-connect/certs
+      KEYCLOAK_ISSUER_URI: ${KC_PUBLIC_URL:-http://localhost:8180}/realms/tabaani
+    ports: ["${GATEWAY_PORT:-8090}:8090"]
+
+  frontend:
+    <<: *ms-common
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    image: ${DOCKERHUB_USER:-tabaani}/frontend:1.0
+    depends_on: [api-gateway, keycloak]
+    ports: ["3000:80"]
+
+networks:
+  tabaani:
+
+volumes:
+  mysql-data:
+  rabbitmq-data:
+  keycloak-data:

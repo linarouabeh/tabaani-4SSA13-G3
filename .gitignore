@@ -1,0 +1,10 @@
+target/
+.idea/
+*.iml
+.vscode/
+*.log
+node_modules/
+__pycache__/
+.env
+logs/
+running-services.json

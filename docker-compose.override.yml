@@ -1,0 +1,18 @@
+services:
+  mailpit:
+    image: axllent/mailpit:v1.21
+    container_name: tabaani-mailpit
+    ports: ["127.0.0.1:8025:8025"]
+    networks: [tabaani]
+  phpmyadmin:
+    image: phpmyadmin:5.2
+    container_name: tabaani-phpmyadmin
+    depends_on:
+      mysql: { condition: service_healthy }
+    environment:
+      PMA_HOST: mysql
+    ports: ["127.0.0.1:8888:80"]
+    networks: [tabaani]
+  keycloak:
+    volumes:
+      - ./keycloak/themes/tabaani:/opt/keycloak/themes/tabaani:ro

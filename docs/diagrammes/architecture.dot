@@ -1,0 +1,48 @@
+digraph Tabaani {
+  rankdir=TB; fontname="Helvetica"; nodesep=0.45; ranksep=0.7; compound=true;
+  node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#FFFFFF", color="#444444"];
+  edge [fontname="Helvetica", fontsize=9, color="#555555"];
+
+  client [label="Client web / mobile\nPostman / Swagger", shape=oval, fillcolor="#EEEEEE"];
+  kc [label="Keycloak :8180\nrealm tabaani\n(JWT, rôles)", fillcolor="#FDE9D9"];
+  gw [label="API Gateway :8080\nSpring Cloud Gateway\nroutage lb:// + auth JWT", fillcolor="#DDEBF7"];
+  eu [label="Eureka Server :8761 / :8762\nregistre de services (2 pairs)\ntous les MS et la Gateway s'y enregistrent", fillcolor="#E2EFDA"];
+
+  subgraph cluster_ms { label="Microservices métier"; style="rounded,dashed"; color="#999999"; fontsize=11;
+    vr [label="VEHICLE-RENTAL-SERVICE ×2\n:8082 / :8083  (Spring Boot)\nvéhicules · réservations · états des lieux\nMohamed Gharsa", fillcolor="#FFF2CC", penwidth=2];
+    us [label="USER-SERVICE :8081\n(Spring Boot)\nclients · propriétaires · agents", fillcolor="#FFFFFF"];
+    pay [label="PAYMENT-SERVICE :8084\n(Spring Boot)\ncautions", fillcolor="#FFFFFF"];
+    notif [label="NOTIFICATION-SERVICE :8085\n(Node.js / Express)\nnotifications", fillcolor="#F4E5FF"];
+    orch [label="ORCHESTRATOR-SERVICE :8086\n(Python / FastAPI)\nvue unifiée réservation + caution", fillcolor="#F4E5FF"];
+  }
+
+  rmq [label="RabbitMQ :5672\nexchange topic tabaani.events\ndeposit.requested\ndeposit.succeeded / deposit.failed", shape=cds, fillcolor="#FCE4D6"];
+
+  subgraph cluster_db { label="MySQL :3306 — une base par service"; style="rounded"; color="#999999"; fontsize=11;
+    db1 [label="vehicle_rental_db", shape=cylinder, fillcolor="#EDEDED"];
+    db2 [label="user_db", shape=cylinder, fillcolor="#EDEDED"];
+    db3 [label="payment_db", shape=cylinder, fillcolor="#EDEDED"];
+  }
+
+  client -> kc [label="1. login → JWT", style=dashed];
+  client -> gw [label="2. requête + Bearer JWT"];
+  gw -> kc [label="clés publiques (JWKS)", style=dashed];
+  gw -> eu [label="résolution lb://", style=dashed];
+  gw -> vr [label="/api/vehicules\n/api/locations"];
+  gw -> us [label="/api/utilisateurs"];
+  gw -> pay [label="/api/paiements"];
+  gw -> notif [label="/api/notifications"];
+  gw -> orch [label="/api/orchestrateur"];
+
+  vr -> us [label="OpenFeign (synchrone)\nvérifier le locataire", color="#C00000", fontcolor="#C00000"];
+  vr -> rmq [label="publie deposit.requested", color="#ED7D31", fontcolor="#ED7D31"];
+  rmq -> pay [label="consomme", color="#ED7D31", fontcolor="#ED7D31"];
+  pay -> rmq [label="publie succeeded / failed", color="#ED7D31", fontcolor="#ED7D31"];
+  rmq -> vr [label="consomme résultat", color="#ED7D31", fontcolor="#ED7D31"];
+  rmq -> notif [label="consomme résultat", color="#ED7D31", fontcolor="#ED7D31"];
+  orch -> vr [label="REST via Eureka", color="#7030A0", fontcolor="#7030A0"];
+  orch -> pay [label="REST via Eureka", color="#7030A0", fontcolor="#7030A0"];
+
+  vr -> db1 [arrowhead=none]; us -> db2 [arrowhead=none]; pay -> db3 [arrowhead=none];
+  {rank=same; vr; us; pay}
+}

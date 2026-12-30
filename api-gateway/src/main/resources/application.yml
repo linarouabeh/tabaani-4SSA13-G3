@@ -1,0 +1,119 @@
+server:
+  port: 8090
+
+spring:
+  application:
+    name: API-GATEWAY
+  cloud:
+    gateway:
+      server:
+        webflux:
+          discovery:
+            locator:
+              enabled: false          # routes déclarées explicitement ci-dessous
+          routes:
+            # --- Routage vers les microservices, résolus par Eureka (lb://NOM-DU-SERVICE) + équilibrage de charge
+            - id: vehicle-rental-vehicules
+              uri: lb://VEHICLE-RENTAL-SERVICE
+              predicates:
+                - Path=/api/vehicules/**
+            - id: vehicle-rental-locations
+              uri: lb://VEHICLE-RENTAL-SERVICE
+              predicates:
+                - Path=/api/locations/**
+            - id: user-service
+              uri: lb://USER-SERVICE
+              predicates:
+                - Path=/api/utilisateurs/**
+            - id: payment-service
+              uri: lb://PAYMENT-SERVICE
+              predicates:
+                - Path=/api/paiements/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: paymentCB
+                    fallbackUri: forward:/fallback/payment
+            - id: notification-service
+              uri: lb://NOTIFICATION-SERVICE
+              predicates:
+                - Path=/api/notifications/**
+            - id: orchestrator-service
+              uri: lb://ORCHESTRATOR-SERVICE
+              predicates:
+                - Path=/api/orchestrateur/**
+            # --- Documentation OpenAPI de chaque MS exposée via la Gateway (Swagger UI agrégé)
+            - id: docs-vehicle-rental
+              uri: lb://VEHICLE-RENTAL-SERVICE
+              predicates:
+                - Path=/vehicle-rental/v3/api-docs
+              filters:
+                - RewritePath=/vehicle-rental/(?<segment>.*), /$\{segment}
+            - id: docs-user
+              uri: lb://USER-SERVICE
+              predicates:
+                - Path=/user/v3/api-docs
+              filters:
+                - RewritePath=/user/(?<segment>.*), /$\{segment}
+            - id: docs-payment
+              uri: lb://PAYMENT-SERVICE
+              predicates:
+                - Path=/payment/v3/api-docs
+              filters:
+                - RewritePath=/payment/(?<segment>.*), /$\{segment}
+            - id: docs-notification
+              uri: lb://NOTIFICATION-SERVICE
+              predicates:
+                - Path=/notification/v3/api-docs
+              filters:
+                - RewritePath=/notification/(?<segment>.*), /$\{segment}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${KEYCLOAK_JWKS_URI:http://localhost:8180/realms/tabaani/protocol/openid-connect/certs}
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/tabaani}
+
+# Cookie de session collante (algorithme appliqué à USER-SERVICE, voir StickyLbConfig)
+spring.cloud.loadbalancer.sticky-session.add-service-instance-cookie: true
+
+springdoc:
+  swagger-ui:
+    urls:
+      - name: Location de voitures
+        url: /vehicle-rental/v3/api-docs
+      - name: Utilisateurs
+        url: /user/v3/api-docs
+      - name: Paiements
+        url: /payment/v3/api-docs
+      - name: Notifications
+        url: /notification/v3/api-docs
+
+tabaani:
+  security:
+    enabled: ${SECURITY_ENABLED:false}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/,http://localhost:8762/eureka/}
+  instance:
+    instance-id: ${spring.application.name}:${server.port}
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,gateway
+  endpoint:
+    health:
+      show-details: always
+    gateway:
+      access: unrestricted
+
+info:
+  app:
+    name: API Gateway
+    description: Point d'entrée unique - Tabaani
+    version: 1.0.0
