@@ -19,8 +19,6 @@ public class SecurityConfig {
     ) {
 
         return http
-
-                // API REST stateless avec JWT
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
 
                 .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
@@ -33,26 +31,34 @@ public class SecurityConfig {
                         NoOpServerSecurityContextRepository.getInstance()
                 )
 
-                // Regles d'autorisation
                 .authorizeExchange(exchange -> exchange
 
                         // Requetes CORS preflight
                         .pathMatchers(HttpMethod.OPTIONS, "/**")
                         .permitAll()
 
-                        // Verification de disponibilite
+                        // Health check
                         .pathMatchers(
                                 "/actuator/health",
                                 "/actuator/health/**"
-                        )
-                        .permitAll()
+                        ).permitAll()
 
-                        // Toutes les autres requetes
+                        // Documentation Swagger et OpenAPI
+                        .pathMatchers(
+                                HttpMethod.GET,
+                                "/swagger-ui.html",
+                                "/swagger-ui/**",
+                                "/v3/api-docs",
+                                "/v3/api-docs/**",
+                                "/lieux/v3/api-docs",
+                                "/lieux/v3/api-docs/**"
+                        ).permitAll()
+
+                        // API protegees par JWT
                         .anyExchange()
                         .authenticated()
                 )
 
-                // Validation des JWT Keycloak
                 .oauth2ResourceServer(oauth2 ->
                         oauth2.jwt(Customizer.withDefaults())
                 )
