@@ -1,0 +1,154 @@
+/* Page Mes reservations : styles limites a ce composant.
+   Palette Tabaani : beige, vert olive, contrastes lisibles. */
+
+/* ===== Cartes ===== */
+.reservation-carte {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.5rem;
+  background: var(--bs-secondary);
+  border: 1px solid var(--bs-gray-200);
+  border-radius: 14px;
+  box-shadow: 0 10px 26px rgba(19, 24, 20, 0.08);
+  transition: transform 200ms ease-out;
+}
+
+.reservation-carte:hover {
+  transform: translateY(-3px);
+}
+
+.reservation-carte .carte-ref {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--bs-primary);
+  margin-bottom: 0.15rem;
+}
+
+.reservation-carte .card-title {
+  font-family: var(--heading-font);
+  font-size: 1.1rem;
+  color: var(--navbar-color-color);
+  margin-bottom: 0;
+}
+
+.reservation-carte .carte-details {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--accent-color);
+}
+
+.reservation-carte .carte-details li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+}
+
+/* ===== Badges pastel : fond leger, texte fonce lisible ===== */
+.badge-statut {
+  display: inline-block;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.badge-confirmee {
+  background: #dfe8c9;          /* vert olive clair */
+  color: #3d4a24;
+}
+
+.badge-attente {
+  background: #fbe3bd;          /* orange doux */
+  color: #7a4a00;
+}
+
+.badge-annulee {
+  background: #f3d3ce;          /* rouge doux */
+  color: #7c1d13;
+}
+
+/* ===== Boutons d'action ===== */
+.carte-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding-top: 1rem;
+  margin-top: 1rem;
+  border-top: 1px solid var(--bs-gray-200);
+}
+
+.btn-carte {
+  display: inline-block;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  transition: all 200ms ease-out;
+}
+
+.btn-confirmer {
+  background: var(--bs-primary);
+  color: #ffffff;
+}
+
+.btn-confirmer:hover {
+  background: var(--navbar-color-color);
+}
+
+.btn-annuler {
+  background: transparent;
+  color: #7c1d13;
+  border-color: #c9807a;
+}
+
+.btn-annuler:hover {
+  background: #f3d3ce;
+}
+
+.btn-voir {
+  background: transparent;
+  color: var(--navbar-color-color);
+  border-color: var(--bs-primary);
+}
+
+.btn-voir:hover {
+  background: #dfe8c9;
+}
+
+.trajet-termine-note {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--bs-primary);
+  align-self: center;
+}
+
+/* Note discrete du filtre de test. */
+.filtre-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--bs-primary);
+}
+
+/* Responsive : les cartes passent pleine largeur sur mobile. */
+@media (max-width: 768px) {
+  .reservation-carte {
+    padding: 1.1rem;
+  }
+
+  .carte-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-carte {
+    text-align: center;
+  }
+}

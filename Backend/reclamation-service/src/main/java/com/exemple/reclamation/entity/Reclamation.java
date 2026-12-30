@@ -7,6 +7,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 
 @Entity
@@ -17,16 +20,25 @@ public class Reclamation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "Le titre est obligatoire")
+    @Size(max = 200, message = "Le titre ne peut pas dépasser 200 caractères")
     private String titre;
 
     @Column(columnDefinition = "TEXT")
+    @NotBlank(message = "La description est obligatoire")
+    @Size(max = 5000, message = "La description ne peut pas dépasser 5000 caractères")
     private String description;
 
     private LocalDateTime dateCreation;
+    @Positive(message = "L'identifiant de catégorie doit être positif")
     private Long categorieId;
+    @Positive(message = "L'identifiant de statut doit être positif")
     private Long statutId;
+    @Positive(message = "L'identifiant d'utilisateur doit être positif")
     private Long utilisateurId;
+    @Size(max = 30, message = "Le type de référence ne peut pas dépasser 30 caractères")
     private String referenceType;
+    @Positive(message = "L'identifiant de référence doit être positif")
     private Long referenceId;
 
     public Reclamation() {

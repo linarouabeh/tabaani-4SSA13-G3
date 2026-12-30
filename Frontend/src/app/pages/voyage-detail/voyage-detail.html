@@ -1,0 +1,66 @@
+<section class="padding-large">
+  <div class="container-fluid">
+    @if (erreur()) {
+      <p class="text-center py-5 text-danger">{{ erreur() }}</p>
+      <p class="text-center"><a routerLink="/voyages" class="btn btn-normal">Retour aux voyages</a></p>
+    } @else if (voyage(); as v) {
+      <div class="row g-5">
+        <!-- Image + infos -->
+        <div class="col-lg-6">
+          <img [src]="imageFor(v)" [alt]="v.titre" class="img-fluid">
+        </div>
+        <div class="col-lg-6">
+          <p class="text-uppercase small mb-1">{{ typeLabel(v.type) }} &middot; {{ v.statut }}</p>
+          <h1 class="display-3 text-uppercase text-dark pb-2">{{ v.titre }}</h1>
+          <p class="fs-5">{{ v.destination }}</p>
+          <p>{{ v.dateDepart | date:'dd/MM/yyyy HH:mm' }} &rarr; {{ v.dateRetour | date:'dd/MM/yyyy HH:mm' }}</p>
+          <p class="fs-3 text-primary">{{ v.prix | number:'1.0-2' }} TND</p>
+          <p>{{ v.description }}</p>
+          <p><strong>{{ placesRestantes(v) }}</strong> place(s) restante(s) sur {{ v.nombrePlaces }}</p>
+
+          <!-- Inscription -->
+          @if (v.statut === 'PUBLIE' || v.statut === 'BROUILLON') {
+            <div class="d-flex gap-3 mt-4 flex-wrap">
+              <input #uid type="number" class="form-control p-3" style="max-width: 260px;" placeholder="Ton identifiant utilisateur">
+              <button class="btn btn-medium btn-black text-uppercase" (click)="inscrire(uid.value)">S'inscrire</button>
+            </div>
+          } @else {
+            <p class="text-danger mt-4">Ce voyage n'accepte plus d'inscriptions ({{ v.statut }}).</p>
+          }
+          @if (message(); as m) {
+            <p class="mt-3" [class.text-success]="m.ok" [class.text-danger]="!m.ok">{{ m.texte }}</p>
+          }
+        </div>
+      </div>
+
+      <!-- Itineraire -->
+      <div class="row pt-5">
+        <div class="col-md-12">
+          <h2 class="display-4 text-uppercase text-dark pb-3">Itineraire</h2>
+          @if (v.etapes?.length) {
+            <ol class="list-group list-group-numbered">
+              @for (e of v.etapes; track e.id) {
+                <li class="list-group-item p-4">
+                  <strong class="text-uppercase">{{ e.nom }}</strong>
+                  @if (e.adresse) { <span> &middot; {{ e.adresse }}</span> }
+                  @if (e.dateArrivee) {
+                    <div class="small">{{ e.dateArrivee | date:'dd/MM HH:mm' }}
+                      @if (e.dateDepart) { &rarr; {{ e.dateDepart | date:'dd/MM HH:mm' }} }
+                    </div>
+                  }
+                  @if (e.description) { <p class="mb-0 mt-2">{{ e.description }}</p> }
+                </li>
+              }
+            </ol>
+          } @else {
+            <p>L'itineraire n'a pas encore ete defini.</p>
+          }
+        </div>
+      </div>
+
+      <p class="pt-5"><a routerLink="/voyages" class="btn btn-normal text-uppercase">&larr; Retour aux voyages</a></p>
+    } @else {
+      <p class="text-center py-5">Chargement...</p>
+    }
+  </div>
+</section>

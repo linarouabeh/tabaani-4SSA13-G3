@@ -1,0 +1,44 @@
+services:
+  reclamation-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: reclamation_db
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-reclamation-local}
+    volumes:
+      - reclamation-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - reclamation-net
+
+  reclamation-service:
+    build: .
+    depends_on:
+      reclamation-db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://reclamation-db:5432/reclamation_db
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-reclamation-local}
+      EUREKA_DEFAULT_ZONE: ${EUREKA_DEFAULT_ZONE:-http://host.docker.internal:8761/eureka/,http://host.docker.internal:8762/eureka/}
+      RABBITMQ_HOST: ${RABBITMQ_HOST:-host.docker.internal}
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-tabaani}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
+      VOYAGES_SERVICE_NAME: ${VOYAGES_SERVICE_NAME:-voyages}
+      PAIEMENTS_SERVICE_NAME: ${PAIEMENTS_SERVICE_NAME:-MS6-PAIEMENTS}
+      UTILISATEURS_SERVICE_NAME: ${UTILISATEURS_SERVICE_NAME:-UTILISATEURS}
+    ports:
+      - "8086:8086"
+    networks:
+      - reclamation-net
+
+volumes:
+  reclamation-data:
+
+networks:
+  reclamation-net:
+    driver: bridge

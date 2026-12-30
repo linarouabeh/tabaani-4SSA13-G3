@@ -1,0 +1,70 @@
+.reclamations-page {
+  min-height: 65vh;
+  background: var(--bs-secondary, #f6f5f2);
+}
+
+.reclamations-heading {
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.reclamations-heading .lead {
+  color: #66685d;
+}
+
+.eyebrow {
+  color: var(--bs-primary, #787d62);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+.reclamation-form,
+.reclamation-card,
+.empty-state {
+  border-radius: 0.5rem;
+}
+
+.reclamation-form {
+  position: sticky;
+  top: 1rem;
+}
+
+.reclamation-form .form-control,
+.reclamation-form .form-select {
+  border-color: #deddd7;
+  border-radius: 0.25rem;
+  padding: 0.7rem 0.8rem;
+}
+
+.status-pill {
+  flex: 0 0 auto;
+  border-radius: 2rem;
+  background: #eeeee8;
+  color: #575b45;
+  font-size: 0.75rem;
+  padding: 0.35rem 0.7rem;
+}
+
+.reclamation-description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.reclamation-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  color: #77786f;
+}
+
+.empty-state {
+  border: 1px dashed #c9c8be;
+  background: rgb(255 255 255 / 55%);
+}
+
+@media (max-width: 991.98px) {
+  .reclamation-form {
+    position: static;
+  }
+}

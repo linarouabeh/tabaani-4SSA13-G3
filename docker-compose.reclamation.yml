@@ -1,0 +1,52 @@
+services:
+  reclamation-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: reclamation_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?Run killercoda/start.sh first}"
+    volumes:
+      - reclamation-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d reclamation_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  reclamation-service:
+    build:
+      context: ./Backend/reclamation-service
+      dockerfile: Dockerfile
+    image: tabaani/reclamation-service:local
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://reclamation-db:5432/reclamation_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: "${DB_PASSWORD:?Run killercoda/start.sh first}"
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      EUREKA_DEFAULT_ZONE: http://peer1:8761/eureka/,http://peer2:8762/eureka/
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USERNAME: tabaani
+      RABBITMQ_PASSWORD: "${RABBITMQ_PASSWORD:?Run killercoda/start.sh first}"
+      RABBITMQ_VIRTUAL_HOST: /
+      KEYCLOAK_ISSUER_URI: "${PUBLIC_URL:?Run killercoda/start.sh first}/auth/realms/tabaani"
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8099/auth/realms/tabaani/protocol/openid-connect/certs
+      UTILISATEURS_SERVICE_NAME: "${UTILISATEURS_SERVICE_NAME:-UTILISATEURS}"
+      VOYAGES_SERVICE_NAME: voyages
+      PAIEMENTS_SERVICE_NAME: MS6-PAIEMENTS
+    depends_on:
+      reclamation-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-peer1:
+        condition: service_started
+      eureka-peer2:
+        condition: service_started
+      keycloak:
+        condition: service_started
+
+volumes:
+  reclamation-data:

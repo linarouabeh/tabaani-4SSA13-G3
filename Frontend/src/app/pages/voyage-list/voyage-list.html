@@ -1,0 +1,59 @@
+<section class="product-store padding-large">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="display-header pb-3 col-md-12">
+        <h2 class="display-2 text-dark text-uppercase">Voyages</h2>
+      </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="row g-3 pb-5">
+      <div class="col-md-6">
+        <input type="text" class="form-control p-3" placeholder="Rechercher une destination ou un titre..."
+               [value]="recherche()" (input)="onRecherche($event)">
+      </div>
+      <div class="col-md-4">
+        <select class="form-select p-3" [value]="type()" (change)="onType($event)">
+          <option value="">Tous les types</option>
+          <option value="ROADTRIP">Roadtrips</option>
+          <option value="SORTIE_PEDAGOGIQUE">Sorties pedagogiques</option>
+        </select>
+      </div>
+    </div>
+
+    @if (chargement()) {
+      <p class="text-center py-5">Chargement des voyages...</p>
+    } @else if (erreur()) {
+      <p class="text-center py-5 text-danger">{{ erreur() }}</p>
+    } @else {
+      <div class="row g-5">
+        @for (v of filtres(); track v.id) {
+          <div class="col-lg-3 col-md-4 col-sm-6">
+            <div class="product-card image-zoom-effect link-effect d-flex flex-wrap">
+              <div class="image-holder">
+                <a [routerLink]="['/voyages', v.id]">
+                  <img [src]="imageFor(v)" [alt]="v.titre" class="product-image img-fluid">
+                </a>
+              </div>
+              <div class="cart-concern w-100">
+                <h3 class="card-title text-uppercase pt-3 text-primary">
+                  <a [routerLink]="['/voyages', v.id]" class="text-primary">{{ v.titre }}</a>
+                </h3>
+                <p class="mb-1">{{ v.destination }}</p>
+                <p class="mb-1 small">{{ v.dateDepart | date:'dd/MM/yyyy' }} &rarr; {{ v.dateRetour | date:'dd/MM/yyyy' }}</p>
+                <p class="mb-2 small text-uppercase">{{ typeLabel(v.type) }} &middot; {{ placesRestantes(v) }} place(s)</p>
+                <div class="cart-info">
+                  <a class="pseudo-text-effect" [routerLink]="['/voyages', v.id]" data-after="VOIR LE VOYAGE">
+                    <span>{{ v.prix | number:'1.0-2' }} TND</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        } @empty {
+          <p class="text-center py-5">Aucun voyage ne correspond a ta recherche.</p>
+        }
+      </div>
+    }
+  </div>
+</section>
