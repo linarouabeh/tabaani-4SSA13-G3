@@ -1,0 +1,422 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" compressed="false">
+  <diagram id="lieux-sequence-keycloak" name="Keycloak — Authentification et autorisation">
+    <mxGraphModel dx="1720" dy="1610" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1720" pageHeight="1610" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1720" height="1610" as="geometry" />
+        </mxCell>
+        <mxCell id="3" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#177B77;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="12" height="1610" as="geometry" />
+        </mxCell>
+        <mxCell id="4" value="Diagramme de séquence — Keycloak et accès sécurisé" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=32;fontColor=#162638;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="48" y="16" width="1630" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="5" value="Tabaani  /  Lieux &amp; Découverte  •  JWT Bearer, API Gateway et contrôle des rôles" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=20;fontColor=#466275;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="48" y="62" width="1630" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="6" value="Tests Postman locaux et collection Projet-AWD : 7 requêtes, 10 assertions réussies (30/12/2026)." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=17;fontColor=#466275;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="48" y="96" width="1630" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="7" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=none;endFill=1;strokeWidth=1.2;strokeColor=#B0BFC7;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="145" y="188" as="sourcePoint" />
+            <mxPoint x="145" y="1502" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#EDF3F5;strokeColor=#B1C1CA;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="40" y="132" width="210" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="9" value="Postman&lt;br&gt;ADMIN ou USER" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#243C4C;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="43" y="134" width="204" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="10" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=none;endFill=1;strokeWidth=1.2;strokeColor=#B0BFC7;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="440" y="188" as="sourcePoint" />
+            <mxPoint x="440" y="1502" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="11" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#EDF3F5;strokeColor=#B1C1CA;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="335" y="132" width="210" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="12" value="Local Vault&lt;br&gt;Secrets locaux" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#243C4C;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="338" y="134" width="204" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="13" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=none;endFill=1;strokeWidth=1.2;strokeColor=#B0BFC7;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="775" y="188" as="sourcePoint" />
+            <mxPoint x="775" y="1502" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="14" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#177B77;strokeColor=#177B77;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="670" y="132" width="210" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="15" value="Keycloak&lt;br&gt;Realm tabaani" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#FFFFFF;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="673" y="134" width="204" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="16" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=none;endFill=1;strokeWidth=1.2;strokeColor=#B0BFC7;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1125" y="188" as="sourcePoint" />
+            <mxPoint x="1125" y="1502" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="17" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#177B77;strokeColor=#177B77;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="132" width="210" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="18" value="Sécurité API&lt;br&gt;Gateway + Lieux" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#FFFFFF;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1023" y="134" width="204" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="19" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=none;endFill=1;strokeWidth=1.2;strokeColor=#B0BFC7;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1515" y="188" as="sourcePoint" />
+            <mxPoint x="1515" y="1502" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="20" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#EDF3F5;strokeColor=#B1C1CA;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="1410" y="132" width="210" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="21" value="LieuController&lt;br&gt;+ Service" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#243C4C;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1413" y="134" width="204" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="22" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#D9E9E8;strokeColor=#B1C1CA;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="34" y="207" width="1652" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="23" value="1. Obtenir un access token — exécuter la requête ADMIN ou USER" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#175E5C;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="45" y="208" width="1628" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="24" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#28445D;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="145" y="284" as="sourcePoint" />
+            <mxPoint x="440" y="284" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="25" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="151" y="257" width="283" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="26" value="Résoudre les références Vault" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#28445D;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="151" y="257" width="283" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="27" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#28445D;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="440" y="328" as="sourcePoint" />
+            <mxPoint x="145" y="328" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="28" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="151" y="301" width="283" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="29" value="Secrets utilisés localement" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#28445D;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="151" y="301" width="283" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="30" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#28445D;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="145" y="381" as="sourcePoint" />
+            <mxPoint x="775" y="381" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="31" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="151" y="354" width="618" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="32" value="POST /realms/tabaani/protocol/openid-connect/token" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#28445D;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="151" y="354" width="618" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="33" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#EAF2F5;strokeColor=#ACBBC4;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="176" y="393" width="1020" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="34" value="grant_type=password ; client_id=lieux-decouverte-service&lt;br&gt;client_secret, username et password (aucune valeur secrète affichée)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=15;fontColor=#243C4C;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="183" y="394" width="1006" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="35" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#EAF2F5;strokeColor=#ACBBC4;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="625" y="462" width="370" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="36" value="Valider le client et l’utilisateur" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=15;fontColor=#243C4C;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="632" y="463" width="356" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="37" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#8395A4;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="34" y="508" width="873" height="172" as="geometry" />
+        </mxCell>
+        <mxCell id="38" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#DFE8ED;strokeColor=#8395A4;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="34" y="508" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="39" value="alt" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=15;fontColor=#162638;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="35" y="509" width="58" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="40" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="509" width="799" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="41" value="[Authentification réussie]" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#162638;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="100" y="509" width="799" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="42" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=none;endFill=1;strokeWidth=1.5;strokeColor=#8395A4;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="34" y="601" as="sourcePoint" />
+            <mxPoint x="907" y="601" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="43" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="44" y="604" width="853" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="44" value="[Identifiants client invalides]" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#162638;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="44" y="604" width="853" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="45" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#177B77;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="775" y="566" as="sourcePoint" />
+            <mxPoint x="145" y="566" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="46" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="151" y="539" width="618" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="47" value="200 OK : access_token (JWT)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#177B77;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="151" y="539" width="618" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="48" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#28445D;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="145" y="594" as="sourcePoint" />
+            <mxPoint x="440" y="594" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="49" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="151" y="567" width="283" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="50" value="pm.vault.set(nom, token)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=15;fontColor=#28445D;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="151" y="567" width="283" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="51" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#A35332;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="775" y="658" as="sourcePoint" />
+            <mxPoint x="145" y="658" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="52" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="151" y="631" width="618" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="53" value="401 Unauthorized (unauthorized_client)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#A35332;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="151" y="631" width="618" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="54" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#D9E9E8;strokeColor=#B1C1CA;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="34" y="699" width="1652" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="55" value="2. Requêtes API via Gateway — validation du JWT et autorisations" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#175E5C;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="45" y="700" width="1628" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="56" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#EAF2F5;strokeColor=#ACBBC4;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="193" y="744" width="1325" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="57" value="API locale : http://localhost:8988/lieux/api/lieux  •  JWT Bearer depuis le Vault, sauf pour le test sans authentification." style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=15;fontColor=#243C4C;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="200" y="745" width="1311" height="31" as="geometry" />
+        </mxCell>
+        <mxCell id="58" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#8395A4;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="34" y="798" width="1650" height="687" as="geometry" />
+        </mxCell>
+        <mxCell id="59" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#DFE8ED;strokeColor=#8395A4;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="34" y="798" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="60" value="alt" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=15;fontColor=#162638;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="35" y="799" width="58" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="61" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="799" width="1576" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="62" value="[JWT absent : GET de la liste]" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#162638;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="100" y="799" width="1576" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="63" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=none;endFill=1;strokeWidth=1.5;strokeColor=#8395A4;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="34" y="907" as="sourcePoint" />
+            <mxPoint x="1684" y="907" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="64" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="44" y="910" width="1630" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="65" value="[JWT valide et rôle autorisé : GET de la liste]" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#162638;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="44" y="910" width="1630" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="66" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#28445D;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="145" y="859" as="sourcePoint" />
+            <mxPoint x="1125" y="859" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="67" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="151" y="832" width="968" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="68" value="GET /lieux/api/lieux (No Auth)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#28445D;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="151" y="832" width="968" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="69" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#A35332;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1125" y="898" as="sourcePoint" />
+            <mxPoint x="145" y="898" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="70" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="151" y="871" width="968" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="71" value="401 Unauthorized" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#A35332;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="151" y="871" width="968" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="72" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#28445D;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="145" y="962" as="sourcePoint" />
+            <mxPoint x="1125" y="962" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="73" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="151" y="935" width="968" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="74" value="GET /lieux/api/lieux + Bearer (ADMIN ou USER)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#28445D;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="151" y="935" width="968" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="75" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#28445D;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1125" y="1005" as="sourcePoint" />
+            <mxPoint x="1515" y="1005" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="76" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1131" y="978" width="378" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="77" value="GET /api/lieux" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#28445D;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1131" y="978" width="378" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="78" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#177B77;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1515" y="1049" as="sourcePoint" />
+            <mxPoint x="1125" y="1049" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="79" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1131" y="1022" width="378" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="80" value="200 + liste JSON" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#177B77;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1131" y="1022" width="378" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="81" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#177B77;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1125" y="1091" as="sourcePoint" />
+            <mxPoint x="145" y="1091" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="82" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="151" y="1064" width="968" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="83" value="200 OK" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#177B77;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="151" y="1064" width="968" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="84" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=none;endFill=1;strokeWidth=1.5;strokeColor=#8395A4;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="34" y="1112" as="sourcePoint" />
+            <mxPoint x="1684" y="1112" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="85" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="44" y="1115" width="1630" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="86" value="[JWT valide USER : suppression interdite]" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#162638;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="44" y="1115" width="1630" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="87" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#28445D;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="145" y="1171" as="sourcePoint" />
+            <mxPoint x="1125" y="1171" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="88" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="151" y="1144" width="968" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="89" value="DELETE /lieux/api/lieux/999999 + Bearer USER" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#28445D;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="151" y="1144" width="968" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="90" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#A35332;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1125" y="1216" as="sourcePoint" />
+            <mxPoint x="145" y="1216" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="91" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="151" y="1189" width="968" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="92" value="403 Forbidden" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#A35332;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="151" y="1189" width="968" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="93" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=none;endFill=1;strokeWidth=1.5;strokeColor=#8395A4;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="34" y="1233" as="sourcePoint" />
+            <mxPoint x="1684" y="1233" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="94" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="44" y="1236" width="1630" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="95" value="[JWT valide ADMIN : consultation d’un lieu inexistant]" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#162638;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="44" y="1236" width="1630" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="96" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#28445D;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="145" y="1290" as="sourcePoint" />
+            <mxPoint x="1125" y="1290" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="97" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="151" y="1263" width="968" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="98" value="GET /lieux/api/lieux/999999 + Bearer ADMIN" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#28445D;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="151" y="1263" width="968" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="99" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#28445D;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1125" y="1332" as="sourcePoint" />
+            <mxPoint x="1515" y="1332" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="100" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1131" y="1305" width="378" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="101" value="GET /api/lieux/999999" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=15;fontColor=#28445D;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1131" y="1305" width="378" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="102" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#A35332;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1515" y="1380" as="sourcePoint" />
+            <mxPoint x="1125" y="1380" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="103" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1131" y="1353" width="378" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="104" value="404 Problem Details" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#A35332;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1131" y="1353" width="378" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="105" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#A35332;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1125" y="1429" as="sourcePoint" />
+            <mxPoint x="145" y="1429" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="106" value="" style="rounded=0;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="151" y="1402" width="968" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="107" value="404 Not Found — application/problem+json" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=16;fontColor=#A35332;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="151" y="1402" width="968" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="108" value="" style="edgeStyle=none;rounded=0;html=1;startArrow=none;endArrow=none;endFill=1;strokeWidth=1;strokeColor=#D4DEE4;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="48" y="1522" as="sourcePoint" />
+            <mxPoint x="1676" y="1522" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="109" value="Contrôles de sécurité regroupés : les tests prouvent les réponses via Gateway, sans attribuer 401/403 à un filtre précis." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=15;fontColor=#466275;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="48" y="1530" width="1630" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="110" value="Source : captures Postman et résultats du Collection Runner. Grant password utilisé pour la démonstration locale, pas comme modèle de production." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=DejaVu Sans;fontSize=15;fontColor=#466275;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="48" y="1565" width="1630" height="29" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
