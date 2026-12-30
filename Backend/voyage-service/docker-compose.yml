@@ -37,10 +37,28 @@ services:
       timeout: 5s
       retries: 10
 
+  # ---------- Keycloak (securite) ----------
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.1
+    container_name: keycloak-local
+    command: ["start-dev", "--http-port=8099", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HOSTNAME: http://localhost:8099
+      KC_HOSTNAME_STRICT: "false"
+    ports:
+      - "8099:8099"
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+      - ./keycloak/tabaani-realm.json:/opt/keycloak/data/import/tabaani-realm.json:ro
+    networks:
+      - tabaani-net
+
   # ---------- Microservice Voyages ----------
   voyages-service:
     build: .
-    image: voyages-service:1.0
+    image: linarbh/tabaani-voyages:1.1
     container_name: voyages-service
     environment:
       DB_HOST: voyages-db
@@ -66,6 +84,7 @@ volumes:
   voyages-db-data:
   voyages-logs:
   rabbitmq-data:
+  keycloak-data:
 
 networks:
   tabaani-net:

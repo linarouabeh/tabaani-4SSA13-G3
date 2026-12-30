@@ -1,20 +1,15 @@
 <section class="product-store padding-large">
   <div class="container-fluid">
 
-    <!-- ===== Pas connecte : boite de connexion ===== -->
+    <!-- ===== Pas connecte : connexion Keycloak ===== -->
     @if (!user.estConnecte()) {
       <div class="row justify-content-center">
         <div class="col-lg-5 col-md-8">
-          <div class="tb-login">
+          <div class="tb-login text-center">
             <h2 class="display-4 text-dark text-uppercase">Mon espace</h2>
             <p>Connectez-vous pour voir vos voyages, vos inscriptions et creer un voyage.</p>
-            <div class="d-flex gap-2">
-              <input #uid type="number" min="1" class="form-control" placeholder="Votre identifiant"
-                     (keyup.enter)="connecter(uid.value)">
-              <button class="btn btn-medium btn-black text-uppercase" (click)="connecter(uid.value)">Connexion</button>
-            </div>
-            @if (erreurConnexion()) { <p class="text-danger mt-2 mb-0">{{ erreurConnexion() }}</p> }
-            <p class="small mt-3 mb-0">Connexion temporaire : elle sera remplacee par Keycloak.</p>
+            <button class="btn btn-medium btn-black text-uppercase" (click)="connecter()">Se connecter</button>
+            <p class="small mt-3 mb-0">Connexion securisee par Keycloak.</p>
           </div>
         </div>
       </div>
@@ -25,7 +20,7 @@
       <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 pb-4">
         <h2 class="display-2 text-dark text-uppercase mb-0">Mes voyages</h2>
         <div class="tb-user">
-          <span>Vous etes connecte</span>
+          <span>Bonjour <strong>{{ user.nom() }}</strong></span>
           <button type="button" class="btn btn-sm btn-outline-dark" (click)="deconnecter()">Se deconnecter</button>
         </div>
       </div>

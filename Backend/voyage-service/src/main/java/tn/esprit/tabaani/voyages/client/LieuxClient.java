@@ -12,7 +12,7 @@ import java.util.List;
  * url vide  -> on passe par Eureka (nom "lieux", load balancing).
  * url remplie (LIEUX_URL) -> appel direct, utile pour tester.
  */
-@FeignClient(name = "lieux",
+@FeignClient(name = "lieux-decouverte-service",
              url = "${services.lieux.url:}",
              fallbackFactory = LieuxClientFallbackFactory.class)
 public interface LieuxClient {

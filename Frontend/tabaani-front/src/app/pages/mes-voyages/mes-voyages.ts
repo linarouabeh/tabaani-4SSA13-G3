@@ -20,7 +20,6 @@ export class MesVoyages implements OnInit {
   voyages = signal<Voyage[]>([]);
   chargement = signal(true);
   erreur = signal<string | null>(null);
-  erreurConnexion = signal<string | null>(null);
 
   organises = computed(() => this.voyages().filter(v => v.organisateurId === this.user.id()));
   inscriptions = computed(() => this.voyages().filter(v =>
@@ -33,7 +32,7 @@ export class MesVoyages implements OnInit {
   statutParticipationLabel = statutParticipationLabel;
 
   ngOnInit(): void {
-    this.charger();
+    if (this.user.estConnecte()) this.charger();
   }
 
   charger(): void {
@@ -45,14 +44,8 @@ export class MesVoyages implements OnInit {
     });
   }
 
-  connecter(valeur: string): void {
-    const id = Number(valeur);
-    if (!id || id < 1) {
-      this.erreurConnexion.set('Entre un identifiant valide (nombre >= 1).');
-      return;
-    }
-    this.erreurConnexion.set(null);
-    this.user.connecter(id);
+  connecter(): void {
+    this.user.connecter();
   }
 
   deconnecter(): void {
