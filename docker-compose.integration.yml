@@ -18,7 +18,7 @@ services:
 
   voyages:
     build: ./Backend/voyage-service
-    image: tabaani/voyage-service:1.2.0
+    image: tabaani/ms-voyages:1.2.0
     restart: unless-stopped
     environment:
       DB_HOST: voyages-db

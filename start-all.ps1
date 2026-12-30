@@ -55,10 +55,10 @@ if ($Reset) {
 
 Step "Construction des images (long la premiere fois)"
 $images = [ordered]@{
-    "tabaani/eureka-server:1.0.0"             = "Backend\eureka-server"
-    "tabaani/gateway-service:1.2.1"           = "Backend\gateway-service\gateway-service"
-    "tabaani/lieux-decouverte-service:1.1.3"  = "Backend\lieux-decouverte-service"
-    "tabaani/frontend:1.1.0"                  = "Frontend\tabaani-front"
+    "tabaani/eureka:1.0.0"             = "Backend\eureka-server"
+    "tabaani/api-gateway:1.2.1"           = "Backend\gateway-service\gateway-service"
+    "tabaani/ms-lieux:1.1.3"  = "Backend\lieux-decouverte-service"
+    "tabaani/frontend-angular:1.1.0"                  = "Frontend\tabaani-front"
 }
 foreach ($image in $images.Keys) {
     docker build -t $image $images[$image]

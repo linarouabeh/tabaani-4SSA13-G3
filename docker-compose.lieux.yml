@@ -1,7 +1,7 @@
 name: tabaani-lieux
 
 x-lieux-common: &lieux-common
-  image: tabaani/lieux-decouverte-service:1.1.3
+  image: tabaani/ms-lieux:1.1.3
   restart: unless-stopped
   stop_grace_period: 40s
 
@@ -111,7 +111,7 @@ services:
   # ==========================================
 
   eureka-peer1:
-    image: tabaani/eureka-server:1.0.0
+    image: tabaani/eureka:1.0.0
     container_name: tabaani-eureka-peer1
     hostname: peer1
     restart: unless-stopped
@@ -132,7 +132,7 @@ services:
   # ==========================================
 
   eureka-peer2:
-    image: tabaani/eureka-server:1.0.0
+    image: tabaani/eureka:1.0.0
     container_name: tabaani-eureka-peer2
     hostname: peer2
     restart: unless-stopped
@@ -203,7 +203,7 @@ services:
   # ==========================================
 
   gateway:
-    image: tabaani/gateway-service:1.2.1
+    image: tabaani/api-gateway:1.2.1
     container_name: tabaani-gateway
     restart: unless-stopped
 
@@ -235,7 +235,7 @@ services:
   # ==========================================
 
   frontend:
-    image: tabaani/frontend:1.1.0
+    image: tabaani/frontend-angular:1.1.0
     container_name: tabaani-frontend
     restart: unless-stopped
 

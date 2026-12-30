@@ -51,7 +51,7 @@ services:
 
   payment:
     build: ./Backend/payment-service
-    image: tabaani/payment-service:1.0.0
+    image: tabaani/ms-cautions:1.0.0
     restart: unless-stopped
     environment:
       DB_PASSWORD: "${DB_PASSWORD}"
@@ -73,7 +73,7 @@ services:
 
   notification:
     build: ./Backend/notification-service
-    image: tabaani/notification-service:1.0.0
+    image: tabaani/ms-notifications:1.0.0
     restart: unless-stopped
     environment:
       DB_HOST: postgres-notifications
@@ -94,7 +94,7 @@ services:
 
   orchestrator:
     build: ./Backend/orchestrator-service
-    image: tabaani/orchestrator-service:1.0.0
+    image: tabaani/ms-orchestrateur:1.0.0
     restart: unless-stopped
     environment:
       KEYCLOAK_ISSUER_URI: http://localhost:8099/realms/tabaani
@@ -107,7 +107,7 @@ services:
 
   location:
     build: ./Backend/vehicle-rental-service
-    image: tabaani/vehicle-rental-service:1.0.0
+    image: tabaani/ms-location-vehicules:1.0.0
     restart: unless-stopped
     environment:
       DB_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD obligatoire}"

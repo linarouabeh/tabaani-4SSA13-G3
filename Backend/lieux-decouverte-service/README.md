@@ -1354,10 +1354,10 @@ Le microservice Lieux & Découverte et les composants nécessaires à son déplo
 
 | Composant | Image | Technologie |
 |---|---|---|
-| Lieux & Découverte | tabaani/lieux-decouverte-service:1.0.0 | Spring Boot / Java 17 |
-| Eureka Server | tabaani/eureka-server:1.0.0 | Spring Cloud Netflix |
-| API Gateway | tabaani/gateway-service:1.0.0 | Spring Cloud Gateway |
-| Frontend | tabaani/frontend:1.0.0 | Angular / Nginx |
+| Lieux & Découverte | tabaani/ms-lieux:1.0.0 | Spring Boot / Java 17 |
+| Eureka Server | tabaani/eureka:1.0.0 | Spring Cloud Netflix |
+| API Gateway | tabaani/api-gateway:1.0.0 | Spring Cloud Gateway |
+| Frontend | tabaani/frontend-angular:1.0.0 | Angular / Nginx |
 | PostgreSQL | postgres:17 | Base de données relationnelle |
 | RabbitMQ | rabbitmq:4-management | Broker de messages |
 
@@ -1383,13 +1383,13 @@ Le frontend utilise également une construction multi-stage :
 Depuis la racine du projet :
 
 ```powershell
-docker build -t tabaani/lieux-decouverte-service:1.0.0 Backend/lieux-decouverte-service
+docker build -t tabaani/ms-lieux:1.0.0 Backend/lieux-decouverte-service
 
-docker build -t tabaani/eureka-server:1.0.0 Backend/eureka-server
+docker build -t tabaani/eureka:1.0.0 Backend/eureka-server
 
-docker build -t tabaani/gateway-service:1.0.0 Backend/gateway-service/gateway-service
+docker build -t tabaani/api-gateway:1.0.0 Backend/gateway-service/gateway-service
 
-docker build -t tabaani/frontend:1.0.0 Frontend/tabaani-front
+docker build -t tabaani/frontend-angular:1.0.0 Frontend/tabaani-front
 ```
 
 Les tests applicatifs doivent être exécutés séparément, car la construction Maven des images utilise -DskipTests.
@@ -1426,13 +1426,13 @@ docker pull ibtissemsghaier/tabaani-lieux-decouverte-service:frontend-1.0.0
 ### Attribution des tags locaux
 
 ```powershell
-docker tag ibtissemsghaier/tabaani-lieux-decouverte-service:1.0.0 tabaani/lieux-decouverte-service:1.0.0
+docker tag ibtissemsghaier/tabaani-lieux-decouverte-service:1.0.0 tabaani/ms-lieux:1.0.0
 
-docker tag ibtissemsghaier/tabaani-lieux-decouverte-service:eureka-1.0.0 tabaani/eureka-server:1.0.0
+docker tag ibtissemsghaier/tabaani-lieux-decouverte-service:eureka-1.0.0 tabaani/eureka:1.0.0
 
-docker tag ibtissemsghaier/tabaani-lieux-decouverte-service:gateway-1.0.0 tabaani/gateway-service:1.0.0
+docker tag ibtissemsghaier/tabaani-lieux-decouverte-service:gateway-1.0.0 tabaani/api-gateway:1.0.0
 
-docker tag ibtissemsghaier/tabaani-lieux-decouverte-service:frontend-1.0.0 tabaani/frontend:1.0.0
+docker tag ibtissemsghaier/tabaani-lieux-decouverte-service:frontend-1.0.0 tabaani/frontend-angular:1.0.0
 ```
 
 Les opérations de publication et de téléchargement ont été réalisées avec succès.
