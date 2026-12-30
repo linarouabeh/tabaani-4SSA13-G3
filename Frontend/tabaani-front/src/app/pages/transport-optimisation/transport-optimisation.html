@@ -1,0 +1,131 @@
+<section class="padding-large transport-section">
+  <div class="container-fluid">
+    @if (erreur(); as e) {
+      <p class="text-center py-5 text-danger">{{ e }}</p>
+      <p class="text-center"><a routerLink="/lieux" class="btn btn-normal">Retour aux lieux</a></p>
+    } @else if (lieu(); as l) {
+      <div class="display-header pb-3">
+        <p class="text-uppercase small mb-1">Optimisation du transport</p>
+        <h2 class="display-2 text-dark text-uppercase">Aller a {{ l.nom }}</h2>
+        <p>Compare le covoiturage et la location de voiture selon ton groupe, ton budget et tes horaires.</p>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="villeDepart" class="form-label text-uppercase small">Ville de depart</label>
+          <input #villeDepart id="villeDepart" type="text" class="form-control p-3" placeholder="Ex. Tunis">
+        </div>
+        <div class="col-md-6">
+          <label for="villeDestination" class="form-label text-uppercase small">Ville de destination</label>
+          <input #villeDestination id="villeDestination" type="text" class="form-control p-3" placeholder="La ville du lieu">
+        </div>
+        <div class="col-md-4">
+          <label for="departMin" class="form-label text-uppercase small">Depart au plus tot</label>
+          <input #departMin id="departMin" type="datetime-local" class="form-control p-3">
+        </div>
+        <div class="col-md-4">
+          <label for="arriveeMax" class="form-label text-uppercase small">Arrivee au plus tard</label>
+          <input #arriveeMax id="arriveeMax" type="datetime-local" class="form-control p-3">
+        </div>
+        <div class="col-md-4">
+          <label for="retourLocation" class="form-label text-uppercase small">Retour de la voiture louee</label>
+          <input #retourLocation id="retourLocation" type="datetime-local" class="form-control p-3">
+        </div>
+        <div class="col-md-3">
+          <label for="personnes" class="form-label text-uppercase small">Personnes</label>
+          <input #personnes id="personnes" type="number" min="1" class="form-control p-3" placeholder="Ex. 4">
+        </div>
+        <div class="col-md-3">
+          <label for="conducteurs" class="form-label text-uppercase small">Conducteurs disponibles</label>
+          <input #conducteurs id="conducteurs" type="number" min="0" class="form-control p-3" placeholder="Ex. 1">
+        </div>
+        <div class="col-md-3">
+          <label for="duree" class="form-label text-uppercase small">Duree en voiture (minutes)</label>
+          <input #duree id="duree" type="number" min="1" class="form-control p-3" placeholder="Ex. 150">
+        </div>
+        <div class="col-md-3">
+          <label for="budget" class="form-label text-uppercase small">Budget du groupe (TND)</label>
+          <input #budget id="budget" type="number" min="0" step="0.5" class="form-control p-3" placeholder="Ex. 200">
+        </div>
+        <div class="col-md-6">
+          <label for="preference" class="form-label text-uppercase small">Preference</label>
+          <select #preference id="preference" class="form-select p-3">
+            <option value="ECONOMIQUE">Le moins cher</option>
+            <option value="PLUS_RAPIDE">Le plus rapide</option>
+            <option value="GROUPE_ENSEMBLE">Garder le groupe ensemble</option>
+            <option value="MOINS_DE_VEHICULES">Le moins de vehicules</option>
+          </select>
+        </div>
+        <div class="col-md-6 d-flex align-items-end">
+          <label class="form-check-label pb-3">
+            <input #separation type="checkbox" class="form-check-input me-1" checked>
+            Le groupe peut se repartir dans plusieurs vehicules
+          </label>
+        </div>
+        <div class="col-md-12 pt-3">
+          <button class="btn btn-medium btn-arrow btn-black text-uppercase position-relative" [disabled]="envoi()"
+                  (click)="optimiser(l, {
+                    villeDepart: villeDepart.value, villeDestination: villeDestination.value,
+                    personnes: personnes.value, conducteurs: conducteurs.value,
+                    departMin: departMin.value, arriveeMax: arriveeMax.value, retourLocation: retourLocation.value,
+                    duree: duree.value, budget: budget.value,
+                    preference: preference.value, separation: separation.checked
+                  })">
+            <span class="text-uppercase">{{ envoi() ? 'Recherche...' : 'Comparer les solutions' }}</span>
+            <svg class="arrow-right position-absolute" width="18" height="20"><use xlink:href="#arrow-right"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      @if (message(); as m) { <p class="mt-3 text-danger">{{ m }}</p> }
+
+      <!-- Resultat -->
+      @if (resultat(); as r) {
+        <div class="pt-5">
+          <h2 class="display-6 text-uppercase text-dark pb-2">{{ r.solutionTrouvee ? 'Solutions trouvees' : 'Aucune solution' }}</h2>
+          <p>{{ r.message }}</p>
+          @if (r.solutionTrouvee) { <p class="small">{{ r.referenceComparaison }}</p> }
+
+          <div class="row g-4">
+            @for (s of solutions(); track $index) {
+              <div class="col-lg-6">
+                <article class="solution-carte" [class.recommandee]="$first">
+                  <p class="text-uppercase small mb-1">{{ $first ? 'Recommandee' : 'Alternative ' + $index }}</p>
+                  <h3 class="card-title text-uppercase">{{ typeSolutionLabel(s.typeSolution) }}</h3>
+                  <p class="solution-prix mb-1">{{ s.coutTotal | number:'1.0-2' }} TND
+                    <span class="small">/ {{ s.coutParPersonne | number:'1.0-2' }} TND par personne</span></p>
+                  <p class="small">{{ s.nombreVehicules }} vehicule(s) &middot; arrivee le {{ s.heureArrivee | date:'dd/MM/yyyy HH:mm' }}
+                    @if (s.cautionTotale > 0) { &middot; caution {{ s.cautionTotale | number:'1.0-2' }} TND }
+                  </p>
+                  <ul class="solution-options list-unstyled mb-0">
+                    @for (o of s.options; track o.typeTransport + o.offreId) {
+                      <li>
+                        <strong>{{ o.description }}</strong><br>
+                        {{ o.personnesAffectees }} personne(s) sur {{ o.capacite }} place(s) &middot; {{ o.cout | number:'1.0-2' }} TND
+                        &middot; depart {{ o.heureDepart | date:'dd/MM HH:mm' }}
+                        @if (o.typeTransport === 'COVOITURAGE') {
+                          <br><a class="text-primary" [routerLink]="['/covoiturage/trajets', o.offreId]">Voir le trajet</a>
+                        }
+                      </li>
+                    }
+                  </ul>
+                </article>
+              </div>
+            }
+          </div>
+
+          @if (r.avertissements.length) {
+            <h3 class="card-title text-uppercase text-dark pt-4">A savoir</h3>
+            <ul class="mb-0">
+              @for (a of r.avertissements; track $index) { <li>{{ a }}</li> }
+            </ul>
+          }
+        </div>
+      }
+
+      <p class="pt-5"><a [routerLink]="['/lieux', l.id]" class="btn btn-normal text-uppercase">&larr; Retour au lieu</a></p>
+    } @else {
+      <p class="text-center py-5">Chargement...</p>
+    }
+  </div>
+</section>

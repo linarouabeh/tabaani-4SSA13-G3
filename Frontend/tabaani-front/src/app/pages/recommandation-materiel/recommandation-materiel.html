@@ -1,0 +1,448 @@
+<section class="materiel-section">
+
+  <!-- En-tête -->
+
+  <div class="materiel-header">
+
+    <p class="section-label">
+      PRÉPARATION DU VOYAGE
+    </p>
+
+    <h2 class="display-6 text-uppercase text-dark">
+      Matériel recommandé
+    </h2>
+
+    <p class="section-description">
+      Trouve le matériel disponible pour ta visite
+      selon tes dates, tes besoins et ton budget.
+    </p>
+
+  </div>
+
+  <!-- Formulaire de recherche -->
+
+  <form
+    (ngSubmit)="rechercherMateriel()"
+    (input)="resultat.set(null); erreur.set(null)">
+
+    <fieldset [disabled]="chargement()">
+
+      <div class="row g-4">
+
+        <!-- Mot clé -->
+
+        <div class="col-md-6">
+
+          <label for="motCle" class="form-label">
+            Matériel recherché
+          </label>
+
+          <input
+            id="motCle"
+            type="text"
+            class="form-control"
+            name="motCle"
+            [(ngModel)]="motCle"
+            placeholder="Ex. Tente, vélo, sac à dos"
+            required>
+
+        </div>
+
+        <!-- Quantité -->
+
+        <div class="col-md-3">
+
+          <label for="quantite" class="form-label">
+            Quantité
+          </label>
+
+          <input
+            id="quantite"
+            type="number"
+            class="form-control"
+            name="quantite"
+            [(ngModel)]="quantite"
+            placeholder="Ex. 3"
+            min="1"
+            step="1"
+            required>
+
+        </div>
+
+        <!-- Budget -->
+
+        <div class="col-md-3">
+
+          <label for="budgetMateriel" class="form-label">
+            Budget de location (TND)
+          </label>
+
+          <input
+            id="budgetMateriel"
+            type="number"
+            class="form-control"
+            name="budget"
+            [(ngModel)]="budget"
+            placeholder="Ex. 200"
+            min="0"
+            step="0.001"
+            required>
+
+        </div>
+
+        <!-- Date de début -->
+
+        <div class="col-md-6">
+
+          <label for="debutMateriel" class="form-label">
+            Date de début
+          </label>
+
+          <input
+            id="debutMateriel"
+            type="date"
+            class="form-control"
+            name="debut"
+            [(ngModel)]="debut"
+            required>
+
+        </div>
+
+        <!-- Date de fin -->
+
+        <div class="col-md-6">
+
+          <label for="finMateriel" class="form-label">
+            Date de fin
+          </label>
+
+          <input
+            id="finMateriel"
+            type="date"
+            class="form-control"
+            name="fin"
+            [(ngModel)]="fin"
+            [min]="debut"
+            required>
+
+        </div>
+
+      </div>
+
+      <p class="information-budget">
+        Les deux dates sont incluses dans la durée de location.
+        La caution est calculée séparément du budget.
+      </p>
+
+      <!-- Boutons -->
+
+      <div class="actions">
+
+        <button
+          type="submit"
+          class="btn-rechercher"
+          [disabled]="chargement()">
+
+          @if (chargement()) {
+
+            Recherche en cours...
+
+          } @else {
+
+            Trouver du matériel →
+
+          }
+
+        </button>
+
+        <button
+          type="button"
+          class="btn-reset"
+          (click)="reinitialiser()">
+
+          Réinitialiser
+
+        </button>
+
+      </div>
+
+    </fieldset>
+
+  </form>
+
+  <!-- Gestion des erreurs -->
+
+  @if (erreur(); as e) {
+
+    <div class="message-erreur" role="alert">
+
+      <strong>Recherche impossible</strong>
+
+      <p>{{ e }}</p>
+
+    </div>
+
+  }
+
+  <!-- Résultats -->
+
+  @if (resultat(); as r) {
+
+    <div class="resultats" aria-live="polite">
+
+      <!-- Disponibilité -->
+
+      @if (r.quantiteProposee === 0) {
+
+        <div class="message-indisponible">
+
+          <h3>Aucun matériel proposé</h3>
+
+          <p>
+            Aucune offre disponible ne correspond
+            à tes critères et à ton budget.
+          </p>
+
+        </div>
+
+      } @else {
+
+        @if (r.quantiteManquante === 0) {
+
+          <div class="message-succes">
+
+            <h3>✓ Matériel disponible</h3>
+
+            <p>
+              Toute la quantité demandée est disponible
+              dans ton budget.
+            </p>
+
+          </div>
+
+        } @else {
+
+          <div class="message-partiel">
+
+            <h3>Disponibilité partielle</h3>
+
+            <p>
+              {{ r.quantiteProposee }} article(s) proposé(s)
+              sur {{ r.quantiteDemandee }} demandé(s).
+            </p>
+
+            <p>
+              Quantité manquante :
+              {{ r.quantiteManquante }}
+            </p>
+
+          </div>
+
+        }
+
+      }
+
+      <!-- Résumé -->
+
+      <div class="row g-3 mt-3">
+
+        <div class="col-md-3">
+
+          <div class="stat-card">
+
+            <span>Durée de location</span>
+
+            <strong>
+              {{ r.nombreJours }} jour(s)
+            </strong>
+
+          </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+          <div class="stat-card">
+
+            <span>Articles proposés</span>
+
+            <strong>
+              {{ r.quantiteProposee }} / {{ r.quantiteDemandee }}
+            </strong>
+
+          </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+          <div class="stat-card">
+
+            <span>Coût de location</span>
+
+            <strong>
+              {{ r.coutLocation | number:'1.2-3' }} DT
+            </strong>
+
+          </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+          <div class="stat-card">
+
+            <span>Caution totale</span>
+
+            <strong>
+              {{ r.cautionTotale | number:'1.2-3' }} DT
+            </strong>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Liste du matériel -->
+
+      @if (r.articles.length > 0) {
+
+        <h3 class="titre-articles">
+          Notre sélection pour toi
+        </h3>
+
+        <div class="row g-4">
+
+          @for (article of r.articles; track article.id) {
+
+            <div class="col-lg-4 col-md-6">
+
+              <article class="article-card">
+
+                <p class="article-label">
+                  MARKETPLACE
+                </p>
+
+                <h4>
+                  {{ article.name }}
+                </h4>
+
+                <div class="article-prix">
+
+                  {{ article.pricePerDay | number:'1.2-3' }} DT
+
+                  <span>/ jour</span>
+
+                </div>
+
+                <div class="article-details">
+
+                  <p>
+
+                    Durée
+
+                    <strong>
+                      {{ r.nombreJours }} jour(s)
+                    </strong>
+
+                  </p>
+
+                  <p>
+
+                    Caution
+
+                    <strong>
+                      {{ (article.depositAmount ?? 0)
+                      | number:'1.2-3' }} DT
+                    </strong>
+
+                  </p>
+
+                </div>
+
+                <div class="article-total">
+
+                  <span>Coût du séjour</span>
+
+                  <strong>
+                    {{ (article.pricePerDay * r.nombreJours)
+                    | number:'1.2-3' }} DT
+                  </strong>
+
+                </div>
+
+              </article>
+
+            </div>
+
+          }
+
+        </div>
+
+        <!-- Bilan financier -->
+
+        <div class="bilan">
+
+          <h3>Bilan de ta location</h3>
+
+          <div class="bilan-ligne">
+
+            <span>Budget initial</span>
+
+            <strong>
+              {{ budgetRecherche() | number:'1.2-3' }} DT
+            </strong>
+
+          </div>
+
+          <div class="bilan-ligne">
+
+            <span>Coût total de location</span>
+
+            <strong>
+              {{ r.coutLocation | number:'1.2-3' }} DT
+            </strong>
+
+          </div>
+
+          <div class="bilan-ligne">
+
+            <span>Budget restant hors caution</span>
+
+            <strong>
+              {{ budgetRestant() | number:'1.2-3' }} DT
+            </strong>
+
+          </div>
+
+          <div class="bilan-ligne">
+
+            <span>Caution totale</span>
+
+            <strong>
+              {{ r.cautionTotale | number:'1.2-3' }} DT
+            </strong>
+
+          </div>
+
+          <div class="bilan-total">
+
+            <span>Montant à prévoir avec caution</span>
+
+            <strong>
+              {{ (r.coutLocation + r.cautionTotale)
+              | number:'1.2-3' }} DT
+            </strong>
+
+          </div>
+
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+</section>

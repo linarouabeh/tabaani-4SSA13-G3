@@ -1,0 +1,200 @@
+name: tabaani-killercoda
+
+x-lieux-env: &lieux-env
+  DB_PASSWORD: "${DB_PASSWORD:?Run killercoda/start.sh}"
+  RABBITMQ_PASSWORD: "${RABBITMQ_PASSWORD:?Run killercoda/start.sh}"
+  A1_RABBITMQ_PASSWORD: "${RABBITMQ_PASSWORD:?Run killercoda/start.sh}"
+  SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/tabaani_lieux
+  SPRING_JPA_HIBERNATE_DDL_AUTO: update
+  SPRING_RABBITMQ_HOST: rabbitmq
+  SPRING_RABBITMQ_PORT: "5672"
+  SPRING_RABBITMQ_USERNAME: tabaani
+  SPRING_RABBITMQ_DYNAMIC: "false"
+  SPRING_RABBITMQ_LISTENER_SIMPLE_AUTO_STARTUP: "true"
+  SPRING_RABBITMQ_LISTENER_DIRECT_AUTO_STARTUP: "true"
+  A1_RABBITMQ_ENABLED: "true"
+  A1_RABBITMQ_HOST: rabbitmq
+  A1_RABBITMQ_PORT: "5672"
+  A1_RABBITMQ_USERNAME: tabaani
+  A1_RABBITMQ_VHOST: /
+  A1_RABBITMQ_AUTO_STARTUP: "true"
+  OUTBOX_PUBLISHER_ENABLED: "true"
+  KEYCLOAK_ISSUER_URI: "${PUBLIC_URL:?Run killercoda/start.sh}/auth/realms/tabaani"
+  KEYCLOAK_JWK_SET_URI: http://keycloak:8099/auth/realms/tabaani/protocol/openid-connect/certs
+  JAVA_TOOL_OPTIONS: "-Xms64m -Xmx384m"
+
+x-lieux: &lieux
+  image: ibtissemsghaier/tabaani-lieux-decouverte-service:1.1.0
+  restart: unless-stopped
+  stop_grace_period: 40s
+  depends_on:
+    postgres:
+      condition: service_healthy
+    rabbitmq:
+      condition: service_healthy
+    eureka-peer1:
+      condition: service_started
+    eureka-peer2:
+      condition: service_started
+    keycloak:
+      condition: service_started
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?Run killercoda/start.sh}"
+      POSTGRES_DB: tabaani_lieux
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tabaani_lieux"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    hostname: rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: tabaani
+      RABBITMQ_DEFAULT_PASS: "${RABBITMQ_PASSWORD:?Run killercoda/start.sh}"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+      - ./killercoda/rabbitmq-definitions.json:/tmp/tabaani-definitions.json:ro
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.1
+    restart: unless-stopped
+    stop_grace_period: 60s
+    command: ["start-dev", "--http-port=8099", "--import-realm"]
+    environment:
+      KC_HOSTNAME: "${PUBLIC_URL:?Run killercoda/start.sh}/auth"
+      KC_HTTP_RELATIVE_PATH: /auth
+      KC_PROXY_HEADERS: xforwarded
+      KC_BOOTSTRAP_ADMIN_USERNAME: demo-realm-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: "${KC_BOOTSTRAP_ADMIN_PASSWORD:?Run killercoda/start.sh}"
+      KC_DEMO_ADMIN_PASSWORD: "${KC_DEMO_ADMIN_PASSWORD:?Run killercoda/start.sh}"
+      KC_DEMO_USER_PASSWORD: "${KC_DEMO_USER_PASSWORD:?Run killercoda/start.sh}"
+      KC_DEMO_CLIENT_SECRET: "${KC_DEMO_CLIENT_SECRET:?Run killercoda/start.sh}"
+      KC_DEMO_GATEWAY_SECRET: "${KC_DEMO_GATEWAY_SECRET:?Run killercoda/start.sh}"
+      PUBLIC_URL: "${PUBLIC_URL:?Run killercoda/start.sh}"
+      JAVA_OPTS_KC_HEAP: "-Xms128m -Xmx512m"
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+      - ./killercoda/realm:/opt/keycloak/data/import:ro
+    ports:
+      - "127.0.0.1:8099:8099"
+
+  eureka-peer1:
+    image: ibtissemsghaier/tabaani-lieux-decouverte-service:eureka-1.0.0
+    hostname: peer1
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: peer1
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m"
+    networks:
+      default:
+        aliases: [peer1]
+    ports:
+      - "127.0.0.1:8861:8761"
+
+  eureka-peer2:
+    image: ibtissemsghaier/tabaani-lieux-decouverte-service:eureka-1.0.0
+    hostname: peer2
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: peer2
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m"
+    networks:
+      default:
+        aliases: [peer2]
+    ports:
+      - "127.0.0.1:8862:8762"
+
+  lieux-1:
+    <<: *lieux
+    hostname: lieux1
+    environment:
+      <<: *lieux-env
+    ports:
+      - "127.0.0.1:8181:8080"
+    command:
+      - "--eureka.client.enabled=true"
+      - "--eureka.client.service-url.defaultZone=http://peer1:8761/eureka/,http://peer2:8762/eureka/"
+      - "--eureka.instance.prefer-ip-address=false"
+      - "--eureka.instance.hostname=lieux1"
+      - "--eureka.instance.instance-id=lieux-decouverte-service:lieux1"
+    networks:
+      default:
+        aliases: [lieux1]
+
+  lieux-2:
+    <<: *lieux
+    hostname: lieux2
+    environment:
+      <<: *lieux-env
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+    ports:
+      - "127.0.0.1:8182:8080"
+    command:
+      - "--eureka.client.enabled=true"
+      - "--eureka.client.service-url.defaultZone=http://peer1:8761/eureka/,http://peer2:8762/eureka/"
+      - "--eureka.instance.prefer-ip-address=false"
+      - "--eureka.instance.hostname=lieux2"
+      - "--eureka.instance.instance-id=lieux-decouverte-service:lieux2"
+    networks:
+      default:
+        aliases: [lieux2]
+
+  gateway:
+    image: ibtissemsghaier/tabaani-lieux-decouverte-service:gateway-1.1.0
+    restart: unless-stopped
+    environment:
+      KEYCLOAK_ISSUER_URI: "${PUBLIC_URL:?Run killercoda/start.sh}/auth/realms/tabaani"
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8099/auth/realms/tabaani/protocol/openid-connect/certs
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m"
+    command:
+      - "--eureka.client.service-url.defaultZone=http://peer1:8761/eureka/,http://peer2:8762/eureka/"
+    depends_on:
+      eureka-peer1:
+        condition: service_started
+      eureka-peer2:
+        condition: service_started
+      keycloak:
+        condition: service_started
+    ports:
+      - "127.0.0.1:8988:8888"
+    networks:
+      default:
+        aliases: [tabaani-gateway]
+
+  frontend:
+    image: ibtissemsghaier/tabaani-lieux-decouverte-service:frontend-1.1.0
+    restart: unless-stopped
+    depends_on:
+      gateway:
+        condition: service_started
+      keycloak:
+        condition: service_started
+    environment:
+      PUBLIC_URL: "${PUBLIC_URL:?Run killercoda/start.sh}"
+    volumes:
+      - ./killercoda/frontend-start.sh:/opt/tabaani/frontend-start.sh:ro
+      - ./killercoda/nginx.conf:/opt/tabaani/nginx.conf:ro
+    entrypoint: ["/bin/sh", "/opt/tabaani/frontend-start.sh"]
+    ports:
+      - "4280:80"
+
+volumes:
+  postgres-data:
+  rabbitmq-data:
+  keycloak-data:

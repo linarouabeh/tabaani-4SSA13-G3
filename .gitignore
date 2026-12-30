@@ -22,3 +22,46 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+# ==========================================
+# IDE
+# ==========================================
+.idea/
+.vscode/
+*.iml
+
+# ==========================================
+# Backend - Maven
+# ==========================================
+target/
+
+# ==========================================
+# Frontend - Angular / Node.js
+# ==========================================
+node_modules/
+dist/
+.angular/
+
+# ==========================================
+# Configuration sensible
+# ==========================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+
+# ==========================================
+# Sauvegardes et fichiers temporaires
+# ==========================================
+*.dump
+*.bak
+*.tmp
+*.patch
+
+# ==========================================
+# Systeme
+# ==========================================
+.DS_Store
+Thumbs.db

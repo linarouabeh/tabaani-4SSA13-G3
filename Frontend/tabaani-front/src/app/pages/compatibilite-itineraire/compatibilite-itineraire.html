@@ -1,0 +1,325 @@
+<section class="compatibilite-section">
+
+  <div class="compatibilite-header">
+
+    <p class="section-label">
+      PLANIFICATION DU VOYAGE
+    </p>
+
+    <h2 class="display-6 text-uppercase text-dark">
+      Compatibilité de l'itinéraire
+    </h2>
+
+    <p class="section-description">
+      Vérifie si tu disposes de suffisamment de temps
+      pour visiter ce lieu entre deux étapes de ton voyage.
+    </p>
+
+  </div>
+
+  <form (ngSubmit)="verifierCompatibilite()"
+        (input)="resultat.set(null); erreur.set(null)">
+
+    <fieldset [disabled]="chargement()">
+
+      <div class="row g-4">
+
+        <!-- Voyage -->
+
+        <div class="col-md-4">
+
+          <label for="voyageId" class="form-label">
+            Identifiant du voyage
+          </label>
+
+          <input
+            id="voyageId"
+            type="number"
+            class="form-control"
+            name="voyageId"
+            [(ngModel)]="voyageId"
+            placeholder="Ex. 1"
+            min="1"
+            step="1"
+            required>
+
+        </div>
+
+        <!-- Etape precedente -->
+
+        <div class="col-md-4">
+
+          <label for="etapePrecedenteId" class="form-label">
+            ID de l'étape précédente
+          </label>
+
+          <input
+            id="etapePrecedenteId"
+            type="number"
+            class="form-control"
+            name="etapePrecedenteId"
+            [(ngModel)]="etapePrecedenteId"
+            placeholder="Ex. 1"
+            min="1"
+            step="1"
+            required>
+
+        </div>
+
+        <!-- Etape suivante -->
+
+        <div class="col-md-4">
+
+          <label for="etapeSuivanteId" class="form-label">
+            ID de l'étape suivante
+          </label>
+
+          <input
+            id="etapeSuivanteId"
+            type="number"
+            class="form-control"
+            name="etapeSuivanteId"
+            [(ngModel)]="etapeSuivanteId"
+            placeholder="Ex. 2"
+            min="1"
+            step="1"
+            required>
+
+        </div>
+
+        <!-- Duree visite -->
+
+        <div class="col-md-4">
+
+          <label for="dureeVisite" class="form-label">
+            Durée de visite (min)
+          </label>
+
+          <input
+            id="dureeVisite"
+            type="number"
+            class="form-control"
+            name="dureeVisiteMinutes"
+            [(ngModel)]="dureeVisiteMinutes"
+            placeholder="Ex. 90"
+            min="1"
+            step="1"
+            required>
+
+        </div>
+
+        <!-- Trajet aller -->
+
+        <div class="col-md-4">
+
+          <label for="trajetAller" class="form-label">
+            Trajet vers ce lieu (min)
+          </label>
+
+          <input
+            id="trajetAller"
+            type="number"
+            class="form-control"
+            name="trajetVersLieuMinutes"
+            [(ngModel)]="trajetVersLieuMinutes"
+            placeholder="Ex. 30"
+            min="0"
+            step="1"
+            required>
+
+        </div>
+
+        <!-- Trajet suivant -->
+
+        <div class="col-md-4">
+
+          <label for="trajetSuivant" class="form-label">
+            Trajet vers l'étape suivante (min)
+          </label>
+
+          <input
+            id="trajetSuivant"
+            type="number"
+            class="form-control"
+            name="trajetVersEtapeSuivanteMinutes"
+            [(ngModel)]="trajetVersEtapeSuivanteMinutes"
+            placeholder="Ex. 20"
+            min="0"
+            step="1"
+            required>
+
+        </div>
+
+      </div>
+
+      <!-- Boutons -->
+
+      <div class="actions">
+
+        <button
+          type="submit"
+          class="btn-verifier"
+          [disabled]="chargement()">
+
+          @if (chargement()) {
+            Vérification en cours...
+          } @else {
+            Vérifier la compatibilité →
+          }
+
+        </button>
+
+        <button
+          type="button"
+          class="btn-reset"
+          (click)="reinitialiser()">
+
+          Réinitialiser
+
+        </button>
+
+      </div>
+
+    </fieldset>
+
+  </form>
+
+  <!-- Gestion des erreurs -->
+
+  @if (erreur(); as e) {
+
+    <div class="message-erreur" role="alert">
+
+      <strong>Vérification impossible</strong>
+
+      <p>{{ e }}</p>
+
+    </div>
+
+  }
+
+  <!-- Affichage du resultat -->
+
+  @if (resultat(); as r) {
+
+    <div
+      class="resultat-card"
+      [class.compatible]="r.compatible"
+      [class.incompatible]="!r.compatible"
+      aria-live="polite">
+
+      @if (r.compatible) {
+
+        <h3>✓ Visite compatible</h3>
+
+        <p>
+          Tu disposes de suffisamment de temps
+          pour intégrer cette visite à ton itinéraire.
+        </p>
+
+      } @else {
+
+        <h3>Visite incompatible</h3>
+
+        <p>
+          Le temps disponible entre ces deux étapes
+          est insuffisant pour effectuer cette visite.
+        </p>
+
+      }
+
+      <div class="row g-3 mt-2">
+
+        <div class="col-md-4">
+
+          <div class="stat-card">
+
+            <span>Temps disponible</span>
+
+            <strong>{{ r.minutesDisponibles }} min</strong>
+
+          </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+          <div class="stat-card">
+
+            <span>Temps nécessaire</span>
+
+            <strong>{{ r.minutesNecessaires }} min</strong>
+
+          </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+          <div class="stat-card">
+
+            @if (r.compatible) {
+
+              <span>Marge restante</span>
+
+              <strong>
+                {{ r.minutesDisponibles - r.minutesNecessaires }} min
+              </strong>
+
+            } @else {
+
+              <span>Temps manquant</span>
+
+              <strong>
+                {{ r.minutesManquantes }} min
+              </strong>
+
+            }
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Horaires proposes -->
+
+      @if (r.compatible && r.debutVisitePropose && r.finVisitePropose) {
+
+        <div class="horaires">
+
+          <h4>Créneau de visite proposé</h4>
+
+          <div class="row g-3">
+
+            <div class="col-md-6">
+
+              <span>Début de la visite</span>
+
+              <strong>
+                {{ r.debutVisitePropose | date:'dd/MM/yyyy à HH:mm' }}
+              </strong>
+
+            </div>
+
+            <div class="col-md-6">
+
+              <span>Fin de la visite</span>
+
+              <strong>
+                {{ r.finVisitePropose | date:'dd/MM/yyyy à HH:mm' }}
+              </strong>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+</section>
