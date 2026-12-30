@@ -23,4 +23,4 @@ jobs:
 
       - name: Compile reclamation service
         working-directory: Backend/reclamation-service
-        run: ./mvnw -B -DskipTests package
+        run: bash ./mvnw -B -DskipTests package
