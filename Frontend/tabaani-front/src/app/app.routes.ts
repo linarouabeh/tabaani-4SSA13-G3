@@ -51,6 +51,12 @@ export const routes: Routes = [
   { path: 'covoiturage/trajets/:id', component: TrajetDetail, canActivate: [authGuard] },
   { path: 'covoiturage/proposer', component: TrajetForm, canActivate: [authGuard] },
   { path: 'covoiturage/reservations', component: MesReservations, canActivate: [authGuard] },
+  {
+    path: 'reclamations',
+    loadComponent: () => import('./pages/reclamations/reclamations')
+      .then(({ ReclamationPage }) => ReclamationPage),
+    canActivate: [authGuard],
+  },
 
   // Lieux & Decouverte
   { path: 'lieux', component: LieuList, canActivate: [roleGuard], data: lieuxRoles },

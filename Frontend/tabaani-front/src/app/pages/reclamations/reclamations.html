@@ -1,0 +1,140 @@
+<section class="reclamations-page padding-large">
+  <div class="container">
+    <header class="reclamations-heading text-center mb-5">
+      <p class="eyebrow text-uppercase mb-2">Tabaani · Assistance</p>
+      <h1 class="display-2 text-uppercase text-dark">Réclamations</h1>
+      <p class="lead">Une question ou un problème ? Dépose et suis ta réclamation ici.</p>
+    </header>
+
+    @if (message()) {
+      <div class="alert alert-success" role="status">{{ message() }}</div>
+    }
+    @if (erreur()) {
+      <div class="alert alert-danger" role="alert">{{ erreur() }}</div>
+    }
+
+    <div class="row g-5 align-items-start">
+      <div class="col-lg-5">
+        <section class="reclamation-form card border-0 shadow-sm">
+          <div class="card-body p-4 p-xl-5">
+            <p class="eyebrow text-uppercase mb-2">{{ editingId() === null ? 'Nouveau dossier' : 'Modification' }}</p>
+            <h2 class="h3 mb-4">{{ editingId() === null ? 'Déposer une réclamation' : 'Modifier la réclamation' }}</h2>
+
+            <form #reclamationForm="ngForm" (ngSubmit)="saveReclamation(reclamationForm)">
+              <div class="mb-3">
+                <label for="profil" class="form-label">Profil de démonstration</label>
+                <select id="profil" name="profil" class="form-select" [(ngModel)]="selectedUserId"
+                        (ngModelChange)="onProfileChange()" required>
+                  @for (profil of profils; track profil.utilisateurId) {
+                    <option [ngValue]="profil.utilisateurId">{{ profil.prenom }} {{ profil.nom }}</option>
+                  }
+                </select>
+              </div>
+              <div class="mb-3">
+                <label for="titre" class="form-label">Sujet</label>
+                <input id="titre" name="titre" class="form-control" [(ngModel)]="draft.titre"
+                       required maxlength="200" placeholder="Ex. Problème avec ma réservation">
+              </div>
+              <div class="mb-3">
+                <label for="description" class="form-label">Description</label>
+                <textarea id="description" name="description" class="form-control" rows="5"
+                          [(ngModel)]="draft.description" required maxlength="5000"
+                          placeholder="Décris le problème..."></textarea>
+              </div>
+              <div class="row">
+                <div class="col-sm-6 mb-3">
+                  <label for="referenceType" class="form-label">Type lié</label>
+                  <select id="referenceType" name="referenceType" class="form-select"
+                          [(ngModel)]="draft.referenceType" [disabled]="editingId() !== null">
+                    <option value="">Aucun</option>
+                    <option value="VOYAGE">Voyage</option>
+                    <option value="PAIEMENT">Paiement</option>
+                    @if (draft.referenceType
+                      && draft.referenceType !== 'VOYAGE'
+                      && draft.referenceType !== 'PAIEMENT') {
+                      <option [value]="draft.referenceType">{{ draft.referenceType }}</option>
+                    }
+                  </select>
+                </div>
+                @if (draft.referenceType) {
+                  <div class="col-12 mb-3">
+                    <label for="referenceId" class="form-label">ID {{
+                      draft.referenceType === 'VOYAGE'
+                        ? 'voyage'
+                        : draft.referenceType === 'PAIEMENT' ? 'paiement' : 'référence'
+                    }}</label>
+                    <input id="referenceId" name="referenceId" type="number" min="1" class="form-control"
+                           [(ngModel)]="draft.referenceId" [disabled]="editingId() !== null" required>
+                  </div>
+                }
+              </div>
+              <p class="form-text">Le statut, la catégorie et le propriétaire ne sont pas modifiables depuis ce formulaire.</p>
+              <div class="d-flex flex-wrap gap-2 mt-2">
+                <button class="btn btn-dark" type="submit" [disabled]="reclamationForm.invalid || saving()">
+                  {{ saving() ? 'Enregistrement...' : (editingId() === null ? 'Envoyer la réclamation' : 'Enregistrer') }}
+                </button>
+                @if (editingId() !== null) {
+                  <button class="btn btn-outline-secondary" type="button" (click)="resetForm(reclamationForm)">
+                    Annuler
+                  </button>
+                }
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+          <div>
+            <p class="eyebrow text-uppercase mb-2">Historique</p>
+            <h2 class="h3 mb-0">Historique du profil sélectionné</h2>
+          </div>
+          <button class="btn btn-outline-dark btn-sm" type="button" (click)="loadReclamations()"
+                  [disabled]="chargement()">Actualiser</button>
+        </div>
+
+        @if (chargement()) {
+          <p class="text-center py-5">Chargement des réclamations...</p>
+        } @else if (reclamations().length === 0) {
+          <div class="empty-state text-center p-5">
+            <h3 class="h5">Aucune réclamation pour le moment</h3>
+            <p class="mb-0">Utilise le formulaire pour nous transmettre ta demande.</p>
+          </div>
+        } @else {
+          <div class="d-flex flex-column gap-3">
+            @for (reclamation of reclamations(); track reclamation.id) {
+              <article class="reclamation-card card border-0 shadow-sm">
+                <div class="card-body p-4">
+                  <div class="d-flex justify-content-between align-items-start gap-3">
+                    <div>
+                      <h3 class="h5 mb-2">{{ reclamation.titre }}</h3>
+                    </div>
+                    <span class="status-pill">{{ statusLabel(reclamation) }}</span>
+                  </div>
+                  <p class="reclamation-description mb-3">{{ reclamation.description }}</p>
+                  <div class="reclamation-meta small">
+                    <span>Créée le {{ reclamation.dateCreation ? (reclamation.dateCreation | date:'dd/MM/yyyy à HH:mm') : '—' }}</span>
+                    @if (reclamation.referenceType) {
+                      <span>{{ reclamation.referenceType }} #{{ reclamation.referenceId ?? '—' }}</span>
+                    }
+                  </div>
+                  @if (auth.isAdmin()) {
+                    <div class="d-flex gap-2 mt-3">
+                      <button class="btn btn-sm btn-outline-dark" type="button" (click)="editReclamation(reclamation)">
+                        Modifier
+                      </button>
+                      <button class="btn btn-sm btn-outline-danger" type="button" (click)="deleteReclamation(reclamation)">
+                        Supprimer
+                      </button>
+                    </div>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>
