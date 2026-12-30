@@ -20,6 +20,23 @@ services:
       timeout: 5s
       retries: 10
 
+  # ---------- RabbitMQ (broker de messages) ----------
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"     # AMQP (les microservices)
+      - "15672:15672"   # interface web de gestion
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks:
+      - tabaani-net
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
   # ---------- Microservice Voyages ----------
   voyages-service:
     build: .
@@ -31,6 +48,7 @@ services:
       DB_NAME: voyages_db
       DB_USER: postgres
       DB_PASSWORD: lina
+      RABBIT_HOST: rabbitmq
       EUREKA_ENABLED: "false"
     ports:
       - "8081:8081"
@@ -41,10 +59,13 @@ services:
     depends_on:
       voyages-db:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
 
 volumes:
   voyages-db-data:
   voyages-logs:
+  rabbitmq-data:
 
 networks:
   tabaani-net:

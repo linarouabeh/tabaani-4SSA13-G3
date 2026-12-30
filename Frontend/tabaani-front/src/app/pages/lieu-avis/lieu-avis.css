@@ -1,0 +1,65 @@
+/* Avis d'un lieu : styles limites a ce composant, coherents avec
+   les avis d'un trajet. */
+.avis-carte,
+.detail-bloc {
+  background: var(--bs-secondary);
+  border: 1px solid var(--bs-gray-200);
+  border-radius: 12px;
+  padding: 1.1rem;
+}
+
+.avis-carte {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.avis-note {
+  color: var(--bs-primary);
+  font-size: 1.1rem;
+  letter-spacing: 0.1em;
+}
+
+.carte-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
+.btn-carte {
+  display: inline-block;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  transition: all 200ms ease-out;
+}
+
+.btn-voir {
+  background: transparent;
+  color: var(--navbar-color-color);
+  border-color: var(--bs-primary);
+}
+
+.btn-voir:hover {
+  background: #dfe8c9;
+}
+
+.btn-supprimer {
+  background: transparent;
+  color: #7c1d13;
+  border-color: #c9807a;
+}
+
+.btn-supprimer:hover {
+  background: #f3d3ce;
+}
+
+.btn-carte:disabled {
+  opacity: 0.5;
+}

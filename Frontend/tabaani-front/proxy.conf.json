@@ -1,6 +1,24 @@
 {
   "/api": {
-    "target": "http://localhost:8081",
+    "target": "http://10.251.161.217:8888",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/api": "/voyages/api"
+    }
+  },
+  "/lieux/api": {
+    "target": "http://10.251.161.217:8888",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/categories/api": {
+    "target": "http://10.251.161.217:8888",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/tags/api": {
+    "target": "http://10.251.161.217:8888",
     "secure": false,
     "changeOrigin": true
   }

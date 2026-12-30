@@ -35,6 +35,9 @@ public class Etape {
     @Column(nullable = false)
     private Integer ordre;
 
+    @Column(name = "lieu_id")
+    private Long lieuId;
+
     private LocalDateTime dateArrivee;
 
     private LocalDateTime dateDepart;

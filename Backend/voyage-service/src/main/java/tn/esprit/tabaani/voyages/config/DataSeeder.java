@@ -71,6 +71,13 @@ public class DataSeeder implements CommandLineRunner {
         participant(tabarka, 13L, "CONFIRME");
         participant(tabarka, 14L, "INSCRIT");
 
+        sud.setImageUrl("assets/images/voyages/sud.jpg");
+        carthage.setImageUrl("assets/images/voyages/carthage.jpg");
+        djerba.setImageUrl("assets/images/voyages/djerba.jpg");
+        kairouan.setImageUrl("assets/images/voyages/kairouan.jpg");
+        aindraham.setImageUrl("assets/images/voyages/aindraham.jpg");
+        tabarka.setImageUrl("assets/images/voyages/tabarka.jpg");
+
         voyageRepository.saveAll(List.of(sud, carthage, djerba, kairouan, aindraham, tabarka));
     }
 

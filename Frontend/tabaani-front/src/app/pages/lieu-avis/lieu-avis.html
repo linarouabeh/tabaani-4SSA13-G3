@@ -1,0 +1,66 @@
+<div class="pt-5">
+  <h2 class="display-6 text-uppercase text-dark pb-3">Avis des visiteurs</h2>
+
+  @if (erreur(); as e) {
+    <p class="text-danger">{{ e }}</p>
+  } @else {
+    @if (moyenne(); as m) {
+      <p>Note moyenne : <strong>{{ m | number:'1.0-1' }} / 5</strong> ({{ avis().length }} avis)</p>
+    }
+    <div class="row g-4">
+      @for (a of avis(); track a.id) {
+        <div class="col-lg-4 col-md-6">
+          <div class="avis-carte">
+            <p class="avis-note">{{ '\u2605'.repeat(a.note) }}{{ '\u2606'.repeat(5 - a.note) }}</p>
+            <blockquote class="fs-6 mb-2">"{{ a.commentaire }}"</blockquote>
+            <div class="small text-uppercase">{{ auteurLabel(a) }} &middot; {{ a.dateCreation | date:'dd/MM/yyyy' }}</div>
+            <div class="carte-actions">
+              <button class="btn-carte btn-voir" (click)="editer(a, note, commentaire)">Modifier</button>
+              <button class="btn-carte btn-supprimer" [disabled]="enEdition() !== null" (click)="supprimer(a)">Supprimer</button>
+            </div>
+          </div>
+        </div>
+      } @empty {
+        <p class="mb-0">Aucun avis pour ce lieu pour le moment.</p>
+      }
+    </div>
+  }
+
+  <!-- Ajout / modification -->
+  <div class="detail-bloc mt-4">
+    <h3 class="card-title text-uppercase text-dark pb-2">{{ enEdition() ? 'Modifier l\'avis' : 'Donner mon avis' }}</h3>
+    <div class="row g-3">
+      <div class="col-md-3" [hidden]="enEdition()">
+        <input #prenom type="text" class="form-control p-3" placeholder="Ton prenom" aria-label="Ton prenom">
+      </div>
+      <div class="col-md-3" [hidden]="enEdition()">
+        <input #nom type="text" class="form-control p-3" placeholder="Ton nom" aria-label="Ton nom">
+      </div>
+      <div class="col-md-3">
+        <select #note class="form-select p-3" aria-label="Note">
+          <option value="5">5 - Excellent</option>
+          <option value="4">4</option>
+          <option value="3">3</option>
+          <option value="2">2</option>
+          <option value="1">1 - Decevant</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <input #commentaire type="text" maxlength="255" class="form-control p-3" placeholder="Commentaire" aria-label="Commentaire">
+      </div>
+      <div class="col-md-12 d-flex flex-wrap align-items-center gap-3">
+        <button class="btn btn-medium btn-black text-uppercase"
+                [disabled]="envoi()" (click)="enregistrer(nom.value, prenom.value, note, commentaire)">
+          {{ enEdition() ? 'Enregistrer' : 'Envoyer mon avis' }}
+        </button>
+        @if (enEdition()) {
+          <button class="btn-carte btn-voir" (click)="editer(null, note, commentaire)">Annuler</button>
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (message(); as m) {
+    <p class="mt-3 mb-0" [class.text-success]="m.ok" [class.text-danger]="!m.ok">{{ m.texte }}</p>
+  }
+</div>

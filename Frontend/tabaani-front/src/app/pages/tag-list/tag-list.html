@@ -1,0 +1,55 @@
+<section class="padding-large categories-section">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="display-header pb-3 col-md-12">
+        <h2 class="display-2 text-dark text-uppercase">Tags</h2>
+      </div>
+    </div>
+
+    @if (chargement()) {
+      <p class="text-center py-5">Chargement des tags...</p>
+    } @else if (erreur(); as e) {
+      <p class="text-center py-5 text-danger">{{ e }}</p>
+    } @else {
+      <!-- Creation / modification -->
+      <div class="row g-3 pb-2">
+        <div class="col-md-6">
+          <input #nom type="text" maxlength="255" class="form-control p-3" placeholder="Nom du tag" aria-label="Nom du tag">
+        </div>
+        <div class="col-md-3">
+          <button class="btn btn-medium btn-black text-uppercase w-100 p-3"
+                  [disabled]="envoi()" (click)="enregistrer(nom)">{{ enEdition() ? 'Enregistrer' : 'Creer' }}</button>
+        </div>
+        @if (enEdition(); as t) {
+          <p class="small mb-0">Modification de "{{ t.nom }}".
+            <button type="button" class="btn-lien" (click)="editer(null, nom)">Annuler</button></p>
+        }
+      </div>
+
+      @if (message(); as m) {
+        <p class="mt-3 mb-0" [class.text-success]="m.ok" [class.text-danger]="!m.ok">{{ m.texte }}</p>
+      }
+
+      <div class="row g-4 pt-4">
+        @for (t of tags(); track t.id) {
+          <div class="col-xl-4 col-lg-6 col-md-6">
+            <article class="categorie-carte">
+              <h3 class="card-title text-uppercase">{{ t.nom }}</h3>
+              <div class="carte-actions mt-auto">
+                <a class="btn-carte btn-voir" routerLink="/lieux" [queryParams]="{ tag: t.id }">Voir les lieux</a>
+                <button class="btn-carte btn-voir" (click)="editer(t, nom)">Modifier</button>
+                <button class="btn-carte btn-supprimer" [disabled]="enEdition() !== null" (click)="supprimer(t)">Supprimer</button>
+              </div>
+            </article>
+          </div>
+        } @empty {
+          <div class="col-md-12">
+            <p class="text-center py-5">Aucun tag pour le moment.</p>
+          </div>
+        }
+      </div>
+    }
+
+    <p class="pt-4"><a routerLink="/lieux" class="btn btn-normal text-uppercase">&larr; Retour aux lieux</a></p>
+  </div>
+</section>

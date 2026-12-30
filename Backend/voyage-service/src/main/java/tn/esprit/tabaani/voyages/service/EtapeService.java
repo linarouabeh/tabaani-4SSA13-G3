@@ -5,6 +5,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.tabaani.voyages.entity.Etape;
 import tn.esprit.tabaani.voyages.entity.Voyage;
 import tn.esprit.tabaani.voyages.exception.ResourceNotFoundException;
+import tn.esprit.tabaani.voyages.producer.EtapeProducer;
 import tn.esprit.tabaani.voyages.repository.EtapeRepository;
 
 import java.util.List;
@@ -15,10 +16,13 @@ public class EtapeService {
 
     private final EtapeRepository etapeRepository;
     private final VoyageService voyageService;
+    private final EtapeProducer etapeProducer;
 
-    public EtapeService(EtapeRepository etapeRepository, VoyageService voyageService) {
+    public EtapeService(EtapeRepository etapeRepository, VoyageService voyageService,
+                        EtapeProducer etapeProducer) {
         this.etapeRepository = etapeRepository;
         this.voyageService = voyageService;
+        this.etapeProducer = etapeProducer;
     }
 
     @Transactional(readOnly = true)
@@ -44,7 +48,10 @@ public class EtapeService {
         }
         verifier(etape);
         voyage.getEtapes().add(etape);
-        return etapeRepository.save(etape);
+        Etape saved = etapeRepository.save(etape);
+        etapeProducer.envoyerNotification("Nouvelle etape : " + saved.getNom()
+                + " (lieuId=" + saved.getLieuId() + ")");
+        return saved;
     }
 
     public Etape update(Long voyageId, Long etapeId, Etape data) {
