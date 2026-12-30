@@ -1,7 +1,7 @@
 name: tabaani-lieux
 
 x-lieux-common: &lieux-common
-  image: tabaani/lieux-decouverte-service:1.1.0
+  image: tabaani/lieux-decouverte-service:1.1.1
   restart: unless-stopped
   stop_grace_period: 40s
 
@@ -203,7 +203,7 @@ services:
   # ==========================================
 
   gateway:
-    image: tabaani/gateway-service:1.1.0
+    image: tabaani/gateway-service:1.2.1
     container_name: tabaani-gateway
     restart: unless-stopped
 

@@ -1,4 +1,3 @@
-
 package tn.esprit.tabaani.lieux.config;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
@@ -44,16 +43,24 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
-                        // Health check pour Eureka et Docker
+                        // Health check
                         .requestMatchers(
                                 "/actuator/health",
                                 "/actuator/health/**"
                         ).permitAll()
 
-                        // Autres endpoints Actuator
+                        // Documentation Swagger et OpenAPI
                         .requestMatchers(
-                                "/actuator/**"
-                        ).hasRole("ADMIN")
+                                HttpMethod.GET,
+                                "/swagger-ui.html",
+                                "/swagger-ui/**",
+                                "/v3/api-docs",
+                                "/v3/api-docs/**"
+                        ).permitAll()
+
+                        // Autres endpoints Actuator
+                        .requestMatchers("/actuator/**")
+                        .hasRole("ADMIN")
 
                         // Suppression reservee aux administrateurs
                         .requestMatchers(
@@ -62,12 +69,11 @@ public class SecurityConfig {
                         ).hasRole("ADMIN")
 
                         // Endpoints metier
-                        .requestMatchers(
-                                "/api/**"
-                        ).hasAnyRole("ADMIN", "USER")
+                        .requestMatchers("/api/**")
+                        .hasAnyRole("ADMIN", "USER")
 
-                        // Autres endpoints
-                        .anyRequest().authenticated()
+                        .anyRequest()
+                        .authenticated()
                 )
 
                 .oauth2ResourceServer(oauth2 ->
