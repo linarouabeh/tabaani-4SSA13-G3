@@ -51,7 +51,9 @@ public class SecurityConfig {
                                 "/v3/api-docs",
                                 "/v3/api-docs/**",
                                 "/lieux/v3/api-docs",
-                                "/lieux/v3/api-docs/**"
+                                "/lieux/v3/api-docs/**",
+                                "/voyages/v3/api-docs",
+                                "/voyages/v3/api-docs/**"
                         ).permitAll()
 
                         // API protegees par JWT

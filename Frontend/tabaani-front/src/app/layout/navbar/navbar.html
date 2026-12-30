@@ -189,6 +189,29 @@
                   </a>
                 </li>
 
+                <!-- Visible seulement si l'utilisateur est connecte -->
+                @if (authService.isAuthenticated()) {
+                  <li class="tb-dropdown-sep"></li>
+                  <li>
+                    <a routerLink="/mes-voyages"
+                       (click)="fermer($event)">
+                      Mes voyages
+                    </a>
+                  </li>
+                  <li>
+                    <a routerLink="/voyages/nouveau"
+                       (click)="fermer($event)">
+                      Ajouter un voyage
+                    </a>
+                  </li>
+                  <li>
+                    <a routerLink="/voyages/surprise"
+                       (click)="fermer($event)">
+                      Voyage surprise
+                    </a>
+                  </li>
+                }
+
               </ul>
 
             </li>

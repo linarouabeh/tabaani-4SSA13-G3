@@ -1,0 +1,26 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Voyage 8081",
+      "request": "launch",
+      "mainClass": "tn.esprit.tabaani.voyages.VoyageServiceApplication",
+      "args": "--server.port=8081 --eureka.instance.instance-id=voyages:8081 --eureka.instance.prefer-ip-address=true --eureka.instance.ip-address=10.251.161.63 --eureka.client.service-url.defaultZone=http://10.251.161.217:8761/eureka/"
+    },
+    {
+      "type": "java",
+      "name": "Voyage 8083",
+      "request": "launch",
+      "mainClass": "tn.esprit.tabaani.voyages.VoyageServiceApplication",
+      "args": "--server.port=8083 --eureka.instance.instance-id=voyages:8083 --eureka.instance.prefer-ip-address=true --eureka.instance.ip-address=10.251.161.63 --eureka.client.service-url.defaultZone=http://10.251.161.217:8761/eureka/"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Voyage x2",
+      "configurations": ["Voyage 8081", "Voyage 8083"],
+      "stopAll": true
+    }
+  ]
+}

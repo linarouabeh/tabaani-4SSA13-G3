@@ -4,9 +4,7 @@ import {
   provideAppInitializer,
   inject,
 } from '@angular/core';
-
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
-
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 
 import { routes } from './app.routes';
@@ -25,10 +23,10 @@ export const appConfig: ApplicationConfig = {
       }),
     ),
 
+    // Ajoute automatiquement "Authorization: Bearer <token>" sur les appels /api/...
     provideHttpClient(withInterceptors([authInterceptor])),
 
-    provideAppInitializer(() => {
-      return inject(AuthService).init();
-    }),
+    // Initialise Keycloak au demarrage de l'application
+    provideAppInitializer(() => inject(AuthService).init()),
   ],
 };
