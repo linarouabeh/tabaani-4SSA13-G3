@@ -19,6 +19,17 @@ export class AuthService {
   readonly username = this.usernameState.asReadonly();
   readonly roles = this.rolesState.asReadonly();
 
+  private readonly locationRolesState = signal<string[]>([]);
+
+  /** Droits du module Location (client Keycloak vehicle-rental-service). */
+  readonly canManageVehicles = computed(() =>
+    this.locationRolesState().some((r) => r === 'admin' || r === 'proprietaire'),
+  );
+
+  readonly canManageRentals = computed(() =>
+    this.locationRolesState().some((r) => r === 'admin' || r === 'agent'),
+  );
+
   readonly isAdmin = computed(() => this.roles().includes('admin'));
 
   readonly isUser = computed(() => this.roles().includes('user'));
@@ -111,6 +122,10 @@ export class AuthService {
       return;
     }
 
+    this.locationRolesState.set([
+      ...(this.keycloak.resourceAccess?.['vehicle-rental-service']?.roles ?? []),
+    ]);
+
     this.authenticatedState.set(true);
 
     this.usernameState.set(this.keycloak.tokenParsed?.['preferred_username'] ?? '');
@@ -122,5 +137,6 @@ export class AuthService {
     this.authenticatedState.set(false);
     this.usernameState.set('');
     this.rolesState.set([]);
+    this.locationRolesState.set([]);
   }
 }

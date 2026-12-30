@@ -1,0 +1,22 @@
+<section class="padding-large">
+  <div class="container-fluid">
+    <h2 class="display-2 text-dark text-uppercase">Notifications</h2>
+
+    @if (erreur()) {
+      <p class="text-danger" role="alert">{{ erreur() }}</p>
+    }
+
+    @for (n of notifications(); track n.id) {
+      <article class="card p-3 mb-2">
+        <h3 class="card-title">{{ n.title }}</h3>
+        <p class="mb-1">{{ n.message }}</p>
+        <small>{{ n.createdAt | date: 'dd/MM/yyyy HH:mm' }}</small>
+        @if (n.status === 'UNREAD') {
+          <button class="btn btn-sm btn-outline-dark align-self-start mt-2" (click)="lire(n.id)">Marquer comme lue</button>
+        }
+      </article>
+    } @empty {
+      <p>Aucune notification.</p>
+    }
+  </div>
+</section>

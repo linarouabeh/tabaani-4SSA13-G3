@@ -1,0 +1,55 @@
+# PC "hub" (Gateway) en mode Wi-Fi. A charger APRES les autres fichiers (voir wlan-hub.ps1).
+x-issuer: &issuer "http://${HUB_IP:?HUB_IP obligatoire}:8099/realms/tabaani"
+x-zones: &zones "--eureka.client.service-url.defaultZone=http://peer1:8761/eureka/,http://peer2:8762/eureka/"
+
+services:
+  eureka-peer1:
+    ports: !override ["8861:8761"]
+  eureka-peer2:
+    ports: !override ["8862:8762"]
+  rabbitmq:
+    ports: !override ["5672:5672", "127.0.0.1:15672:15672"]
+  keycloak:
+    ports: !override ["8099:8099"]
+    environment:
+      KC_HOSTNAME: "http://${HUB_IP}:8099"
+  frontend:
+    ports: !override ["4280:80"]
+
+  gateway:
+    ports: !override ["8988:8888"]
+    environment:
+      KEYCLOAK_ISSUER_URI: *issuer
+    command: !override
+      - *zones
+      - "--spring.cloud.gateway.server.webflux.globalcors.cors-configurations.[/**].allowed-origins[0]=http://${HUB_IP}:4280"
+      - "--spring.cloud.gateway.server.webflux.globalcors.cors-configurations.[/**].allowed-origins[1]=http://localhost:4200"
+
+  location:
+    ports: !override ["8082:8082"]
+    environment:
+      KEYCLOAK_ISSUER_URI: *issuer
+    command: !override
+      - *zones
+      - "--eureka.instance.prefer-ip-address=true"
+      - "--eureka.instance.ip-address=${HUB_IP}"
+      - "--eureka.instance.non-secure-port=8082"
+  payment:
+    ports: !override ["8084:8084"]
+    environment:
+      KEYCLOAK_ISSUER_URI: *issuer
+    command: !override
+      - *zones
+      - "--eureka.instance.prefer-ip-address=true"
+      - "--eureka.instance.ip-address=${HUB_IP}"
+      - "--eureka.instance.non-secure-port=8084"
+  notification:
+    ports: !override ["8085:8085"]
+    environment:
+      KEYCLOAK_ISSUER_URI: *issuer
+      HOSTNAME_OVERRIDE: "${HUB_IP}"
+  orchestrator:
+    ports: !override ["8086:8086"]
+    environment:
+      KEYCLOAK_ISSUER_URI: *issuer
+      HOSTNAME_OVERRIDE: "${HUB_IP}"

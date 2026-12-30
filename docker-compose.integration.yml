@@ -1,0 +1,43 @@
+# Ajoute le microservice Voyages a la pile locale (utilise par start-all.ps1)
+services:
+  voyages-db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: voyages_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD obligatoire}"
+    volumes:
+      - voyages-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d voyages_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [tabaani-network]
+
+  voyages:
+    build: ./Backend/voyage-service
+    image: tabaani/voyage-service:1.2.0
+    restart: unless-stopped
+    environment:
+      DB_HOST: voyages-db
+      DB_PASSWORD: "${DB_PASSWORD}"
+      RABBIT_HOST: rabbitmq
+      RABBIT_USER: tabaani
+      RABBIT_PASSWORD: "${RABBITMQ_PASSWORD}"
+    command:
+      - "--eureka.client.service-url.defaultZone=http://peer1:8761/eureka/,http://peer2:8762/eureka/"
+      - "--eureka.instance.prefer-ip-address=false"
+      - "--eureka.instance.hostname=voyages"
+    ports:
+      - "127.0.0.1:8081:8081"
+    depends_on:
+      voyages-db:
+        condition: service_healthy
+    networks:
+      tabaani-network:
+        aliases: [voyages]
+
+volumes:
+  voyages-db-data:

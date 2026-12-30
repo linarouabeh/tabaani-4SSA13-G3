@@ -1,0 +1,4 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+py_eureka_client>=0.13
+PyJWT[crypto]>=2.10

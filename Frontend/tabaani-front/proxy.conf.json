@@ -15,6 +15,30 @@
       "^/api/": "/covoiturage/api/"
     }
   },
+  "^/api/(vehicules|locations)(/|[?]|$)": {
+    "target": "http://127.0.0.1:8888",
+    "changeOrigin": true,
+    "secure": false,
+    "pathRewrite": {
+      "^/api/": "/location/api/"
+    }
+  },
+  "^/api/notifications(/|[?]|$)": {
+    "target": "http://127.0.0.1:8888",
+    "changeOrigin": true,
+    "secure": false,
+    "pathRewrite": {
+      "^/api/": "/notifications/api/"
+    }
+  },
+  "^/api/orchestrateur(/|[?]|$)": {
+    "target": "http://127.0.0.1:8888",
+    "changeOrigin": true,
+    "secure": false,
+    "pathRewrite": {
+      "^/api/": "/orchestrateur/api/"
+    }
+  },
   "/api": {
     "target": "http://127.0.0.1:8888",
     "changeOrigin": true,

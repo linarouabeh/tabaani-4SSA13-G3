@@ -1,0 +1,53 @@
+<section class="padding-large">
+  <div class="container-fluid">
+    <h2 class="display-2 text-dark text-uppercase">Locations</h2>
+    <p>
+      <a routerLink="/location">&larr; Retour aux véhicules</a> ·
+      <a routerLink="/notifications">Notifications</a>
+    </p>
+
+    @if (message()) {
+      <p role="status">{{ message() }}</p>
+    }
+
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr><th>N°</th><th>Véhicule</th><th>Début</th><th>Fin</th><th>Total</th><th>Statut</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          @for (r of reservations(); track r.id) {
+            <tr>
+              <td>{{ r.id }}</td>
+              <td>{{ r.vehicleId }}</td>
+              <td>{{ r.pickupDateTime | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ r.returnDateTime | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ r.totalAmount }} TND</td>
+              <td>{{ r.status }}</td>
+              <td>
+                <button class="btn btn-sm btn-outline-secondary me-1" (click)="voirCaution(r.id)">Caution</button>
+                @if (r.status === 'EN_ATTENTE_CAUTION' || r.status === 'CONFIRMEE') {
+                  <button class="btn btn-sm btn-outline-danger me-1" (click)="executer(service.changer(r.id, 'annulation'))">Annuler</button>
+                }
+                @if (authService.canManageRentals()) {
+                  @if (r.status === 'EN_ATTENTE_CAUTION') {
+                    <button class="btn btn-sm btn-outline-dark" (click)="executer(service.changer(r.id, 'confirmation'))">Confirmer</button>
+                  }
+                  @if (r.status === 'CONFIRMEE') {
+                    <button class="btn btn-sm btn-outline-dark" (click)="executer(service.inspecter(r.id, 'CHECK_IN', false))">Remettre les clés</button>
+                  }
+                  @if (r.status === 'EN_COURS') {
+                    <button class="btn btn-sm btn-outline-dark me-1" (click)="executer(service.inspecter(r.id, 'CHECK_OUT', false))">Retour conforme</button>
+                    <button class="btn btn-sm btn-outline-dark" (click)="executer(service.inspecter(r.id, 'CHECK_OUT', true))">Retour avec dégâts</button>
+                  }
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7">Aucune location.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

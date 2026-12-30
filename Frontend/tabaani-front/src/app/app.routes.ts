@@ -24,6 +24,11 @@ import { CategorieList } from './pages/categorie-list/categorie-list';
 import { TagList } from './pages/tag-list/tag-list';
 import { TransportOptimisation } from './pages/transport-optimisation/transport-optimisation';
 
+// Location de voitures
+import { VehiculeList } from './pages/vehicule-list/vehicule-list';
+import { LocationList } from './pages/location-list/location-list';
+import { NotificationList } from './pages/notification-list/notification-list';
+
 import { authGuard } from './auth/auth.guard';
 import { roleGuard } from './auth/role.guard';
 
@@ -55,6 +60,11 @@ export const routes: Routes = [
   { path: 'lieux/:id/modifier', component: LieuForm, canActivate: [roleGuard], data: lieuxRoles },
   { path: 'lieux/:id/transport', component: TransportOptimisation, canActivate: [roleGuard], data: lieuxRoles },
   { path: 'lieux/:id', component: LieuDetail, canActivate: [roleGuard], data: lieuxRoles },
+
+  // Location de voitures
+  { path: 'location', component: VehiculeList, canActivate: [authGuard] },
+  { path: 'location/reservations', component: LocationList, canActivate: [authGuard] },
+  { path: 'notifications', component: NotificationList, canActivate: [authGuard] },
 
   // Route inconnue
   { path: '**', redirectTo: '' },
