@@ -14,7 +14,11 @@ Once the server is running, open your browser and navigate to `http://localhost:
 
 ## Réclamations
 
-Open `http://localhost:4200/reclamations` to create, list, update, and delete reclamations. The development proxy forwards `/reclamations/api/reclamations` through the Gateway at `http://10.251.161.217:8888`; the Gateway removes the `/reclamations` route prefix before forwarding requests. Start the Gateway and Reclamation service before using the page. Other API proxy routes remain configured for the existing Voyages and Covoiturage services.
+Open `http://localhost:4200/reclamations` to create, list, update, and delete reclamations. The development proxy forwards `/reclamations/api/reclamations` through the local Gateway at `http://localhost:8988`; the Gateway removes the `/reclamations` route prefix before forwarding requests. Start the team Docker stack, including Gateway and Keycloak, and Reclamation service before using the page.
+
+The frontend uses the Keycloak realm `tabaani` and public client `tabaani-frontend` at `http://localhost:8099`. Sign in through the navigation bar. The HTTP interceptor refreshes the access token and attaches it to API calls, including `/reclamations/api/**`. Keycloak must allow the frontend origin `http://localhost:4200` as a redirect URI/web origin. Other API proxy routes remain configured for the existing Voyages and Covoiturage services.
+
+The Reclamations form still uses sample profiles. Do not treat these as Keycloak accounts or real user IDs: integration with the Users service must provide a stable mapping from the authenticated Keycloak subject to its database user ID before user-specific reclamations are demonstrated.
 
 ## Code scaffolding
 

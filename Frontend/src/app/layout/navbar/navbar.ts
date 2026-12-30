@@ -1,5 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-navbar',
@@ -7,6 +8,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   templateUrl: './navbar.html'
 })
 export class Navbar {
+  readonly auth = inject(AuthService);
 
   /** Sous-menu Voyages ouvert (clic sur la fleche, surtout utile sur mobile). */
   voyagesOuvert = signal(false);
