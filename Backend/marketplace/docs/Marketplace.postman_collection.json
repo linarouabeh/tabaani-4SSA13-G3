@@ -1,0 +1,763 @@
+{
+  "info": {
+    "name": "Marketplace - tests de communication",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Variable base = adresse de Marketplace (http://localhost:8086) ou de la Gateway. Variable rabbit = http://IP_RABBITMQ:15672. Modifier ownerId, renterId, tripId selon les vraies données des camarades."
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.collectionVariables.get('autoDates') === 'true') {",
+          "  pm.collectionVariables.set('startDate', moment().add(1, 'days').format('YYYY-MM-DD'));",
+          "  pm.collectionVariables.set('endDate', moment().add(3, 'days').format('YYYY-MM-DD'));",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:8086"
+    },
+    {
+      "key": "rabbit",
+      "value": "http://localhost:15672"
+    },
+    {
+      "key": "rabbitUser",
+      "value": "guest"
+    },
+    {
+      "key": "rabbitPass",
+      "value": "guest"
+    },
+    {
+      "key": "ownerId",
+      "value": "1"
+    },
+    {
+      "key": "renterId",
+      "value": "2"
+    },
+    {
+      "key": "tripId",
+      "value": "1"
+    },
+    {
+      "key": "categoryId",
+      "value": "1"
+    },
+    {
+      "key": "gearId",
+      "value": "1"
+    },
+    {
+      "key": "reservationId",
+      "value": "1"
+    },
+    {
+      "key": "autoDates",
+      "value": "true"
+    },
+    {
+      "key": "startDate",
+      "value": "2026-12-24"
+    },
+    {
+      "key": "endDate",
+      "value": "2026-12-26"
+    }
+  ],
+  "item": [
+    {
+      "name": "0 - Diagnostic (à lancer en premier)",
+      "item": [
+        {
+          "name": "Santé du service",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/actuator/health",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "actuator",
+                "health"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP attendu', function () { pm.expect(pm.response.code).to.be.oneOf([200]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Diagnostic : Eureka, RabbitMQ, autres services",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/diagnostic/partners?userId={{renterId}}&tripId={{tripId}}&placeId=1",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "diagnostic",
+                "partners"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{renterId}}"
+                },
+                {
+                  "key": "tripId",
+                  "value": "{{tripId}}"
+                },
+                {
+                  "key": "placeId",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Montre les services vus par Eureka, et si chaque service répond (OK / INJOIGNABLE)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP attendu', function () { pm.expect(pm.response.code).to.be.oneOf([200]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1 - Préparer les données",
+      "item": [
+        {
+          "name": "Créer une catégorie",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/categories",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"Randonnée\", \"description\": \"Matériel de randonnée\" }"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP attendu', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "var j = pm.response.json(); if (j.id) { pm.collectionVariables.set('categoryId', j.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Publier une annonce (SYNC : Utilisateurs)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/gears",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "gears"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"ownerId\": {{ownerId}}, \"name\": \"Tente 4 places\", \"description\": \"Tente imperméable\", \"pricePerDay\": 20, \"category\": { \"id\": {{categoryId}} } }"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP attendu', function () { pm.expect(pm.response.code).to.be.oneOf([201]); });",
+                  "var j = pm.response.json(); if (j.id) { pm.collectionVariables.set('gearId', j.id); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2 - Fonctions synchrones",
+      "item": [
+        {
+          "name": "Recommandations (SYNC : Utilisateurs + Voyages + Lieux)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/gears/recommendations?tripId={{tripId}}&userId={{renterId}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "gears",
+                "recommendations"
+              ],
+              "query": [
+                {
+                  "key": "tripId",
+                  "value": "{{tripId}}"
+                },
+                {
+                  "key": "userId",
+                  "value": "{{renterId}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP attendu', function () { pm.expect(pm.response.code).to.be.oneOf([200]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Réserver (SYNC : Utilisateurs + Voyages + Paiements)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/reservations",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "reservations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"gearId\": {{gearId}}, \"renterId\": {{renterId}}, \"tripId\": {{tripId}}, \"startDate\": \"{{startDate}}\", \"endDate\": \"{{endDate}}\" }"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP attendu', function () { pm.expect(pm.response.code).to.be.oneOf([201]); });",
+                  "var j = pm.response.json(); if (j.id) { pm.collectionVariables.set('reservationId', j.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Même réservation : doit refuser (conflit de dates)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/reservations",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "reservations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"gearId\": {{gearId}}, \"renterId\": {{renterId}}, \"tripId\": {{tripId}}, \"startDate\": \"{{startDate}}\", \"endDate\": \"{{endDate}}\" }"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP attendu', function () { pm.expect(pm.response.code).to.be.oneOf([409]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Voir la réservation",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/reservations/{{reservationId}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{reservationId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP attendu', function () { pm.expect(pm.response.code).to.be.oneOf([200]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retour du matériel en bon état (SYNC : Paiements)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/reservations/{{reservationId}}/return",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{reservationId}}",
+                "return"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"condition\": \"GOOD\" }"
+            },
+            "description": "Nécessite une réservation CONFIRMED : envoyer d'abord payment.completed (dossier 3)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP attendu', function () { pm.expect(pm.response.code).to.be.oneOf([200]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retour avec litige (déclenche gear.claim.requested)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/reservations/{{reservationId}}/return",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{reservationId}}",
+                "return"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"condition\": \"DAMAGED\", \"damageCost\": 30, \"description\": \"Déchirure\", \"openClaim\": true }"
+            },
+            "description": "Utiliser une autre réservation CONFIRMED que celle du retour en bon état."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code HTTP attendu', function () { pm.expect(pm.response.code).to.be.oneOf([200]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3 - Fonctions asynchrones (simuler les autres services via RabbitMQ)",
+      "item": [
+        {
+          "name": "payment.completed (Paiements)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{rabbit}}/api/exchanges/%2F/esprit.events/publish",
+              "host": [
+                "{{rabbit}}"
+              ],
+              "path": [
+                "api",
+                "exchanges",
+                "%2F",
+                "esprit.events",
+                "publish"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"properties\":{\"content_type\":\"application/json\"},\"routing_key\":\"payment.completed\",\"payload\":\"{\\\"paymentId\\\":101,\\\"referenceType\\\":\\\"GEAR_RESERVATION\\\",\\\"referenceId\\\":{{reservationId}},\\\"status\\\":\\\"COMPLETED\\\"}\",\"payload_encoding\":\"string\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{rabbitUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{rabbitPass}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Simule Paiements. Ensuite GET réservation : status doit être CONFIRMED."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Message routé vers au moins une queue', function () {",
+                  "  pm.expect(pm.response.json().routed).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "payment.failed (Paiements)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{rabbit}}/api/exchanges/%2F/esprit.events/publish",
+              "host": [
+                "{{rabbit}}"
+              ],
+              "path": [
+                "api",
+                "exchanges",
+                "%2F",
+                "esprit.events",
+                "publish"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"properties\":{\"content_type\":\"application/json\"},\"routing_key\":\"payment.failed\",\"payload\":\"{\\\"paymentId\\\":102,\\\"referenceType\\\":\\\"GEAR_RESERVATION\\\",\\\"referenceId\\\":{{reservationId}},\\\"status\\\":\\\"FAILED\\\"}\",\"payload_encoding\":\"string\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{rabbitUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{rabbitPass}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Simule un paiement refusé. La réservation doit passer à CANCELLED."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Message routé vers au moins une queue', function () {",
+                  "  pm.expect(pm.response.json().routed).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "trip.cancelled (Voyages et sorties)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{rabbit}}/api/exchanges/%2F/esprit.events/publish",
+              "host": [
+                "{{rabbit}}"
+              ],
+              "path": [
+                "api",
+                "exchanges",
+                "%2F",
+                "esprit.events",
+                "publish"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"properties\":{\"content_type\":\"application/json\"},\"routing_key\":\"trip.cancelled\",\"payload\":\"{\\\"tripId\\\":{{tripId}},\\\"reason\\\":\\\"Météo\\\"}\",\"payload_encoding\":\"string\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{rabbitUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{rabbitPass}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Simule Voyages. Toutes les réservations du voyage passent à CANCELLED."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Message routé vers au moins une queue', function () {",
+                  "  pm.expect(pm.response.json().routed).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "claim.resolved (Réclamation)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{rabbit}}/api/exchanges/%2F/esprit.events/publish",
+              "host": [
+                "{{rabbit}}"
+              ],
+              "path": [
+                "api",
+                "exchanges",
+                "%2F",
+                "esprit.events",
+                "publish"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"properties\":{\"content_type\":\"application/json\"},\"routing_key\":\"claim.resolved\",\"payload\":\"{\\\"claimId\\\":5,\\\"referenceType\\\":\\\"GEAR_RESERVATION\\\",\\\"referenceId\\\":{{reservationId}},\\\"decision\\\":\\\"OWNER\\\",\\\"ownerAmount\\\":30}\",\"payload_encoding\":\"string\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{rabbitUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{rabbitPass}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Simule Réclamation, après un retour avec litige (depositStatus DISPUTED). La caution est réglée via Paiements."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Message routé vers au moins une queue', function () {",
+                  "  pm.expect(pm.response.json().routed).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4 - Test de la sécurité des événements (message d'un autre service ignoré)",
+      "item": [
+        {
+          "name": "payment.completed d'un autre service (doit être ignoré)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{rabbit}}/api/exchanges/%2F/esprit.events/publish",
+              "host": [
+                "{{rabbit}}"
+              ],
+              "path": [
+                "api",
+                "exchanges",
+                "%2F",
+                "esprit.events",
+                "publish"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"properties\":{\"content_type\":\"application/json\"},\"routing_key\":\"payment.completed\",\"payload\":\"{\\\"paymentId\\\":900,\\\"referenceType\\\":\\\"VEHICLE_BOOKING\\\",\\\"referenceId\\\":{{reservationId}},\\\"status\\\":\\\"COMPLETED\\\"}\",\"payload_encoding\":\"string\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{rabbitUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{rabbitPass}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "referenceType différent : Marketplace ne doit rien changer."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Message routé vers au moins une queue', function () {",
+                  "  pm.expect(pm.response.json().routed).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
