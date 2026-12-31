@@ -1,0 +1,6 @@
+.marche { padding-top: 3rem; padding-bottom: 3rem; }
+.carte { display: flex; flex-direction: column; gap: .5rem; height: 100%; padding: 1.2rem;
+  background: var(--bs-secondary); border: 1px solid var(--bs-gray-200); border-radius: 14px; }
+.carte button { border-radius: 999px; }
+.carte button:first-of-type { margin-top: auto; }
+.ligne { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: .4rem 0; }

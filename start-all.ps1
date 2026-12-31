@@ -42,7 +42,8 @@ $compose = @("compose", "--env-file", ".env.local",
              "-f", "docker-compose.lieux.yml",
              "-f", "docker-compose.location.yml",
              "-f", "docker-compose.local.yml",
-             "-f", "docker-compose.integration.yml")
+             "-f", "docker-compose.integration.yml",
+             "-f", "docker-compose.marketplace.yml")
 
 docker network inspect tabaani-network *> $null
 if ($LASTEXITCODE -ne 0) { docker network create tabaani-network | Out-Null; Check "creation du reseau" }
@@ -64,7 +65,7 @@ foreach ($image in $images.Keys) {
     docker build -t $image $images[$image]
     Check "construction de $image"
 }
-foreach ($service in "location", "payment", "notification", "orchestrator", "voyages") {
+foreach ($service in "location", "payment", "notification", "orchestrator", "voyages", "marketplace-mock", "marketplace-1") {
     docker @compose build $service
     Check "construction de $service"
 }

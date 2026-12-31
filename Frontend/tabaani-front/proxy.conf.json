@@ -1,4 +1,12 @@
 {
+  "^/api/marketplace/": {
+    "target": "http://127.0.0.1:8888",
+    "changeOrigin": true,
+    "secure": false,
+    "pathRewrite": {
+      "^/api/marketplace/": "/marketplace/api/"
+    }
+  },
   "^/reclamations": {
     "target": "http://127.0.0.1:8988",
     "changeOrigin": true,

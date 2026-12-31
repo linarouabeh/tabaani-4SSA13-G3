@@ -118,6 +118,15 @@ spring:
                 - Path=/marketplace/**
               filters:
                 - StripPrefix=1
+                # si une instance tombe, la requete GET est rejouee sur une autre
+                - name: Retry
+                  args:
+                    retries: 2
+                    methods: GET
+                    series: SERVER_ERROR
+                    exceptions: java.io.IOException,java.util.concurrent.TimeoutException
+              metadata:
+                connect-timeout: 2000
 
 # Eureka Client
 eureka:

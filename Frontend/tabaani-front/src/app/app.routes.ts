@@ -72,6 +72,13 @@ export const routes: Routes = [
   { path: 'location/reservations', component: LocationList, canActivate: [authGuard] },
   { path: 'notifications', component: NotificationList, canActivate: [authGuard] },
 
+  // Marketplace de materiel
+  {
+    path: 'marketplace',
+    loadComponent: () => import('./pages/marketplace/marketplace').then((m) => m.Marketplace),
+    canActivate: [authGuard],
+  },
+
   // Route inconnue
   { path: '**', redirectTo: '' },
 ];

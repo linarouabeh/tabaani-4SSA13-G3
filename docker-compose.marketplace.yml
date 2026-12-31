@@ -1,0 +1,79 @@
+# Marketplace de materiel : 2 instances (3 avec --profile trois)
+x-marketplace: &marketplace
+  image: tabaani/ms-marketplace:1.0.0
+  restart: unless-stopped
+  environment:
+    SPRING_DATASOURCE_URL: "jdbc:mysql://marketplace-db:3306/marketplace_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+    SPRING_DATASOURCE_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD obligatoire}"
+    SPRING_RABBITMQ_HOST: rabbitmq
+    SPRING_RABBITMQ_USERNAME: tabaani
+    SPRING_RABBITMQ_PASSWORD: "${RABBITMQ_PASSWORD:?RABBITMQ_PASSWORD obligatoire}"
+    EUREKA_URL: "http://peer1:8761/eureka/,http://peer2:8762/eureka/"
+    KEYCLOAK_ISSUER_URI: http://localhost:8099/realms/tabaani
+    KEYCLOAK_JWK_SET_URI: http://keycloak:8099/realms/tabaani/protocol/openid-connect/certs
+    APP_PUBLIC_URL: /marketplace
+    CLIENTS_USERS_URL: "${MARKETPLACE_USERS_URL-http://marketplace-mock:9000}"
+    CLIENTS_TRIPS_URL: "${MARKETPLACE_TRIPS_URL-http://marketplace-mock:9000}"
+    CLIENTS_PLACES_URL: "${MARKETPLACE_PLACES_URL-http://marketplace-mock:9000}"
+    CLIENTS_PAYMENTS_URL: "${MARKETPLACE_PAYMENTS_URL-http://marketplace-mock:9000}"
+  depends_on:
+    marketplace-db: { condition: service_healthy }
+    rabbitmq: { condition: service_started }
+    eureka-peer1: { condition: service_started }
+    eureka-peer2: { condition: service_started }
+    keycloak: { condition: service_started }
+
+services:
+  marketplace-db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "${DB_PASSWORD}"
+      MYSQL_DATABASE: marketplace_db
+    volumes: [marketplace-db-data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysqladmin ping -h 127.0.0.1 -uroot"]
+      interval: 5s
+      retries: 30
+    networks: [tabaani-network]
+
+  marketplace-mock:
+    build: ./Backend/marketplace/mock
+    image: tabaani/marketplace-mock:1.0.0
+    restart: unless-stopped
+    networks: [tabaani-network]
+
+  marketplace-1:
+    <<: *marketplace
+    hostname: marketplace1
+    build: ./Backend/marketplace
+    command:
+      - "--eureka.instance.prefer-ip-address=true"
+      - "--eureka.instance.instance-id=marketplace:marketplace1"
+    networks:
+      tabaani-network:
+        aliases: [marketplace1]
+
+  marketplace-2:
+    <<: *marketplace
+    hostname: marketplace2
+    command:
+      - "--eureka.instance.prefer-ip-address=true"
+      - "--eureka.instance.instance-id=marketplace:marketplace2"
+    networks:
+      tabaani-network:
+        aliases: [marketplace2]
+
+  marketplace-3:
+    <<: *marketplace
+    hostname: marketplace3
+    profiles: [trois]
+    command:
+      - "--eureka.instance.prefer-ip-address=true"
+      - "--eureka.instance.instance-id=marketplace:marketplace3"
+    networks:
+      tabaani-network:
+        aliases: [marketplace3]
+
+volumes:
+  marketplace-db-data:

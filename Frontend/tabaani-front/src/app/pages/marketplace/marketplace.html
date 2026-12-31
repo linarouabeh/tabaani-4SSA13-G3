@@ -1,0 +1,72 @@
+<section class="container-fluid marche">
+  <h2 class="display-2 text-dark text-uppercase">Marketplace</h2>
+
+  @if (!connecte()) {
+    <p>Connectez-vous pour louer ou proposer du matériel de voyage.</p>
+    <button class="btn btn-black text-uppercase" (click)="login()">Se connecter</button>
+  } @else {
+    <div class="row g-3 py-3">
+      <label class="col-md-6">Rechercher<input class="form-control" placeholder="tente, sac..." [(ngModel)]="recherche" (ngModelChange)="chercher()"></label>
+      <label class="col-md-3">Du<input class="form-control" type="date" [(ngModel)]="debut"></label>
+      <label class="col-md-3">Au<input class="form-control" type="date" [(ngModel)]="fin"></label>
+    </div>
+    @if (message()) { <p class="alert alert-secondary" role="status">{{ message() }}</p> }
+
+    <div class="row g-4">
+      @for (m of materiels(); track m.id) {
+        <div class="col-xl-3 col-md-6">
+          <article class="carte">
+            <small>{{ m.category?.name }}</small>
+            <h5>{{ m.name }}</h5>
+            <p>{{ m.description }}</p>
+            <strong>{{ m.pricePerDay }} DT / jour</strong>
+            <small>Caution {{ m.depositAmount }} DT</small>
+            <button class="btn btn-black" (click)="reserver(m)">Réserver</button>
+            @if (admin()) { <button class="btn btn-outline-danger" (click)="supprimer(m)">Supprimer</button> }
+          </article>
+        </div>
+      } @empty { <p>Aucun matériel. Publiez la première annonce ci-dessous.</p> }
+    </div>
+
+    <h3 class="pt-5">Mes réservations</h3>
+    @for (r of reservations(); track r.id) {
+      <div class="ligne">
+        <span>{{ r.gear.name }}, du {{ r.startDate }} au {{ r.endDate }} : {{ r.totalAmount }} DT ({{ r.status }})</span>
+        @if (r.status === 'PENDING' || r.status === 'CONFIRMED') { <button class="btn btn-sm btn-outline-dark" (click)="annuler(r)">Annuler</button> }
+        @if (r.status === 'CONFIRMED') { <button class="btn btn-sm btn-black" (click)="rendre(r)">Rendre</button> }
+        @if (r.status === 'RETURNED') {
+          <select class="form-select w-auto" #note (change)="noter(r, note.value)" aria-label="Note">
+            <option value="">Noter</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+          </select>
+        }
+      </div>
+    } @empty { <p>Aucune réservation.</p> }
+
+    <h3 class="pt-5">Conseils pour mon voyage</h3>
+    <div class="ligne">
+      <label>Voyage n° <input class="form-control" type="number" [(ngModel)]="voyage"></label>
+      <button class="btn btn-black" (click)="recommander()">Voir les conseils</button>
+    </div>
+    @for (c of conseils(); track c.gear.id) { <p>{{ c.gear.name }} : environ {{ c.estimatedCost }} DT</p> }
+
+    <h3 class="pt-5">Publier une annonce</h3>
+    <div class="row g-3 pb-5">
+      <div class="col-md-3"><input class="form-control" placeholder="Nom" [(ngModel)]="nouveau.name"></div>
+      <div class="col-md-4"><input class="form-control" placeholder="Description" [(ngModel)]="nouveau.description"></div>
+      <div class="col-md-2"><input class="form-control" type="number" aria-label="Prix par jour" [(ngModel)]="nouveau.pricePerDay"></div>
+      <div class="col-md-2">
+        <select class="form-select" [(ngModel)]="nouveau.categoryId" aria-label="Catégorie">
+          <option [ngValue]="0">Catégorie</option>
+          @for (c of categories(); track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
+        </select>
+      </div>
+      <div class="col-md-1"><button class="btn btn-black" (click)="publier()">Publier</button></div>
+    </div>
+    @if (admin()) {
+      <div class="ligne pb-5">
+        <input class="form-control w-auto" placeholder="Nouvelle catégorie" [(ngModel)]="categorie">
+        <button class="btn btn-outline-dark" (click)="ajouterCategorie()">Ajouter la catégorie</button>
+      </div>
+    }
+  }
+</section>
