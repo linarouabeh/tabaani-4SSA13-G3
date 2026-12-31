@@ -20,7 +20,10 @@
           <ul class="detail-liste">
             <li>
               <svg width="16" height="16"><use xlink:href="#shipping-fast"></use></svg>
-              Depart le {{ t.dateDepart | date:'dd/MM/yyyy a HH:mm' }}
+              Départ le {{ t.dateDepart | date:'dd/MM/yyyy à HH:mm' }}
+            </li>
+            <li>
+              Arrivée estimée : {{ t.dateArriveeEstimee ? (t.dateArriveeEstimee | date:'dd/MM/yyyy à HH:mm') : 'Arrivée non renseignée' }}
             </li>
             <li>
               <svg width="16" height="16"><use xlink:href="#user"></use></svg>
@@ -29,11 +32,11 @@
             </li>
             <li>
               <svg width="16" height="16"><use xlink:href="#return"></use></svg>
-              {{ t.placesDisponibles }} place(s) disponible(s)
+              {{ libellePlaces(t.placesDisponibles) }}
             </li>
           </ul>
 
-          <p class="detail-prix pt-2 mb-2">{{ t.prixParPlace | number:'1.0-2' }} TND<span class="par-place"> / place</span></p>
+          <p class="detail-prix pt-2 mb-2">{{ t.prixParPlace === 0 ? 'Gratuit' : libellePrix(t.prixParPlace) }}@if (t.prixParPlace !== 0) {<span class="par-place"> / place</span>}</p>
 
           <!-- Reservation d'une place : deux champs uniquement, prénom et nom -->
           @if (t.statut === 'PROGRAMME') {

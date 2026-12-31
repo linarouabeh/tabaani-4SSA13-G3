@@ -62,7 +62,10 @@
                 <ul class="carte-details list-unstyled">
                   <li>
                     <svg width="16" height="16"><use xlink:href="#shipping-fast"></use></svg>
-                    {{ t.dateDepart | date:'dd/MM/yyyy HH:mm' }}
+                    Départ : {{ t.dateDepart | date:'dd/MM/yyyy à HH:mm' }}
+                  </li>
+                  <li>
+                    Arrivée estimée : {{ t.dateArriveeEstimee ? (t.dateArriveeEstimee | date:'dd/MM/yyyy à HH:mm') : 'Arrivée non renseignée' }}
                   </li>
                   <li>
                     <svg width="16" height="16"><use xlink:href="#user"></use></svg>
@@ -70,11 +73,11 @@
                   </li>
                   <li>
                     <svg width="16" height="16"><use xlink:href="#return"></use></svg>
-                    {{ t.placesDisponibles }} place(s) disponible(s)
+                    {{ libellePlaces(t.placesDisponibles) }}
                   </li>
                 </ul>
                 <div class="carte-pied">
-                  <span class="carte-prix">{{ t.prixParPlace | number:'1.0-2' }} TND<span class="par-place">/ place</span></span>
+                  <span class="carte-prix">{{ t.prixParPlace === 0 ? 'Gratuit' : libellePrix(t.prixParPlace) }}<span class="par-place">{{ t.prixParPlace === 0 ? '' : '/ place' }}</span></span>
                   <a class="btn-carte btn-voir" [routerLink]="['/covoiturage/trajets', t.id]">Voir le trajet</a>
                 </div>
               </div>

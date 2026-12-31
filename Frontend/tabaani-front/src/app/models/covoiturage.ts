@@ -23,6 +23,7 @@ export interface Trajet {
   depart: string;
   destination: string;
   dateDepart: string;
+  dateArriveeEstimee: string | null;
   placesDisponibles: number;
   prixParPlace: number;
   statut: StatutTrajet;
@@ -65,6 +66,7 @@ export interface TrajetCreate {
   destination: string;
   dateDepart: string;
   placesDisponibles: number;
+  dateArriveeEstimee: string;
   prixParPlace: number;
   statut?: StatutTrajet;
 }
@@ -86,14 +88,7 @@ export interface EvaluationCreate {
 
 /** Images "voyage" du template Tabaani (jamais les meubles Furnics). */
 const IMAGES_VOYAGE = [
-  'roadtrips.jpg',
-  'sorties.jpg',
-  'sortie_peda.jpg',
-  'tout_voyage.jpg',
-  'main1.jpg',
-  'main2.jpg',
-  'banner-image1.jpg',
-  'banner-image2.jpg'
+  'sortie_peda.jpg'
 ];
 
 /** Image de carte associee a un trajet (le Backend ne stocke pas d'images). */
@@ -108,6 +103,14 @@ export function statutTrajetLabel(statut: StatutTrajet): string {
     case 'ANNULE': return 'Annule';
     case 'TERMINE': return 'Termine';
   }
+}
+
+export function libellePlaces(nombre: number): string {
+  return `${nombre} ${nombre === 1 ? 'place disponible' : 'places disponibles'}`;
+}
+
+export function libellePrix(prix: number): string {
+  return prix === 0 ? 'Gratuit' : `${prix.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} TND`;
 }
 
 export function statutReservationLabel(statut: StatutReservation): string {

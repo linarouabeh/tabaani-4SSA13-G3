@@ -50,6 +50,7 @@ export class CovoiturageService {
       depart: payload.depart,
       destination: payload.destination,
       dateDepart: payload.dateDepart,
+      dateArriveeEstimee: payload.dateArriveeEstimee,
       placesDisponibles: payload.placesDisponibles,
       prixParPlace: payload.prixParPlace,
       statut: payload.statut ?? 'PROGRAMME'
