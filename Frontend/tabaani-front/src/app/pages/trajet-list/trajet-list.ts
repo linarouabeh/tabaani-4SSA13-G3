@@ -1,16 +1,16 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CovoiturageService } from '../../services/covoiturage.service';
 import { PassagerProfilService } from '../../services/passager-profil.service';
-import { StatutTrajet, Trajet, imageForTrajet, statutTrajetLabel } from '../../models/covoiturage';
+import { StatutTrajet, Trajet, imageForTrajet, statutTrajetLabel, libellePlaces, libellePrix } from '../../models/covoiturage';
 
 /** DEFAUT = trajets programmes, futurs, avec places ; '' = tous les statuts. */
 type FiltreStatut = 'DEFAUT' | '' | StatutTrajet;
 
 @Component({
   selector: 'app-trajet-list',
-  imports: [RouterLink, DatePipe, DecimalPipe],
+  imports: [RouterLink, DatePipe],
   templateUrl: './trajet-list.html',
   styleUrl: './trajet-list.css'
 })
@@ -31,6 +31,8 @@ export class TrajetList implements OnInit {
 
   imageForTrajet = imageForTrajet;
   statutTrajetLabel = statutTrajetLabel;
+  libellePlaces = libellePlaces;
+  libellePrix = libellePrix;
 
   /** Libelle du conducteur : nom du profil de test si connu, sinon texte neutre sans identifiant. */
   conducteurLabel(t: Trajet): string {

@@ -64,14 +64,14 @@
                 <li>
                   <svg width="16" height="16"><use xlink:href="#shipping-fast"></use></svg>
                   @if (r.trajet; as t) {
-                    Trajet le {{ t.dateDepart | date:'dd/MM/yyyy HH:mm' }}
+                    Trajet le {{ t.dateDepart | date:'dd/MM/yyyy à HH:mm' }}
                   } @else {
                     Trajet {{ r.trajetId }}
                   }
                 </li>
                 <li>
                   <svg width="16" height="16"><use xlink:href="#return"></use></svg>
-                  Reserve le {{ r.dateReservation | date:'dd/MM/yyyy HH:mm' }}
+                  Réservé le {{ r.dateReservation | date:'dd/MM/yyyy à HH:mm' }}
                 </li>
                 <li>
                   <svg width="16" height="16"><use xlink:href="#user"></use></svg>

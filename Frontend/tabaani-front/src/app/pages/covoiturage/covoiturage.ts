@@ -1,12 +1,12 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { CovoiturageService } from '../../services/covoiturage.service';
-import { Trajet, imageForTrajet, statutTrajetLabel } from '../../models/covoiturage';
+import { Trajet, imageForTrajet, statutTrajetLabel, libellePlaces, libellePrix } from '../../models/covoiturage';
 
 @Component({
   selector: 'app-covoiturage',
-  imports: [RouterLink, DatePipe, DecimalPipe],
+  imports: [RouterLink, DatePipe],
   templateUrl: './covoiturage.html',
   styleUrl: './covoiturage.css'
 })
@@ -21,6 +21,8 @@ export class Covoiturage implements OnInit {
 
   imageForTrajet = imageForTrajet;
   statutTrajetLabel = statutTrajetLabel;
+  libellePlaces = libellePlaces;
+  libellePrix = libellePrix;
 
   ngOnInit(): void {
     this.covoiturageService.listerTrajets().subscribe({

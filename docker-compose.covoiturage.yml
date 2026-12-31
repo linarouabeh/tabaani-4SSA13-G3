@@ -1,0 +1,54 @@
+# Complément aux fichiers Compose de start-all.ps1. Aucun port hôte supplémentaire.
+x-covoiturage: &covoiturage
+  image: tabaani/covoiturage:1.0.0
+  restart: unless-stopped
+  networks: [tabaani-network]
+  environment:
+    SPRING_PROFILES_ACTIVE: docker,integration
+    POSTGRES_USER: covoiturage
+    POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    RABBITMQ_USERNAME: tabaani
+    RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?}
+  healthcheck:
+    test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/localhost/8082; printf 'GET /actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; grep -q '^HTTP/1.[01] 200 ' <&3"]
+    interval: 10s
+    timeout: 5s
+    retries: 18
+    start_period: 40s
+
+services:
+  postgres-covoiturage:
+    image: postgres:16
+    restart: unless-stopped
+    networks: [tabaani-network]
+    environment:
+      POSTGRES_DB: tabaani_covoiturage
+      POSTGRES_USER: covoiturage
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    volumes: [covoiturage-db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U covoiturage -d tabaani_covoiturage"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  covoiturage-1:
+    <<: *covoiturage
+    build: ./Backend/covoiturage-service
+    hostname: covoiturage-1
+    depends_on:
+      postgres-covoiturage: { condition: service_healthy }
+      rabbitmq: { condition: service_started }
+      eureka-peer1: { condition: service_started }
+      eureka-peer2: { condition: service_started }
+
+  covoiturage-2:
+    <<: *covoiturage
+    hostname: covoiturage-2
+    # Les deux instances écrivent dans la même Outbox. Seule la première la dépile.
+    command: ["--tabaani.outbox.active=false", "--spring.jpa.hibernate.ddl-auto=validate"]
+    depends_on:
+      covoiturage-1: { condition: service_healthy }
+
+volumes:
+  covoiturage-db-data:

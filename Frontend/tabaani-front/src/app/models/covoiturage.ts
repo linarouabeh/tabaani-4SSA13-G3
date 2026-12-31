@@ -23,9 +23,21 @@ export interface Trajet {
   depart: string;
   destination: string;
   dateDepart: string;
+  dateArriveeEstimee: string | null;
   placesDisponibles: number;
   prixParPlace: number;
   statut: StatutTrajet;
+}
+
+export interface PointRendezVous {
+  lieuId: number;
+  nom: string;
+  adresse: string | null;
+  latitude: number;
+  longitude: number;
+  categorie: string | null;
+  distanceMetres: number;
+  recommande: boolean;
 }
 
 export interface ReservationTrajet {
@@ -54,6 +66,7 @@ export interface TrajetCreate {
   destination: string;
   dateDepart: string;
   placesDisponibles: number;
+  dateArriveeEstimee: string;
   prixParPlace: number;
   statut?: StatutTrajet;
 }
@@ -97,6 +110,14 @@ export function statutTrajetLabel(statut: StatutTrajet): string {
     case 'ANNULE': return 'Annule';
     case 'TERMINE': return 'Termine';
   }
+}
+
+export function libellePlaces(nombre: number): string {
+  return `${nombre} ${nombre === 1 ? 'place disponible' : 'places disponibles'}`;
+}
+
+export function libellePrix(prix: number): string {
+  return prix === 0 ? 'Gratuit' : `${prix.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} TND`;
 }
 
 export function statutReservationLabel(statut: StatutReservation): string {

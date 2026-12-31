@@ -21,7 +21,7 @@
     }
   },
   "^/api/(trajets|reservations|evaluations|conducteurs)(/|[?]|$)": {
-    "target": "http://127.0.0.1:8888",
+    "target": "http://127.0.0.1:8988",
     "changeOrigin": true,
     "secure": false,
     "pathRewrite": {

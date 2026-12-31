@@ -1,0 +1,15 @@
+article {
+  background: var(--bs-secondary);
+  border: 1px solid var(--bs-gray-200);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.recommande {
+  border-color: var(--bs-primary);
+  box-shadow: 0 6px 18px rgba(19, 24, 20, 0.09);
+}
+
+strong {
+  font-family: var(--heading-font);
+}

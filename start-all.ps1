@@ -43,7 +43,8 @@ $compose = @("compose", "--env-file", ".env.local",
              "-f", "docker-compose.location.yml",
              "-f", "docker-compose.local.yml",
              "-f", "docker-compose.integration.yml",
-             "-f", "docker-compose.marketplace.yml")
+             "-f", "docker-compose.marketplace.yml",
+             "-f", "docker-compose.covoiturage.yml")
 
 docker network inspect tabaani-network *> $null
 if ($LASTEXITCODE -ne 0) { docker network create tabaani-network | Out-Null; Check "creation du reseau" }
@@ -55,6 +56,13 @@ if ($Reset) {
 }
 
 Step "Construction des images (long la premiere fois)"
+Push-Location "$PSScriptRoot\Backend\covoiturage-service"
+try {
+    .\mvnw.cmd package -DskipTests
+    Check "packaging Maven Covoiturage"
+} finally {
+    Pop-Location
+}
 $images = [ordered]@{
     "tabaani/eureka:1.0.0"             = "Backend\eureka-server"
     "tabaani/api-gateway:1.2.1"           = "Backend\gateway-service\gateway-service"
@@ -65,7 +73,7 @@ foreach ($image in $images.Keys) {
     docker build -t $image $images[$image]
     Check "construction de $image"
 }
-foreach ($service in "location", "payment", "notification", "orchestrator", "voyages", "marketplace-mock", "marketplace-1") {
+foreach ($service in "location", "payment", "notification", "orchestrator", "voyages", "marketplace-mock", "marketplace-1", "covoiturage-1") {
     docker @compose build $service
     Check "construction de $service"
 }
@@ -94,7 +102,7 @@ Attendre 1 a 2 minutes, puis :
   Application : http://localhost:4280
   Keycloak    : http://localhost:8099   (admin / $($cfg.KC_ADMIN_PASSWORD))
   Eureka      : http://localhost:8861
-  RabbitMQ    : http://localhost:15672  (tabaani / $($cfg.RABBITMQ_PASSWORD))
+  RabbitMQ    : http://localhost:$(if ($env:TABAANI_RABBIT_UI_PORT) { $env:TABAANI_RABBIT_UI_PORT } else { 15672 })
 
 Comptes de l'application :
   demo-admin / $($cfg.DEMO_ADMIN_PASSWORD)

@@ -5,6 +5,7 @@ import {
   Conducteur,
   EvaluationCreate,
   EvaluationTrajet,
+  PointRendezVous,
   ReservationCreate,
   ReservationTrajet,
   StatutReservation,
@@ -13,10 +14,7 @@ import {
 } from '../models/covoiturage';
 
 /**
- * Appelle le microservice Covoiturage (port 8082) a travers le proxy de dev.
- * Les prefixes /api/trajets, /api/reservations, /api/evaluations et
- * /api/conducteurs sont rediriges vers 8082 ; le reste de /api (Voyages)
- * reste redirige vers 8081. Configuration provisoire pour le dev local.
+ * Le proxy de développement et Nginx passent par la Gateway du groupe.
  */
 @Injectable({ providedIn: 'root' })
 export class CovoiturageService {
@@ -27,6 +25,15 @@ export class CovoiturageService {
 
   listerTrajets(): Observable<Trajet[]> {
     return this.http.get<Trajet[]>('/api/trajets');
+  }
+
+  pointsRendezVous(
+    trajetId: number, latitude: number, longitude: number, rayonKm: number
+  ): Observable<PointRendezVous[]> {
+    return this.http.get<PointRendezVous[]>(`/api/trajets/${trajetId}/points-rendez-vous`, {
+      params: { latitude, longitude, rayonKm },
+      timeout: 15000
+    });
   }
 
   trajetParId(id: number): Observable<Trajet> {
@@ -40,6 +47,7 @@ export class CovoiturageService {
       depart: payload.depart,
       destination: payload.destination,
       dateDepart: payload.dateDepart,
+      dateArriveeEstimee: payload.dateArriveeEstimee,
       placesDisponibles: payload.placesDisponibles,
       prixParPlace: payload.prixParPlace,
       statut: payload.statut ?? 'PROGRAMME'
