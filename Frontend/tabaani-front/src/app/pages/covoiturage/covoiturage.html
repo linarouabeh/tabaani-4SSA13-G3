@@ -119,11 +119,12 @@
                 <h3 class="card-title text-uppercase pt-3 text-primary">
                   <a [routerLink]="['/covoiturage/trajets', t.id]" class="text-primary">{{ t.depart }} &rarr; {{ t.destination }}</a>
                 </h3>
-                <p class="mb-1 small">{{ t.dateDepart | date:'dd/MM/yyyy HH:mm' }}</p>
-                <p class="mb-2 small text-uppercase">{{ statutTrajetLabel(t.statut) }} &middot; {{ t.placesDisponibles }} place(s)</p>
+                <p class="mb-1 small">Départ : {{ t.dateDepart | date:'dd/MM/yyyy à HH:mm' }}</p>
+                <p class="mb-1 small">Arrivée estimée : {{ t.dateArriveeEstimee ? (t.dateArriveeEstimee | date:'dd/MM/yyyy à HH:mm') : 'Arrivée non renseignée' }}</p>
+                <p class="mb-2 small text-uppercase">{{ statutTrajetLabel(t.statut) }} &middot; {{ libellePlaces(t.placesDisponibles) }}</p>
                 <div class="cart-info">
                   <a class="pseudo-text-effect" [routerLink]="['/covoiturage/trajets', t.id]" data-after="RESERVER">
-                    <span>{{ t.prixParPlace | number:'1.0-2' }} TND / place</span>
+                    <span>{{ t.prixParPlace === 0 ? 'Gratuit' : libellePrix(t.prixParPlace) + ' / place' }}</span>
                   </a>
                 </div>
               </div>

@@ -5,6 +5,7 @@ import {
   Conducteur,
   EvaluationCreate,
   EvaluationTrajet,
+  PointRendezVous,
   ReservationCreate,
   ReservationTrajet,
   StatutReservation,
@@ -29,6 +30,15 @@ export class CovoiturageService {
     return this.http.get<Trajet[]>('/api/trajets');
   }
 
+  pointsRendezVous(
+    trajetId: number, latitude: number, longitude: number, rayonKm: number
+  ): Observable<PointRendezVous[]> {
+    return this.http.get<PointRendezVous[]>(`/api/trajets/${trajetId}/points-rendez-vous`, {
+      params: { latitude, longitude, rayonKm },
+      timeout: 15000
+    });
+  }
+
   trajetParId(id: number): Observable<Trajet> {
     return this.http.get<Trajet>(`/api/trajets/${id}`);
   }
@@ -40,6 +50,7 @@ export class CovoiturageService {
       depart: payload.depart,
       destination: payload.destination,
       dateDepart: payload.dateDepart,
+      dateArriveeEstimee: payload.dateArriveeEstimee,
       placesDisponibles: payload.placesDisponibles,
       prixParPlace: payload.prixParPlace,
       statut: payload.statut ?? 'PROGRAMME'

@@ -1,5 +1,6 @@
+import { PointsRendezVous } from './points-rendez-vous';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CovoiturageService } from '../../services/covoiturage.service';
 import { PassagerProfilService } from '../../services/passager-profil.service';
@@ -12,7 +13,7 @@ import {
 
 @Component({
   selector: 'app-trajet-detail',
-  imports: [RouterLink, DatePipe, DecimalPipe],
+  imports: [RouterLink, DatePipe, PointsRendezVous],
   templateUrl: './trajet-detail.html',
   styleUrl: './trajet-detail.css'
 })
@@ -31,6 +32,8 @@ export class TrajetDetail implements OnInit {
 
   imageForTrajet = imageForTrajet;
   statutTrajetLabel = statutTrajetLabel;
+  libellePlaces = (n: number) => `${n} ${n === 1 ? 'place disponible' : 'places disponibles'}`;
+  libellePrix = (n: number) => n === 0 ? 'Gratuit' : `${n.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} TND`;
 
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => this.charger(Number(params.get('id'))));
