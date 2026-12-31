@@ -115,9 +115,10 @@ public class PointRendezVousServiceImpl
             }
         }
 
-        // 5. Tri par distance puis par identifiant
+        // A distance egale, preferer un parking ou une place a une station.
         candidats.sort(
                 Comparator.comparingDouble(Candidat::distanceKm)
+                        .thenComparing(c -> "STATION_SERVICE".equalsIgnoreCase(extraireNomCategorie(c.lieu()).trim()))
                         .thenComparingLong(c -> c.lieu().id())
         );
 
@@ -230,6 +231,10 @@ public class PointRendezVousServiceImpl
             );
 
         } catch (FeignException erreur) {
+            if (erreur.status() == 401 || erreur.status() == 403) {
+                throw new ResponseStatusException(HttpStatus.valueOf(erreur.status()),
+                        "Acces refuse par le service Lieux");
+            }
 
             boolean indisponible =
                     erreur.status() == 503

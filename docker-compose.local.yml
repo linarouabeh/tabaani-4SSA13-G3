@@ -11,7 +11,7 @@ services:
       - rabbitmq-data:/var/lib/rabbitmq
       - ./killercoda/rabbitmq-definitions.json:/tmp/tabaani-definitions.json:ro
     ports:
-      - "127.0.0.1:15672:15672"
+      - "127.0.0.1:${TABAANI_RABBIT_UI_PORT:-15672}:15672"
     networks: [tabaani-network]
 
   keycloak:

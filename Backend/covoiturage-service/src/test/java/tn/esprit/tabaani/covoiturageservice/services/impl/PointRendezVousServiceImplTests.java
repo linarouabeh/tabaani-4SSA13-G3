@@ -340,6 +340,25 @@ class PointRendezVousServiceImplTests {
         return erreur.getStatusCode().value();
     }
 
+    @Test
+    void conserverLesRefusDeLieux() {
+        var nonAuthentifie = erreurFeign(401);
+        var interdit = erreurFeign(403);
+        when(lieuClient.lister()).thenThrow(nonAuthentifie, interdit);
+        assertEquals(401, statutPour(LATITUDE_REF, LONGITUDE_REF, 2));
+        assertEquals(403, statutPour(LATITUDE_REF, LONGITUDE_REF, 2));
+    }
+
+    @Test
+    void aDistanceEgalePrefererLaPlaceALaStation() {
+        when(lieuClient.lister()).thenReturn(List.of(
+                lieu(1L, "Station", LATITUDE_REF, "STATION_SERVICE"),
+                lieu(2L, "Place", LATITUDE_REF, "PLACE_PUBLIQUE")));
+        var points = service.recommander(1L, LATITUDE_REF, LONGITUDE_REF, 2);
+        assertEquals("Place", points.get(0).nom());
+        assertTrue(points.get(0).recommande());
+    }
+
     // TEST 9 : microservice distant indisponible
     @Test
     void microserviceDistantIndisponibleRenvoie503SansListeVideSilencieuse() {

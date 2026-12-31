@@ -17,7 +17,8 @@ import java.util.List;
  * Aucune URL localhost n'est codee en dur : la resolution passe par Eureka
  * et Spring Cloud LoadBalancer.
  */
-@FeignClient(name = "${tabaani.lieux.service-name:lieux-decouverte-service}")
+@FeignClient(name = "${tabaani.lieux.service-name:lieux-decouverte-service}",
+        configuration = LieuFeignConfig.class)
 public interface LieuClient {
 
     @GetMapping("${tabaani.lieux.endpoint-lieux:/api/lieux}")

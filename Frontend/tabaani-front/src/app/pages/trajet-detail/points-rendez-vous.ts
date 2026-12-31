@@ -61,7 +61,10 @@ export class PointsRendezVous {
         },
         error: (e: HttpErrorResponse) => {
           this.recherche.set(false);
-          this.erreur.set(e.status === 404 ? 'Ce trajet est introuvable.'
+          this.erreur.set(e.status === 401 ? 'Session expirée. Reconnectez-vous pour rechercher des lieux.'
+            : e.status === 403 ? 'Votre compte ne peut pas consulter les lieux.'
+            : e.status === 503 ? 'Le service Lieux est momentanément indisponible.'
+            : e.status === 404 ? 'Ce trajet est introuvable.'
             : e.status === 400 ? 'Position ou rayon non valide. Relancez la localisation et vérifiez le rayon.'
             : 'Recherche indisponible. Vérifiez votre connexion ou réessayez dans quelques instants.');
         }

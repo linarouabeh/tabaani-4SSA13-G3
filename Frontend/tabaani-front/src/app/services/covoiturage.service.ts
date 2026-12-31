@@ -14,10 +14,7 @@ import {
 } from '../models/covoiturage';
 
 /**
- * Appelle le microservice Covoiturage (port 8082) a travers le proxy de dev.
- * Les prefixes /api/trajets, /api/reservations, /api/evaluations et
- * /api/conducteurs sont rediriges vers 8082 ; le reste de /api (Voyages)
- * reste redirige vers 8081. Configuration provisoire pour le dev local.
+ * Le proxy de développement et Nginx passent par la Gateway du groupe.
  */
 @Injectable({ providedIn: 'root' })
 export class CovoiturageService {
